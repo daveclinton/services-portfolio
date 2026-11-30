@@ -667,7 +667,7 @@ function AttentionScene({ playing, seen, still }: SceneProps) {
             <g key={index} opacity={isFuture ? 0.35 : 1} style={{ transition: cssTransition("opacity") }}>
               <text x={centers[index]} y={baseline} textAnchor="middle" fill={isQuery ? "var(--primary)" : "var(--foreground)"} fontSize={size} fontFamily={MONO} fontWeight={isQuery ? 600 : 400}>{word}</text>
               {isQuery && <path d={`M${centers[index] - widths[index] / 2} ${baseline + 7}h${widths[index]}`} stroke="var(--primary)" strokeWidth="2" />}
-              <Mono x={centers[index]} y={baseline + 26} size={11} anchor="middle" color="var(--muted-foreground)">{index < queryIndex ? pct(weight) : isQuery ? "" : "–"}</Mono>
+              <Mono x={centers[index]} y={baseline + 26} size={11} anchor="middle" color="var(--muted-foreground)">{index < queryIndex ? pct(weight) : ""}</Mono>
               <motion.rect x={centers[index] - 8} width={16} rx="2" fill="var(--primary)" fillOpacity={0.35 + weight * 0.65} initial={false} animate={{ height: seen ? weight * 38 : 0, y: barBase - (seen ? weight * 38 : 0) }} transition={{ duration: still ? 0 : smooth(0.5), ease: EASE }} />
             </g>
           )

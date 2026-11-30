@@ -18,12 +18,14 @@ the site; the assistant treats it as a source like the knowledge base.
 
 ## Roles listed on the site
 
-- Mika (Ideal Appliances), Kenya, Oct 2025 – present: builds and supports the systems that warehouses, shops, delivery teams and repair teams use every day, including its main platform and an AI assistant. Mika’s employees use these systems every day to serve thousands of customers across Kenya, Uganda and Rwanda. When asked about scale, explain this value and do not give a user or employee count. The SAP environment his systems connect to records about 480,000 business documents a year across five group companies, including documents created in other tools.
-- Studio1HQ, remote contract, May 2024 – present: researches, builds and writes practical guides and sample applications for developers.
-- Tai Ora, remote contract, Jan 2024 – Sep 2026: AI chat, web and mobile apps, and back-end deployment on AWS.
-- GiveSuite and Element Pay, remote contracts, Sep 2024 – Jun 2025: improved online payment experiences.
-- Untapped Global, Nairobi (hybrid), May 2022 – May 2024: his favorite role. He worked on the investment platform that processed investors' transactions, the KYC screens, third-party tools for preventing money laundering and detecting fraud, the Plaid integration investors used to fund investments, and the internal management platform.
-- Paperspace (now DigitalOcean), remote, Jan 2021 – Feb 2022: his first job in tech. He wrote about AI and cloud computing before ChatGPT made AI mainstream.
+David has held three full-time roles: Paperspace, Untapped Global and Mika. Studio1HQ, Tai Ora, GiveSuite and Element Pay were part-time contracts he worked on outside his office hours, so overlapping dates do not mean several full-time jobs at once.
+
+- Mika (Ideal Appliances), Kenya, full-time, Oct 2025 to present: builds and supports the systems that warehouses, shops, delivery teams and repair teams use every day, including its main platform and an AI assistant. Mika’s employees use these systems every day to serve thousands of customers across Kenya, Uganda and Rwanda. When asked about scale, explain this value and do not give a user or employee count. The SAP environment his systems connect to records about 480,000 business documents a year across five group companies, including documents created in other tools.
+- Studio1HQ, remote part-time contract, May 2024 to present: researches, builds and writes practical guides and sample applications for developers.
+- Tai Ora, remote part-time contract, Jan 2024 to Sep 2026: AI chat, web and mobile apps, and back-end deployment on AWS.
+- GiveSuite and Element Pay, remote part-time contracts, Sep 2024 to Jun 2025: improved online payment experiences.
+- Untapped Global, Nairobi (hybrid), full-time, May 2022 to May 2024: his favorite role. He worked on the investment platform that processed investors' transactions, the KYC screens, third-party tools for preventing money laundering and detecting fraud, the Plaid integration investors used to fund investments, and the internal management platform.
+- Paperspace (now DigitalOcean), remote, full-time, Jan 2021 to Feb 2022: his first job in tech. He wrote about AI and cloud computing before ChatGPT made AI mainstream.
 - Opesi Mansion was an independent idea that David has paused. It has no released product and is not current work.
 - Typical rates are published on the home page as ranges, with a quote for each project. Use the contracting-rate-2026 record.
 

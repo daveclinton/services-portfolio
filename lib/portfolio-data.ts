@@ -59,7 +59,7 @@ export function formatRoleDates({
   start,
   end,
 }: Pick<TimelineEntry, "start" | "end">) {
-  return `${start} – ${end ?? ongoingRoleLabel}`
+  return `${start} to ${end ?? ongoingRoleLabel}`
 }
 
 export const backgroundItems: TimelineEntry[] = [
@@ -69,6 +69,7 @@ export const backgroundItems: TimelineEntry[] = [
     company: "Mika (Ideal Appliances)",
     iconSrc: "/mika.webp",
     location: "Kenya",
+    arrangement: "Full-time",
     start: "Oct 2025",
     description:
       "I build and support the systems that Mika’s employees use to serve thousands of customers across Kenya, Uganda and Rwanda.",
@@ -87,7 +88,7 @@ export const backgroundItems: TimelineEntry[] = [
     slug: "studio1hq",
     company: "Studio1HQ",
     iconSrc: "/studio1hq.webp",
-    arrangement: "Remote, contract",
+    arrangement: "Remote, part-time contract",
     start: "May 2024",
     description:
       "I research, build and write practical guides and sample applications for developers.",
@@ -96,7 +97,7 @@ export const backgroundItems: TimelineEntry[] = [
     id: "2024-01",
     slug: "tai-ora",
     company: "Tai Ora",
-    arrangement: "Remote, contract",
+    arrangement: "Remote, part-time contract",
     start: "Jan 2024",
     end: "Sep 2026",
     description:
@@ -106,7 +107,7 @@ export const backgroundItems: TimelineEntry[] = [
     id: "2024-09",
     slug: "givesuite",
     company: "GiveSuite · Element Pay",
-    arrangement: "Remote, contract",
+    arrangement: "Remote, part-time contract",
     start: "Sep 2024",
     end: "Jun 2025",
     description:
@@ -118,7 +119,7 @@ export const backgroundItems: TimelineEntry[] = [
     company: "Untapped Global",
     iconSrc: "/untapped.webp",
     location: "Nairobi, Kenya",
-    arrangement: "Hybrid",
+    arrangement: "Hybrid, full-time",
     start: "May 2022",
     end: "May 2024",
     description:
@@ -138,7 +139,7 @@ export const backgroundItems: TimelineEntry[] = [
     slug: "paperspace",
     company: "Paperspace (now DigitalOcean)",
     iconSrc: "/paperspace.webp",
-    arrangement: "Remote",
+    arrangement: "Remote, full-time",
     start: "Jan 2021",
     end: "Feb 2022",
     description:

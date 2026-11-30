@@ -30,7 +30,7 @@ export async function GET() {
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
 <channel>
-  <title>${escapeXml(`${site.name} — Writing`)}</title>
+  <title>${escapeXml(`Writing by ${site.name}`)}</title>
   <link>${site.url}/blog</link>
   <description>${escapeXml(site.description)}</description>
   <language>en</language>

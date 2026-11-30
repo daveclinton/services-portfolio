@@ -46,7 +46,7 @@ export function buildProjectScopeRequest(answers: readonly string[]): string {
     const answer = answers[index].trim()
     if (question.required && !answer) throw new Error("Please describe the problem you want to solve.")
     if ([...answer].length > PROJECT_SCOPE_ANSWER_LIMIT) throw new Error("Please shorten each answer before generating your brief.")
-    return `${question.label}\n${answer || "Not provided — clarify before agreeing scope."}`
+    return `${question.label}\n${answer || "Not provided. Clarify before agreeing scope."}`
   })
   return `Help scope a potential project with David. These are my discovery answers:\n\n${sections.join("\n\n")}`
 }
