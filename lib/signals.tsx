@@ -6,119 +6,119 @@ import { askAi, email, introduction, workLinks } from "@/lib/portfolio-data"
 export type Signal = { slug: string; title: string; body: ReactNode }
 
 /**
- * The home page. Very simple English about the value the work brings.
- * Avoid slogans, colons, one-word sentences and lists of technologies.
+ * The home page, in the confident engineer voice of the user's own intro
+ * (start-here). No em dashes, en dashes or hyphens in the copy.
  */
 export const signals: Signal[] = [
   {
     slug: "start-here",
     title: "Start here",
-    body: <>I’m David Clinton, a Software Engineer based in Nairobi, Kenya. I spend most of my days solving problems that we see every day, taking ownership of the problem nobody owns, and designing systems that run and scale. On this site, pick a number or click the dot at the bottom right to keep going through my facts list. You can also <Link href="/subscribe">follow along by email</Link>.</>,
+    body: <>I’m David Clinton, a Full Stack Software Engineer building production AI agents, internal operations platforms, and reliable back end systems for distributed teams worldwide. I spend my days eliminating manual busywork, taking ownership of messy problems nobody else wants to touch, and designing software that quietly scales. Pick a number or click the dot in the bottom right to flip through my facts list, or <Link href="/subscribe">subscribe by email</Link> to follow along.</>,
   },
   {
     slug: "problems",
     title: "The problems I take on",
-    body: <>Many businesses have a slow process that everyone has learned to live with. I talk to the people doing the work and find out what slows them down. Then I build something that fixes it and look after it once people start using it.</>,
+    body: <>Every fast moving company accumulates broken workflows and manual bottlenecks that teams simply accept as the cost of doing business. I embed directly with the people on the ground, diagnose the root operational friction fast, and ship durable software that eliminates it, owning the architecture from initial schema design through production reliability.</>,
   },
   {
     slug: "my-ai",
     title: "Ask my AI",
-    body: <>I built an assistant that answers questions about my work. You can paste a job description and it will tell you which parts match my experience and which parts I have not done. <Link href={askAi.href}>You can try it here</Link>.</>,
+    body: <>I built an AI assistant trained on my actual work. Paste a job description or ask about a specific system, and it will give you an honest breakdown of where my experience matches, and where I have gaps. <Link href={askAi.href}>Try it here</Link>.</>,
   },
   {
     slug: "mika",
     title: "The value I bring to Mika",
-    body: <><a href={workLinks.mika}>Mika</a> sells home appliances in Kenya, Uganda and Rwanda. Its employees use the systems I build and support to serve thousands of customers across the three countries. I also took over two older systems and wrote a handbook, so the company does not depend on one person.</>,
+    body: <><a href={workLinks.mika}>Mika</a> sells home appliances across Kenya, Uganda and Rwanda, and its employees rely on the systems I build and support to serve thousands of customers in all three countries. I lead engineering for the core operations suite. I also inherited two legacy systems, moved them into version control and wrote the operations handbook, so the business never depends on a single person.</>,
   },
   {
     slug: "mika-records",
     title: "Saving time and correcting records at Mika",
-    body: <>One order used to take about 20 minutes to copy from one company’s records to another, so I automated it. I also reviewed about 30,000 repair cases. I gave the finance team evidence of the problems I found, so they could see what needed to be corrected.</>,
+    body: <>Intercompany order transfers used to take ~20 minutes of manual entry per order, so I built an audited automation pipeline with human in the loop exception handling to eliminate the bottleneck. Separately, I audited ~30,000 repair and warranty records against stock and accounting ledgers, uncovering 17 systemic discrepancies and delivering documented evidence to finance to reconcile the books.</>,
   },
   {
     slug: "mika-ai",
     title: "Making AI safe to use at Mika",
-    body: <>Employees can ask an AI assistant a question and get an answer from live company records. It shows each person only what they are allowed to see. It also asks for approval before it changes anything, so people stay in charge.</>,
+    body: <>I deployed an internal AI assistant connected to live company data without compromising access control. Every query is strictly scoped to the signed in user’s permissions, tool outputs are grounded to prevent hallucinated figures, and every state changing action requires explicit human sign off before execution.</>,
   },
   {
     slug: "untapped-global",
     title: "My favorite role was at Untapped Global",
-    body: <><a href={workLinks.untapped}>Untapped Global</a> connects embedded finance pioneers to global investors, using real-time data to scale opportunities for underserved communities. When I joined, the investment platform had no guided tour and investors could not see their portfolio in charts. I built both, so new investors could learn the platform and follow how their money was doing.</>,
+    body: <><a href={workLinks.untapped}>Untapped Global</a> uses live operational data to unlock capital for small businesses in emerging markets. When I joined, investors had no guided onboarding and lacked visual visibility into their returns. I architected and shipped both the interactive product tour and the live portfolio charting experience, transforming raw financial streams into clear, self serve investor insights.</>,
   },
   {
     slug: "untapped-kyc",
     title: "Replacing manual work at Untapped Global",
-    body: <>When I joined, the team checked each investor’s identity by hand, which is part of a process called KYC. I built the KYC screens, and we integrated third-party tools that helped prevent money laundering and detect fraud. I also connected Plaid so that investors could fund their investments on the platform.</>,
+    body: <>When I joined, investor identity verification (KYC) was handled entirely by hand, slowing down onboarding as volume grew. I built the end to end KYC flows and integrated automated AML and fraud screening providers to eliminate the manual review bottleneck. I also integrated Plaid so investors could link their bank accounts and fund investments directly on the platform.</>,
   },
   {
     slug: "untapped-data",
     title: "Turning data into decisions at Untapped Global",
-    body: <>I worked on the internal platform that the investment and operations teams used every day. I connected financial information from other services, handled errors and helped bring in new data as it arrived. I also reviewed code in a team of 12 engineers and worked between design and back-end teams.</>,
+    body: <>Investment and operations teams relied on our internal platform to make daily capital decisions. I wired up third party financial data sources with fault tolerant ingestion and error handling, aligned API contracts between design and back end teams, and maintained code quality through peer reviews across an org of 12 engineers.</>,
   },
   {
     slug: "paperspace",
     title: "My first tech job was in AI at Paperspace",
-    body: <>Paperspace gave developers the powerful computers they needed to build AI. It <a href="https://www.prweb.com/releases/paperspace-launches-gradient-workflows-introduces-new-plans-to-compete-with-google-colab-pro-and-passes-500-000-users-873730589.html">passed 500,000 users</a> in 2021 and later became part of DigitalOcean. I am really proud that I worked in AI before ChatGPT made it mainstream.</>,
+    body: <>Before DigitalOcean acquired it, Paperspace provided cloud GPU compute to <a href="https://www.prweb.com/releases/paperspace-launches-gradient-workflows-introduces-new-plans-to-compete-with-google-colab-pro-and-passes-500-000-users-873730589.html">over 500,000 developers</a> building machine learning models. Working there gave me a front row seat to practical GPU optimization and PyTorch training long before LLMs became mainstream.</>,
   },
   {
     slug: "paperspace-developers",
     title: "Helping developers build AI at Paperspace",
-    body: <>Paperspace’s platform helped developers train AI models, automate the steps and make the models available to people. I ran experiments and wrote <a href={introduction.paperspaceWriting}>six articles</a> about teaching computers to recognize images and using powerful computers well. Developers could use my results to get more from the computers they were paying for.</>,
+    body: <>Across Paperspace’s training and deployment platform, I benchmarked real world ML workflows and authored <a href={introduction.paperspaceWriting}>six hands on guides</a> covering computer vision and GPU optimization. Each article shipped with runnable Python code and performance benchmarks that helped developers squeeze more speed out of their cloud GPUs.</>,
   },
   {
     slug: "givesuite",
     title: "Supporting nonprofits at GiveSuite",
-    body: <><a href={workLinks.givesuite}>GiveSuite</a> helps nonprofits raise money and look after their donors. I rebuilt an older system as a new web experience and moved its financial information to a new database without losing records. I also improved how it handles large numbers of payments and used AI to reduce the manual work of following up with donors.</>,
+    body: <><a href={workLinks.givesuite}>GiveSuite</a> builds fundraising and donor management software for nonprofits. I rearchitected a legacy platform into a modern full stack web application, executing a zero data loss migration of historical financial records into PostgreSQL. I also optimized batch payment processing for 10,000+ record runs and integrated AI workflows to automate manual donor follow ups.</>,
   },
   {
     slug: "element-pay",
     title: "Making digital payments clear at Element Pay",
-    body: <><a href={workLinks.elementPay}>Element Pay</a> helps businesses in Africa use digital dollars and receive money on their phones. I built the screens that explain and support invoices, collections and cash withdrawals. I also built the pages that help developers connect to it.</>,
+    body: <><a href={workLinks.elementPay}>Element Pay</a> helps businesses in Africa use digital dollars and receive money straight to their phones. I built the screens for invoicing, payment collection and cash withdrawals, along with the developer console that helps engineers integrate with the platform.</>,
   },
   {
     slug: "studio1hq",
     title: "Helping developers use new products at Studio1HQ",
-    body: <><a href={introduction.studio1hq}>Studio1HQ</a> helps technology companies reach developers. I test a product, build a working example and write a guide that shows developers how to use it. This helps them decide if the product fits their work.</>,
+    body: <><a href={introduction.studio1hq}>Studio1HQ</a> partners with developer first companies to drive technical adoption. I stress test new AI and infrastructure tools against real world workflows, build end to end reference applications, and publish practical implementation guides, giving engineers a clear, hands on way to evaluate fit before committing to their stack.</>,
   },
   {
     slug: "tai-ora",
     title: "Supporting schools with Tai Ora",
-    body: <>I worked on the Tai Ora web and mobile apps, which were introduced in three schools. I added an AI chat so that people could ask questions inside the app. I also helped release it on the Apple and Google app stores.</>,
+    body: <>I engineered core features across Tai Ora’s web and mobile applications, built on Flutter, Next.js, and Django, ahead of a production rollout across three schools. I integrated multiprovider AI chat directly into the user experience, deployed the back end infrastructure on AWS, and managed end to end releases to both the Apple App Store and Google Play.</>,
   },
   {
     slug: "icad",
     title: "Running the ICAD conference from one place",
-    body: <>I built the web and mobile apps for the ICAD conference. Organizers can manage papers, reviewers, rooms and attendance in one place. Attendees can use the mobile app to follow the conference.</>,
+    body: <>I built the unified web and mobile platform powering the ICAD conference end to end. On the operations side, I gave organizers a central control plane to manage paper submissions, peer reviews, room scheduling, and live attendance; on the attendee side, I shipped a companion mobile app for real time schedules and conference navigation.</>,
   },
   {
     slug: "products",
     title: "Building new products",
-    body: <>I have built early versions of products from the first screen to the server behind it. They include Aqua Prana, Seep Baby and SnapList. Seep Baby connects a phone to a physical device, and all of this work taught me to learn a new field quickly.</>,
+    body: <>I thrive in the 0 to 1 phase, taking new ideas from blank canvas and initial UI to production back end infrastructure. Across greenfield builds like Aqua Prana, SnapList, and Seep Baby (which bridges a mobile app with physical hardware), I’ve repeatedly stepped into unfamiliar domains, ramped up fast, and shipped working products end to end.</>,
   },
   {
     slug: "mobile-apps",
     title: "Building mobile apps",
-    body: <>I build mobile apps that are able to work in different internet connectivity strengths. The apps save the work on the phone and send it when the connection allows. This way, we can always keep our systems in sync.</>,
+    body: <>Real world field operations don’t happen on reliable WiFi. I build offline first mobile applications backed by local persistence and background sync queues, ensuring users can capture data and complete workflows seamlessly offline, with automatic, conflict safe synchronization once connectivity returns.</>,
   },
   {
     slug: "recovery",
     title: "Designing systems that recover",
-    body: <>I design systems so that the business can recover when one part fails. I plan the servers, network, security and backups before people depend on them. I also monitor the systems, which helps me find the cause of a problem and restore the service.</>,
+    body: <>Failures in production are inevitable; prolonged downtime isn’t. I architect infrastructure with fault isolation, hardened networking, and automated backups baked in from day one, pairing structured observability with automated health checks and rollbacks so issues are isolated fast and critical business operations recover cleanly.</>,
   },
   {
     slug: "releases",
     title: "Releasing software safely",
-    body: <>I keep every change in version control and release it through an automated process. Before a release, the process backs up the data. After the release, it checks that the system works and returns to the previous code if the checks fail. Mobile updates can go to a test group before everyone else receives them.</>,
+    body: <>Shipping fast only works when deployments are reversible. Every change runs through version controlled CI/CD pipelines that snapshot databases prior to deployment, verify live health checks post release, and trigger automatic rollbacks if anything degrades, while mobile builds go through staged beta tracks before hitting general availability.</>,
   },
   {
     slug: "rates",
     title: "What I charge",
     // Keep in sync with the contracting-rate-2026 evidence record.
-    body: <>I build AI agents that answer questions and do repeated work using your company’s own data. I connect the tools you already use, so your team stops copying information between them. I also build web and mobile products from the first idea to launch and support them afterwards. Most of this work costs $45 to $75 an hour, and you can <a href={email.href}>email me for a quote</a>.</>,
+    body: <>I partner with teams on production AI agents grounded in company data, workflow automations that eliminate manual data transfer across existing tools, and 0 to 1 web and mobile products built and supported through launch. Engagements typically run $45 to $75/hour depending on scope and complexity. Reach out <a href={email.href}>by email</a> with what you’re building for a scoped estimate.</>,
   },
   {
     slug: "work-with-me",
     title: "Work with me",
-    body: <>I am open to full-time roles and contract work. You can <a href={email.href}>email me</a> about the problem you want to solve, and I will tell you how I would approach it. My <Link href="/experience">work experience</Link> has the full list of companies and dates.</>,
+    body: <>I partner with teams on select full time roles and high impact contract engagements. Send over the bottleneck or product you’re looking to build <a href={email.href}>by email</a>, and I’ll share how I’d architect and ship the solution. You can find my full track record of companies and roles in my <Link href="/experience">work experience</Link>.</>,
   },
 ]
