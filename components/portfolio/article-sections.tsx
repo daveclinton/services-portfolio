@@ -1,5 +1,6 @@
 import { Children, isValidElement, type ReactNode } from "react"
 import Link from "next/link"
+import { ArrowLeft, ArrowUp } from "lucide-react"
 import { Signals, type SignalItem } from "@/components/portfolio/signals"
 
 // The MDX plugin supplies one section per h2, with the original content intact.
@@ -11,7 +12,10 @@ export function ArticleSections({ id, children }: { id: string; children: ReactN
     items.push({
       slug: child.props.id,
       title: child.props["data-section-title"],
-      body: <div className="blog-prose">{child.props.children}</div>,
+      // Elements made here reach the client component Signals as data, and
+      // React's development build asks each of them, and the MDX nodes that
+      // arrive as a plain array, for a key.
+      body: <div key={child.props.id} className="blog-prose">{Children.toArray(child.props.children)}</div>,
     })
   }
 
@@ -24,7 +28,12 @@ export function ArticleSections({ id, children }: { id: string; children: ReactN
       addressMode="hash"
       changeTone={false}
       advanceOnScroll
-      footer={<ul><li><Link href="/blog">All writing</Link></li><li><a href="#top">Back to top</a></li></ul>}
+      // On a phone the links become arrows, leaving room for the section being
+      // read; their words stay for screen readers and come back on wider screens.
+      footer={<ul key="links">
+        <li><Link href="/blog"><ArrowLeft className="signals-bar-icon" aria-hidden="true" /><span className="signals-bar-text">All writing</span></Link></li>
+        <li><a href="#top"><ArrowUp className="signals-bar-icon" aria-hidden="true" /><span className="signals-bar-text">Back to top</span></a></li>
+      </ul>}
     />
   )
 }

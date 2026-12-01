@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs"
 import vm from "node:vm"
 import ts from "typescript"
 import * as scrolling from "../lib/scroll.ts"
-import { focusElement, keepPlaceWhileCollapsing, readerReachedNext, revealAfterLayout, roomToAdvance, revealElement, scheduleReveal, updateViewportMetrics } from "../lib/scroll.ts"
+import { focusElement, keepPlaceWhileCollapsing, readerReachedNext, readingMode, revealAfterLayout, roomToAdvance, revealElement, scheduleReveal, updateViewportMetrics } from "../lib/scroll.ts"
 
 function platform(t, { height = 400, offsetTop = 0, reduced = false } = {}) {
   const original = new Map()
@@ -379,4 +379,16 @@ test("room the reader is scrolled into is never taken away from under them", () 
   assert.equal(roomToAdvance({ viewportHeight: 1000, contentHeight: 3000, bounds, scrollY: 2300, openTitleTop: 2500, nextTitleTop: null }), 300)
   // Once they scroll back up, it can go.
   assert.equal(roomToAdvance({ viewportHeight: 1000, contentHeight: 3000, bounds, scrollY: 1800, openTitleTop: 2500, nextTitleTop: null }), 0)
+})
+
+test("reading mode hides the navigation on a steady scroll down and brings it back on any scroll up", () => {
+  let state = { travelled: 0 }
+  const scroll = (y, delta, atEnd = false) => (state = readingMode({ y, delta, travelled: state.travelled, atEnd }))
+  assert.equal(scroll(500, 10).reading, null, "a nudge is not reading yet")
+  assert.equal(scroll(520, 20).reading, true, "30px down in one direction is")
+  assert.equal(scroll(515, -5).reading, null, "a jitter back does not flash the navigation")
+  assert.equal(scroll(505, -10).reading, false, "a real scroll up brings it back")
+  assert.equal(scroll(40, 30).reading, false, "near the top it always shows")
+  state = { travelled: 100 }
+  assert.equal(scroll(3000, 30, true).reading, false, "and at the end of the article")
 })

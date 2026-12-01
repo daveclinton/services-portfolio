@@ -1236,6 +1236,104 @@ html:has(.numbered) body {
   }
 }
 
+/* ---------- Article reading mode ---------- */
+
+/* Nielsen Norman Group's partially persistent header: while a reader scrolls
+ * down an article the site navigation steps aside, and any scroll up brings
+ * it back (see Signals). Keyboard focus inside it always shows it. */
+.numbered .site-nav {
+  transition: background-color 250ms ease, transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html[data-reading] .numbered .site-nav:not(:focus-within) {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .numbered .site-nav {
+    transition: background-color 250ms ease, opacity 200ms ease, visibility 200ms allow-discrete;
+  }
+
+  html[data-reading] .numbered .site-nav:not(:focus-within) {
+    transform: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* The reader bar's links are words on wider screens and arrows on a phone. */
+.signals-bar-icon {
+  display: none;
+}
+
+/* Reading progress: a ring around the next dot fills as the article is read. */
+.signals-bar[data-progress] .signals-dot {
+  position: relative;
+}
+
+.signals-bar[data-progress] .signals-dot::before {
+  content: "";
+  position: absolute;
+  inset: -0.4rem;
+  border-radius: 999px;
+  background: conic-gradient(var(--foreground) calc(var(--progress, 0) * 1turn), color-mix(in srgb, var(--foreground) 25%, transparent) 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 0.1875rem), #000 calc(100% - 0.1875rem));
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .signals-bar[data-progress] .signals-dot::before {
+    background: conic-gradient(CanvasText calc(var(--progress, 0) * 1turn), GrayText 0);
+  }
+}
+
+@media (max-width: 40rem) {
+  .signals-bar ul {
+    gap: 0.25rem;
+  }
+
+  .signals-bar ul a {
+    min-width: 2.75rem;
+    justify-content: center;
+  }
+
+  .signals-bar-icon {
+    display: block;
+    width: 1.35em;
+    height: 1.35em;
+  }
+
+  .signals-bar-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The section name takes the room the words gave up. */
+  .signals-current {
+    flex: 1;
+    margin-inline: 0.5rem 1rem;
+  }
+
+  .signals-current-label {
+    max-width: 100%;
+  }
+
+  /* While reading, only the section and the progress ring stay. The links
+   * return with the navigation, keeping their place so nothing shifts. */
+  .signals-bar ul {
+    transition: opacity 200ms ease, visibility 200ms allow-discrete;
+  }
+
+  html[data-reading] .signals-bar ul:not(:focus-within) {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* The chat keeps its scroller/composer behavior and uses Home's reading scale. */
 .chat-page {
   --measure: 30em;
