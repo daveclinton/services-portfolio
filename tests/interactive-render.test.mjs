@@ -501,7 +501,7 @@ test("article section links and selections preserve the page color while other l
       "react/jsx-runtime": { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) },
       "next/image": { default: "img" }, "next/navigation": { usePathname: () => "/blog/example" },
       "@/lib/tone": { TONE_STORAGE_KEY: "site-tone", toneOf: (index) => String(index % 6) },
-      "@/lib/scroll": { revealAfterLayout: () => () => {} }, "@/public/david.webp": { default: {} },
+      "@/lib/scroll": { revealAfterLayout: () => () => {}, updateViewportMetrics: () => null, readingLine: () => 0, readingMode: () => ({ travelled: 0, reading: null }), readerReachedNext: () => false, roomToAdvance: () => 0, keepPlaceWhileCollapsing: () => () => {} }, "@/public/david.webp": { default: {} },
     }
     vm.runInNewContext(source, { exports, URL, require(name) { assert(name in modules, name); return modules[name] },
       document: { documentElement: { setAttribute: (key, value) => colors.push([key, value]) } },

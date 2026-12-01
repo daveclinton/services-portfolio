@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { TONE_STORAGE_KEY, toneOf } from "@/lib/tone"
-import { keepPlaceWhileCollapsing, readerReachedNext, revealAfterLayout, roomToAdvance, updateViewportMetrics } from "@/lib/scroll"
+import { keepPlaceWhileCollapsing, readerReachedNext, readingLine, readingMode, revealAfterLayout, roomToAdvance, updateViewportMetrics } from "@/lib/scroll"
 import portrait from "@/public/david.webp"
 
 export type SignalItem = {
@@ -48,6 +48,7 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
   const [open, setOpen] = useState(initial ?? -1)
   const pathname = usePathname()
   const list = useRef<HTMLOListElement>(null)
+  const bar = useRef<HTMLElement>(null)
   // URL-driven selection does not rewrite the address as an interaction would.
   const chosen = useRef(false)
   const cancelReveal = useRef<(() => void) | null>(null)
@@ -86,6 +87,8 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
       cancelHold?.()
       cancelHold = keepPlaceWhileCollapsing(done, () => { done.open = false })
       done.setAttribute("name", id)
+      // The page moved to hold the reader's place, not because they scrolled.
+      lastY = window.scrollY
       requestAnimationFrame(() => done.removeAttribute("data-instant"))
     }
     const closeIfOutOfSight = () => {
@@ -122,9 +125,38 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
       room = wanted
       ol.style.paddingBottom = room ? `${room}px` : ""
     }
+    // How far through the article the reader is, counted in sections so it
+    // never runs backwards when a finished section folds away. Drawn as the
+    // ring around the next dot.
+    const progress = () => {
+      const entries = list.current?.querySelectorAll<HTMLDetailsElement>(":scope > li > details")
+      const bounds = updateViewportMetrics()
+      if (!entries?.length || !bounds) return
+      let index = -1
+      entries.forEach((entry, at) => { if (entry.open) index = at })
+      let done = 0
+      if (index >= 0) {
+        const rect = entries[index].getBoundingClientRect()
+        const through = rect.height ? (readingLine(bounds) - rect.top) / rect.height : 0
+        done = (index + Math.min(1, Math.max(0, through))) / entries.length
+      }
+      bar.current?.style.setProperty("--progress", done.toFixed(4))
+    }
+    // Reading mode: the site navigation steps aside while the reader scrolls
+    // down and returns on any scroll up (readingMode in lib/scroll).
+    let travelled = 0
+    const reading = (delta: number) => {
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+      const next = readingMode({ y: window.scrollY, delta, travelled, atEnd })
+      travelled = next.travelled
+      if (next.reading === true) document.documentElement.setAttribute("data-reading", "")
+      else if (next.reading === false) document.documentElement.removeAttribute("data-reading")
+    }
     const check = () => {
       frame = 0
       fit()
+      progress()
+      reading(window.scrollY - lastY)
       // Wait for scrolling to stop: changing the scroll position mid gesture
       // can interrupt a phone's momentum or a smooth wheel scroll.
       clearTimeout(idle)
@@ -151,12 +183,14 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
     }
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(check) }
     // Sections opening, closing and reflowing change the room needed.
-    const resized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => fit())
+    const resized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { fit(); progress() })
     resized?.observe(ol)
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onScroll)
+    progress()
     return () => {
       resized?.disconnect()
+      document.documentElement.removeAttribute("data-reading")
       clearTimeout(idle)
       finished?.setAttribute("name", id)
       closeFinished.current = null
@@ -296,7 +330,7 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
           </li>
         ))}
       </ol>
-      {showNext || footer ? <footer className="signals-bar">
+      {showNext || footer ? <footer ref={bar} className="signals-bar" data-progress={advanceOnScroll ? "" : undefined}>
         {footer}
         {/* Always names the section being read, as Wikipedia's sticky header
             does, so a section opened by scrolling never arrives unannounced. */}

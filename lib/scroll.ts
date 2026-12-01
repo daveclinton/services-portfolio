@@ -221,3 +221,15 @@ export function keepPlaceWhileCollapsing(collapsing: HTMLElement, change: () => 
   step()
   return () => cancelAnimationFrame(frame)
 }
+
+// Reading mode, after Nielsen Norman Group's partially persistent header: the
+// navigation steps aside once a reader has scrolled 24px down, and any scroll
+// up past 8px brings it back, since that is how readers reach for it. It is
+// also back near the top and at the end. A pause is not a cue, because
+// readers pause to read. "travelled" is the distance moved in the current
+// direction; "reading" is null when nothing should change.
+export function readingMode({ y, delta, travelled, atEnd }: { y: number; delta: number; travelled: number; atEnd: boolean }) {
+  if (y < 80 || atEnd) return { travelled: 0, reading: false }
+  const moved = Math.sign(delta) !== Math.sign(travelled) ? delta : travelled + delta
+  return { travelled: moved, reading: moved < -8 ? false : moved > 24 ? true : null }
+}
