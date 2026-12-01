@@ -418,7 +418,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
           <Button type="button" variant="ghost" size="sm" onClick={cancelQuestionEdit}>Cancel edit</Button>
         </div>
       ) : null}
-      <label htmlFor="ask-ai-input" className={hasConversation ? "mb-2 block text-caption text-muted-foreground" : "sr-only"}>
+      <label htmlFor="ask-ai-input" className={hasConversation ? "chat-composer-label mb-2 block text-caption text-muted-foreground" : "sr-only"}>
         {editingQuestion ? "Edit your question" : hasConversation ? askAi.followUpLabel : askAi.inputLabel}
       </label>
       <form
@@ -464,14 +464,14 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
         </span>
         <div className="flex shrink-0 items-center justify-end gap-2">
           {/* Send and stop share one slot and swap with a scale animation. */}
-          <div className="relative size-8 shrink-0">
+          <div className="relative size-8 shrink-0 pointer-coarse:size-9">
             <Button
               type="submit"
               size="icon"
               aria-label={editingQuestion ? "Send revised question" : "Send question"}
               disabled={!draft.trim() || isStreaming}
               tabIndex={isStreaming ? -1 : 0}
-              className="absolute inset-0 size-8 rounded-full transition-[transform,opacity] duration-150 group-data-[running=true]/composer:scale-0 group-data-[running=true]/composer:opacity-0 disabled:opacity-40"
+              className="absolute inset-0 size-full rounded-full transition-[transform,opacity] duration-150 group-data-[running=true]/composer:scale-0 group-data-[running=true]/composer:opacity-0 disabled:opacity-40"
             >
               <ArrowUp className="size-4" aria-hidden="true" />
             </Button>
@@ -481,7 +481,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
               aria-label="Stop answering"
               tabIndex={isStreaming ? 0 : -1}
               aria-hidden={!isStreaming}
-              className="absolute inset-0 size-8 rounded-full transition-[transform,opacity] duration-150 group-data-[running=false]/composer:pointer-events-none group-data-[running=false]/composer:scale-0 group-data-[running=false]/composer:opacity-0"
+              className="absolute inset-0 size-full rounded-full transition-[transform,opacity] duration-150 group-data-[running=false]/composer:pointer-events-none group-data-[running=false]/composer:scale-0 group-data-[running=false]/composer:opacity-0"
             >
               <Square className="size-3 fill-current" aria-hidden="true" />
             </Button>
@@ -591,7 +591,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   // ---------- Blog-post version: the page scrolls, no persistence ----------
   if (embedded) {
     return (
-      <div ref={embeddedRef} className="my-6 flex min-w-0 flex-col rounded-lg border border-border bg-card p-4 sm:p-6">
+      <div ref={embeddedRef} className="ask-ai-embedded my-6 flex min-w-0 flex-col rounded-lg border border-border bg-card p-3 sm:p-6">
         <h2 className="sr-only">{askAi.label}</h2>
         <p className="text-caption text-muted-foreground">
           Ask about my work and experience. A suggested question appears when this section comes into view.
@@ -643,7 +643,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
       <SiteNav />
       <h1 className="sr-only">{askAi.label}</h1>
       {hasConversation ? (
-        <div className="chat-column flex shrink-0 justify-end pb-2">
+        <div className="chat-toolbar chat-column flex shrink-0 justify-end pb-2">
           <Button type="button" variant="ghost" disabled={isStreaming} onClick={() => setShowTasks(true)}>Tasks</Button>
           <Button
             variant="ghost"
