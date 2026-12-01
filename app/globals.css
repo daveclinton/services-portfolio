@@ -1048,12 +1048,14 @@ html:has(.numbered) body {
   transform: scale(1.1);
 }
 
-/* Emil Kowalski's accordion recipe (github.com/emilkowalski/skill, animate):
- * height and opacity together, 200ms, on his strong ease-out. A short height
- * animation keeps layout work brief, and the curve front-loads the motion so a
- * section answers the click at once and settles gently. */
+/* Curves from Emil Kowalski's animate skill (github.com/emilkowalski/skill).
+ * A section opening or closing is movement on screen, which he gives his
+ * strong ease-in-out: it starts gently, travels, and settles gently. Height and
+ * opacity move together, as in his accordion recipe, over 300ms, the top of
+ * his range for interface motion. Small arrivals use his strong ease-out. */
 .signals {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1065,7 +1067,7 @@ html:has(.numbered) body {
     height: 0;
     opacity: 0;
     overflow: clip;
-    transition: height 200ms var(--ease-out), opacity 200ms var(--ease-out), content-visibility 200ms allow-discrete;
+    transition: height 300ms var(--ease-in-out), opacity 300ms var(--ease-in-out), content-visibility 300ms allow-discrete;
   }
 
   .signals > ol > li > details[open]::details-content {
@@ -1074,11 +1076,65 @@ html:has(.numbered) body {
   }
 }
 
+/* A finished section closes out of sight, with no transition to wait for. */
+.signals > ol > li > details[data-instant]::details-content {
+  transition: none;
+}
+
+/* The section being read, named in the reader bar. A new name rises in. */
+.signals-current {
+  display: flex;
+  min-width: 0;
+  min-height: 2.75rem;
+  align-items: center;
+  margin-inline: auto 1rem;
+  font-size: 0.8em;
+  pointer-events: auto;
+}
+
+.signals-current-label {
+  display: inline-flex;
+  max-width: min(40vw, 22em);
+  align-items: baseline;
+  gap: 0.35em;
+}
+
+.signals-current-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signals-current-label {
+    animation: signals-current-in 300ms var(--ease-out);
+  }
+}
+
+@keyframes signals-current-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signals-current-label {
+    animation: signals-current-fade 300ms ease;
+  }
+}
+
+@keyframes signals-current-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Reduced motion means gentler, not none: sections still fade, without moving. */
 @media (prefers-reduced-motion: reduce) {
   .signals > ol > li > details::details-content {
     opacity: 0;
-    transition: opacity 200ms ease, content-visibility 200ms allow-discrete;
+    transition: opacity 300ms ease, content-visibility 300ms allow-discrete;
   }
 
   .signals > ol > li > details[open]::details-content {

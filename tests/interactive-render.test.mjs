@@ -451,6 +451,18 @@ test("shared lists start completely closed and the next control starts at item z
   }
 })
 
+test("an article's reader bar names the section being read, and other lists do not", () => {
+  const items = [
+    { slug: "first", title: "First item", body: "First body" },
+    { slug: "second", title: "Second item", body: "Second body" },
+  ]
+  const render = (props) => renderToStaticMarkup(React.createElement(Signals, { id: "article-example", items, listPath: "", basePath: "", footer: "Contact", ...props }))
+  assert(!render({ advanceOnScroll: true }).includes("signals-current"), "nothing is named before a section is open")
+  const html = render({ advanceOnScroll: true, initial: 1 })
+  assert.match(html, /<p class="signals-current" aria-live="polite">.*Now reading .*01.*Second item/, "matches the number shown in the list")
+  assert(!render({ initial: 1 }).includes("signals-current"), "Home, Writing and Experience keep their bar as it is")
+})
+
 test("articles reuse the closed numbered list and preserve rich section content", () => {
   const html = renderToStaticMarkup(React.createElement(ArticleSections, { id: "article-example" }, [
     React.createElement("section", { key: "intro", id: "introduction", "data-section-title": "Introduction" }, React.createElement("p", null, "Original introduction")),
