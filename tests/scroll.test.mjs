@@ -154,6 +154,7 @@ test("disclosure scrolling waits for layout transitions without waiting on decor
   let finish
   const height = new Promise((resolve) => { finish = resolve })
   const scope = { getAnimations: () => [{ transitionProperty: "height", finished: height }, { transitionProperty: "opacity", finished: new Promise(() => {}) }] }
+  p.doc.activeElement = new p.Element()
   revealAfterLayout(target, scope, () => true)
   p.flush()
   assert.equal(target.focusCalls.length, 0)
@@ -186,6 +187,18 @@ test("disclosure scrolling waits for an unreported height change to settle", asy
   await new Promise((resolve) => setImmediate(resolve))
   p.flush()
   assert.equal(target.calls.length, 1)
+  assert.equal(target.calls[0].block, "start")
+})
+
+test("arriving from a link scrolls to the title without focusing it", async (t) => {
+  const p = platform(t)
+  p.doc.activeElement = p.doc.body
+  const target = new p.Element()
+  revealAfterLayout(target, { getAnimations: () => [] }, () => true)
+  p.flush()
+  await new Promise((resolve) => setImmediate(resolve))
+  p.flush()
+  assert.equal(target.focusCalls.length, 0)
   assert.equal(target.calls[0].block, "start")
 })
 
