@@ -166,9 +166,32 @@ export function revealAfterLayout(element: HTMLElement, scope: HTMLElement, vali
 // long read flows on without a click. The reader has finished the open
 // section once its title has left the top of the visible area and the next
 // title has risen into the upper third, where reading happens.
+export const readingLine = (bounds: { top: number; bottom: number }) => bounds.top + (bounds.bottom - bounds.top) * 0.35
+
 export function readerReachedNext(openTitle: Element, nextTitle: Element, bounds: { top: number; bottom: number }) {
-  const line = bounds.top + (bounds.bottom - bounds.top) * 0.35
-  return openTitle.getBoundingClientRect().top < bounds.top && nextTitle.getBoundingClientRect().top <= line
+  return openTitle.getBoundingClientRect().top < bounds.top && nextTitle.getBoundingClientRect().top <= readingLine(bounds)
+}
+
+// Near the end of an article the page runs out of scroll before the next
+// title can reach the reading line, so reading on would never open it. Return
+// the room to add below the sections: enough for the open title to leave the
+// top and the next title to reach the line, and never less than the reader is
+// using right now, so taking room away can never pull the page out from under
+// them. With no section after the open one, only that second part remains.
+// Titles are in document coordinates; bounds are the visible area.
+export function roomToAdvance({ scrollY, viewportHeight, contentHeight, bounds, openTitleTop, nextTitleTop }: {
+  scrollY: number
+  viewportHeight: number
+  /** The document's height without any added room. */
+  contentHeight: number
+  bounds: { top: number; bottom: number }
+  openTitleTop: number | null
+  nextTitleTop: number | null
+}) {
+  const inUse = Math.max(0, scrollY + viewportHeight - contentHeight)
+  if (openTitleTop === null || nextTitleTop === null) return inUse
+  const target = Math.max(nextTitleTop - readingLine(bounds), openTitleTop - bounds.top + 1)
+  return Math.max(inUse, Math.ceil(target + viewportHeight - contentHeight))
 }
 
 // Native scroll anchoring would keep the reader's place while the section
