@@ -23,6 +23,7 @@ export function ArticleSections({ id, children }: { id: string; children: ReactN
       basePath=""
       addressMode="hash"
       changeTone={false}
+      advanceOnScroll
       footer={<ul><li><Link href="/blog">All writing</Link></li><li><a href="#top">Back to top</a></li></ul>}
     />
   )

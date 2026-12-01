@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs"
 import vm from "node:vm"
 import ts from "typescript"
 import * as scrolling from "../lib/scroll.ts"
-import { focusElement, revealAfterLayout, revealElement, scheduleReveal, updateViewportMetrics } from "../lib/scroll.ts"
+import { focusElement, keepPlaceWhileCollapsing, readerReachedNext, revealAfterLayout, revealElement, scheduleReveal, updateViewportMetrics } from "../lib/scroll.ts"
 
 function platform(t, { height = 400, offsetTop = 0, reduced = false } = {}) {
   const original = new Map()
@@ -328,4 +328,35 @@ test("a reader taking over during smooth disclosure scrolling cancels final corr
   p.dispatch("scrollend", { target: p.doc })
   assert.equal(title.calls.length, 1)
   assert.equal(p.listeners.get("scrollend").size, 0)
+})
+
+test("an article advances only once the open title has left and the next title reaches the reading line", (t) => {
+  const { Element } = platform(t)
+  const bounds = { top: 100, bottom: 900 }
+  // The reading line sits 35% down the visible area: 100 + 800 * 0.35 = 380.
+  assert.equal(readerReachedNext(new Element(120, 160), new Element(300, 340), bounds), false, "a short section just opened stays open while its title is on screen")
+  assert.equal(readerReachedNext(new Element(-400, -360), new Element(600, 640), bounds), false, "the reader is still in the middle of the section")
+  assert.equal(readerReachedNext(new Element(-400, -360), new Element(380, 420), bounds), true)
+})
+
+test("a section folding away above keeps the reader's text still, frame by frame", (t) => {
+  const { Element, win, flush } = platform(t)
+  const scrolls = []
+  win.scrollBy = (options) => scrolls.push(options.top)
+  const closing = new Element(-600, 0)
+  keepPlaceWhileCollapsing(closing, () => {})
+  for (const height of [400, 150, 40, 40, 40]) { closing.rect = { ...closing.rect, height }; flush() }
+  assert.deepEqual(scrolls, [-200, -250, -110], "each frame scrolls up by exactly the height lost")
+  closing.rect = { ...closing.rect, height: 0 }
+  flush()
+  assert.deepEqual(scrolls.length, 3, "the correction stops once the height has settled")
+})
+
+test("without a transition, the first correction happens before any frame paints", (t) => {
+  const { Element, win } = platform(t)
+  const scrolls = []
+  win.scrollBy = (options) => scrolls.push(options.top)
+  const closing = new Element(-600, 0)
+  keepPlaceWhileCollapsing(closing, () => { closing.rect = { ...closing.rect, height: 0 } })
+  assert.deepEqual(scrolls, [-600])
 })

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { TONE_STORAGE_KEY, toneOf } from "@/lib/tone"
-import { revealAfterLayout } from "@/lib/scroll"
+import { keepPlaceWhileCollapsing, readerReachedNext, revealAfterLayout, updateViewportMetrics } from "@/lib/scroll"
 import portrait from "@/public/david.webp"
 
 export type SignalItem = {
@@ -25,7 +25,7 @@ const number = (index: number) => String(index).padStart(2, "0")
 //
 // Every item has its own address (37signals.com/05 does the same), because the
 // part of a URL after "#" never reaches the sites that draw link previews.
-export function Signals({ id, items, listPath, basePath, initial, addressMode = "path", changeTone = true, showNext = true, footer }: {
+export function Signals({ id, items, listPath, basePath, initial, addressMode = "path", changeTone = true, showNext = true, advanceOnScroll = false, footer }: {
   id: string
   items: SignalItem[]
   /** The list's own page. */
@@ -41,6 +41,8 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
   changeTone?: boolean
   /** Embedded previews can omit the next-section control. */
   showNext?: boolean
+  /** Articles open the next section once the reader scrolls past the open one. */
+  advanceOnScroll?: boolean
   footer: ReactNode
 }) {
   const [open, setOpen] = useState(initial ?? -1)
@@ -49,8 +51,50 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
   // URL-driven selection does not rewrite the address as an interaction would.
   const chosen = useRef(false)
   const cancelReveal = useRef<(() => void) | null>(null)
+  // A section opened by scrolling keeps the reader where they are, so its
+  // toggle must not run the click path's scroll to the title.
+  const scrolledOpen = useRef(false)
 
   useEffect(() => () => cancelReveal.current?.(), [])
+
+  // Reading on opens the next section, and the one just finished folds away
+  // above without moving the text under the reader's eyes. Only a downward
+  // scroll advances, so scrolling back up to reread never closes anything,
+  // and a reader who closed every section is left alone.
+  useEffect(() => {
+    if (!advanceOnScroll) return
+    let lastY = window.scrollY
+    let frame = 0
+    let cancelHold: (() => void) | undefined
+    const check = () => {
+      frame = 0
+      const down = window.scrollY > lastY
+      lastY = window.scrollY
+      if (!down) return
+      const entries = list.current?.querySelectorAll<HTMLDetailsElement>(":scope > li > details")
+      if (!entries) return
+      const index = [...entries].findIndex((entry) => entry.open)
+      const current = entries[index]
+      const next = entries[index + 1]
+      const openTitle = current?.querySelector("summary")
+      const nextTitle = next?.querySelector("summary")
+      if (!openTitle || !nextTitle) return
+      const bounds = updateViewportMetrics()
+      if (!bounds || !readerReachedNext(openTitle, nextTitle, bounds)) return
+      cancelReveal.current?.()
+      cancelHold?.()
+      chosen.current = true
+      scrolledOpen.current = true
+      cancelHold = keepPlaceWhileCollapsing(current, () => { next.open = true })
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(check) }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      cancelAnimationFrame(frame)
+      cancelHold?.()
+    }
+  }, [advanceOnScroll])
 
   // Next can retain this component when navigation returns to a list URL.
   // Closing on that transition also covers state kept in the router cache.
@@ -155,7 +199,8 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
                   return
                 }
                 setOpen(index)
-                reveal(details)
+                if (scrolledOpen.current) scrolledOpen.current = false
+                else reveal(details)
                 if (!chosen.current) return
                 remember(index)
                 address(index)
