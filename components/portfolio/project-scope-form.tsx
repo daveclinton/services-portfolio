@@ -55,7 +55,7 @@ export function ProjectScopeForm({ onGenerate, onCancel, consent, initialProblem
         <p aria-live="polite">{reviewing ? "Review your project" : `Question ${step + 1} of ${projectScopeQuestions.length}`}</p>
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
       </div>
-      <progress className="w-full accent-primary" max={projectScopeQuestions.length} value={step} aria-label="Project discovery progress" />
+      <progress className="scope-progress" max={projectScopeQuestions.length} value={step} aria-label="Project discovery progress" />
       {reviewing ? (
         <>
           <h2 ref={reviewRef} tabIndex={-1} className="text-body font-medium">Review before generating your brief</h2>
@@ -101,7 +101,7 @@ export function ProjectScopeForm({ onGenerate, onCancel, consent, initialProblem
         </div>
       )}
       {error ? <p role="alert" className="text-caption text-destructive">{error}</p> : null}
-      <div className="flex items-center justify-between gap-2">
+      <div className="scope-actions flex items-center justify-between gap-2">
         <Button type="button" variant="ghost" disabled={step === 0} onClick={() => goTo(step - 1)}>Back</Button>
         <Button type="submit" disabled={!reviewing && question.required && !answers[step].trim()}>
           {reviewing ? "Generate project brief" : step === projectScopeQuestions.length - 1 ? "Review answers" : "Next"}
