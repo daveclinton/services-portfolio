@@ -166,6 +166,29 @@ test("disclosure scrolling waits for layout transitions without waiting on decor
   assert.equal(p.listeners.get("wheel").size, 0)
 })
 
+test("disclosure scrolling waits for an unreported height change to settle", async (t) => {
+  // ::details-content transitions are not returned by getAnimations(), so a
+  // section still opening must hold the scroll until its height stops changing.
+  const p = platform(t)
+  const target = new p.Element()
+  const heights = [40, 120, 260, 300, 300, 300]
+  let read = 0
+  const scope = { getAnimations: () => [], getBoundingClientRect: () => ({ height: heights[Math.min(read++, heights.length - 1)] }) }
+  revealAfterLayout(target, scope, () => true)
+  p.flush()
+  for (let i = 0; i < 4; i++) {
+    await new Promise((resolve) => setImmediate(resolve))
+    p.flush()
+    assert.equal(target.calls.length, 0, `scrolled while the height was still changing (frame ${i})`)
+  }
+  await new Promise((resolve) => setImmediate(resolve))
+  p.flush()
+  await new Promise((resolve) => setImmediate(resolve))
+  p.flush()
+  assert.equal(target.calls.length, 1)
+  assert.equal(target.calls[0].block, "start")
+})
+
 test("a reader's wheel action cancels pending disclosure repositioning", async (t) => {
   const p = platform(t)
   const target = new p.Element()

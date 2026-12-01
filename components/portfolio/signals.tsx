@@ -69,6 +69,13 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
     details.open = true
   }
 
+  // Bring an open item's title into view once its height has settled.
+  function reveal(details: HTMLDetailsElement) {
+    const summary = details.querySelector("summary")
+    cancelReveal.current?.()
+    if (summary && list.current) cancelReveal.current = revealAfterLayout(summary, list.current, () => details.open)
+  }
+
   function remember(index: number) {
     if (!changeTone) return
     document.documentElement.setAttribute("data-tone", toneOf(index))
@@ -102,7 +109,10 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
       const index = /^\d{2}$/.test(hash) ? Number(hash) : items.findIndex((item) => item.slug === hash)
       if (index >= 0 && index < items.length) {
         remember(index)
-        show(index, false)
+        // An item that is already open fires no toggle, so reveal it directly.
+        const details = list.current?.querySelectorAll<HTMLDetailsElement>(":scope > li > details")[index]
+        if (details?.open) reveal(details)
+        else show(index, false)
       } else {
         list.current?.querySelectorAll<HTMLDetailsElement>(":scope > li > details").forEach((entry) => { entry.open = false })
       }
@@ -112,6 +122,11 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
     else if (initial !== undefined) {
       remember(initial)
       show(initial, false)
+      // The server renders this item open, so its toggle event fires before
+      // React is listening. Without this, /writing/follow-along and every other
+      // item address opens the item but leaves the page at the top.
+      const details = list.current?.querySelectorAll<HTMLDetailsElement>(":scope > li > details")[initial]
+      if (details?.open) reveal(details)
     }
     window.addEventListener("hashchange", fromHash)
     return () => window.removeEventListener("hashchange", fromHash)
@@ -140,9 +155,7 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
                   return
                 }
                 setOpen(index)
-                const summary = details.querySelector("summary")
-                cancelReveal.current?.()
-                if (summary && list.current) cancelReveal.current = revealAfterLayout(summary, list.current, () => details.open)
+                reveal(details)
                 if (!chosen.current) return
                 remember(index)
                 address(index)

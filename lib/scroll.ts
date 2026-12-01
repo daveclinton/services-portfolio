@@ -103,6 +103,11 @@ export function focusElement(element: HTMLElement | null) {
 // Wait for disclosure height transitions, rather than guessing their duration.
 // Only layout transitions are awaited; decorative/infinite animations never
 // block reading. A new pointer, wheel or keyboard action cancels the request.
+// The numbered lists open through a height transition on ::details-content,
+// which Chrome does not report from getAnimations(), so the scope's measured
+// height must also stop changing. Without that, the scroll starts while the
+// section is still 0px tall, and a section near the end of the page (Writing's
+// "Follow along", the last role) has no room to scroll into and never moves.
 export function revealAfterLayout(element: HTMLElement, scope: HTMLElement, valid: () => boolean) {
   let cancelled = false
   let frame = 0
@@ -124,9 +129,26 @@ export function revealAfterLayout(element: HTMLElement, scope: HTMLElement, vali
     if (element.isConnected && valid()) revealElement(element, { animate: false })
   }
   events.forEach((event) => document.addEventListener(event, cancel, { capture: true, passive: true }))
+  // Resolves once the scope's height is the same for two frames in a row,
+  // or after about a second, so a layout that never settles cannot hold it.
+  const steady = () => new Promise<void>((resolve) => {
+    if (typeof scope.getBoundingClientRect !== "function") { resolve(); return }
+    let last = -1
+    let same = 0
+    let frames = 0
+    const measure = () => {
+      if (cancelled) { resolve(); return }
+      const height = scope.getBoundingClientRect().height
+      same = height === last ? same + 1 : 0
+      last = height
+      if (same >= 2 || ++frames > 60) { resolve(); return }
+      frame = requestAnimationFrame(measure)
+    }
+    measure()
+  })
   frame = requestAnimationFrame(() => {
     const transitions = (scope.getAnimations?.({ subtree: true }) ?? []).filter((animation) => "transitionProperty" in animation && ["height", "block-size"].includes(String(animation.transitionProperty)))
-    void Promise.allSettled(transitions.map((animation) => animation.finished)).then(() => {
+    void Promise.allSettled(transitions.map((animation) => animation.finished)).then(steady).then(() => {
       if (cancelled || !element.isConnected || !valid()) { cancel(); return }
       document.addEventListener("scrollend", settled, true)
       focusElement(element)
