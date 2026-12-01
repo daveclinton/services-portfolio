@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs"
 import vm from "node:vm"
 import ts from "typescript"
 import * as scrolling from "../lib/scroll.ts"
-import { focusElement, keepPlaceWhileCollapsing, readerReachedNext, revealAfterLayout, revealElement, scheduleReveal, updateViewportMetrics } from "../lib/scroll.ts"
+import { focusElement, keepPlaceWhileCollapsing, readerReachedNext, revealAfterLayout, roomToAdvance, revealElement, scheduleReveal, updateViewportMetrics } from "../lib/scroll.ts"
 
 function platform(t, { height = 400, offsetTop = 0, reduced = false } = {}) {
   const original = new Map()
@@ -359,4 +359,24 @@ test("without a transition, the first correction happens before any frame paints
   const closing = new Element(-600, 0)
   keepPlaceWhileCollapsing(closing, () => { closing.rect = { ...closing.rect, height: 0 } })
   assert.deepEqual(scrolls, [-600])
+})
+
+test("near the end of an article, room is added so the next section can still open by scrolling", () => {
+  const bounds = { top: 100, bottom: 900 } // reading line at 380
+  const base = { viewportHeight: 1000, contentHeight: 3000, bounds }
+  // The next title sits at 2900, so it reaches the line at scrollY 2520, but the page
+  // only scrolls to 2000. 520px of room lets it get there.
+  assert.equal(roomToAdvance({ ...base, scrollY: 1500, openTitleTop: 1000, nextTitleTop: 2900 }), 520)
+  // A short open section also needs its title to clear the top before advancing.
+  assert.equal(roomToAdvance({ ...base, scrollY: 1500, openTitleTop: 2700, nextTitleTop: 2800 }), 601)
+  // Plenty of page left: nothing added.
+  assert.equal(roomToAdvance({ ...base, contentHeight: 9000, scrollY: 1500, openTitleTop: 1000, nextTitleTop: 2900 }), 0)
+})
+
+test("room the reader is scrolled into is never taken away from under them", () => {
+  const bounds = { top: 100, bottom: 900 }
+  // The last section is open, so no more room is needed, but the reader is 300px into it.
+  assert.equal(roomToAdvance({ viewportHeight: 1000, contentHeight: 3000, bounds, scrollY: 2300, openTitleTop: 2500, nextTitleTop: null }), 300)
+  // Once they scroll back up, it can go.
+  assert.equal(roomToAdvance({ viewportHeight: 1000, contentHeight: 3000, bounds, scrollY: 1800, openTitleTop: 2500, nextTitleTop: null }), 0)
 })

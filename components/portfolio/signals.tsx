@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { TONE_STORAGE_KEY, toneOf } from "@/lib/tone"
-import { keepPlaceWhileCollapsing, readerReachedNext, revealAfterLayout, updateViewportMetrics } from "@/lib/scroll"
+import { keepPlaceWhileCollapsing, readerReachedNext, revealAfterLayout, roomToAdvance, updateViewportMetrics } from "@/lib/scroll"
 import portrait from "@/public/david.webp"
 
 export type SignalItem = {
@@ -62,22 +62,48 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
   // scroll advances, so scrolling back up to reread never closes anything,
   // and a reader who closed every section is left alone.
   useEffect(() => {
-    if (!advanceOnScroll) return
+    const ol = list.current
+    if (!advanceOnScroll || !ol) return
     let lastY = window.scrollY
     let frame = 0
     let cancelHold: (() => void) | undefined
-    const check = () => {
-      frame = 0
-      const down = window.scrollY > lastY
-      lastY = window.scrollY
-      if (!down) return
+    let room = 0
+    const sections = () => {
       const entries = list.current?.querySelectorAll<HTMLDetailsElement>(":scope > li > details")
-      if (!entries) return
+      if (!entries) return null
       const index = [...entries].findIndex((entry) => entry.open)
       const current = entries[index]
       const next = entries[index + 1]
-      const openTitle = current?.querySelector("summary")
-      const nextTitle = next?.querySelector("summary")
+      return { current, next, openTitle: current?.querySelector("summary"), nextTitle: next?.querySelector("summary") }
+    }
+    // Keep enough page below the sections for the next one to open by
+    // scrolling, so the scrollbar never ends while there is more to read.
+    const fit = () => {
+      const bounds = updateViewportMetrics()
+      const found = sections()
+      if (!bounds || !found) return
+      const docTop = (title?: Element | null) => title ? title.getBoundingClientRect().top + window.scrollY : null
+      const wanted = roomToAdvance({
+        scrollY: window.scrollY,
+        viewportHeight: window.innerHeight,
+        contentHeight: document.documentElement.scrollHeight - room,
+        bounds,
+        openTitleTop: docTop(found.openTitle),
+        nextTitleTop: docTop(found.nextTitle),
+      })
+      if (Math.abs(wanted - room) < 1) return
+      room = wanted
+      ol.style.paddingBottom = room ? `${room}px` : ""
+    }
+    const check = () => {
+      frame = 0
+      fit()
+      const down = window.scrollY > lastY
+      lastY = window.scrollY
+      if (!down) return
+      const found = sections()
+      if (!found) return
+      const { current, next, openTitle, nextTitle } = found
       if (!openTitle || !nextTitle) return
       const bounds = updateViewportMetrics()
       if (!bounds || !readerReachedNext(openTitle, nextTitle, bounds)) return
@@ -88,9 +114,16 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
       cancelHold = keepPlaceWhileCollapsing(current, () => { next.open = true })
     }
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(check) }
+    // Sections opening, closing and reflowing change the room needed.
+    const resized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => fit())
+    resized?.observe(ol)
     window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
     return () => {
+      resized?.disconnect()
+      ol.style.paddingBottom = ""
       window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
       cancelAnimationFrame(frame)
       cancelHold?.()
     }
