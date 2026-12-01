@@ -161,3 +161,40 @@ export function revealAfterLayout(element: HTMLElement, scope: HTMLElement, vali
   })
   return cancel
 }
+
+// Articles open their next section as the reader scrolls into it, the way a
+// long read flows on without a click. The reader has finished the open
+// section once its title has left the top of the visible area and the next
+// title has risen into the upper third, where reading happens.
+export function readerReachedNext(openTitle: Element, nextTitle: Element, bounds: { top: number; bottom: number }) {
+  const line = bounds.top + (bounds.bottom - bounds.top) * 0.35
+  return openTitle.getBoundingClientRect().top < bounds.top && nextTitle.getBoundingClientRect().top <= line
+}
+
+// Native scroll anchoring would keep the reader's place while the section
+// above folds away, but Safari does not apply it reliably (WebKit bug 298514)
+// and the lists opt out of it. Follow the height the closing section loses,
+// frame by frame through its transition, and scroll by exactly that much.
+// Measuring the section rather than a title's position means a reader who
+// keeps scrolling is never pulled back. The first correction runs straight
+// after the change, so without a transition (reduced motion) no frame paints
+// the jump. Stops once the height holds for two frames, or after about a second.
+export function keepPlaceWhileCollapsing(collapsing: HTMLElement, change: () => void) {
+  let last = collapsing.getBoundingClientRect().height
+  let same = 0
+  let frames = 0
+  let frame = 0
+  const step = () => {
+    if (!collapsing.isConnected) return
+    const height = collapsing.getBoundingClientRect().height
+    const lost = last - height
+    if (lost) window.scrollBy({ top: -lost, behavior: "instant" })
+    same = height === last ? same + 1 : 0
+    last = height
+    if (same >= 2 || ++frames > 60) return
+    frame = requestAnimationFrame(step)
+  }
+  change()
+  step()
+  return () => cancelAnimationFrame(frame)
+}
