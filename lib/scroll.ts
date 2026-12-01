@@ -151,7 +151,11 @@ export function revealAfterLayout(element: HTMLElement, scope: HTMLElement, vali
     void Promise.allSettled(transitions.map((animation) => animation.finished)).then(steady).then(() => {
       if (cancelled || !element.isConnected || !valid()) { cancel(); return }
       document.addEventListener("scrollend", settled, true)
-      focusElement(element)
+      // Move focus with the reader (keyboard, the next control), but never
+      // take it on arrival from a link: focus moved there shows a focus ring
+      // around a title nobody selected.
+      const active = document.activeElement
+      if (active && active !== document.body) focusElement(element)
       cancelScroll = scheduleReveal(element, { block: "start" })
     })
   })
