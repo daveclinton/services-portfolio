@@ -54,24 +54,51 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
   // A section opened by scrolling keeps the reader where they are, so its
   // toggle must not run the click path's scroll to the title.
   const scrolledOpen = useRef(false)
+  // The section a reader scrolled out of stays open until it is out of sight.
+  // A click elsewhere closes it at once, as the disclosure group would.
+  const closeFinished = useRef<(() => void) | null>(null)
 
   useEffect(() => () => cancelReveal.current?.(), [])
 
-  // Reading on opens the next section, and the one just finished folds away
-  // above without moving the text under the reader's eyes. Only a downward
-  // scroll advances, so scrolling back up to reread never closes anything,
-  // and a reader who closed every section is left alone.
+  // Reading on opens the next section in front of the reader, unfolding below
+  // its title. Nothing on screen ever closes: the section just finished stays
+  // open until it has scrolled out of sight above, then closes once scrolling
+  // stops, with the page held still, so the reader never sees it go. Only a
+  // downward scroll advances, so scrolling back up to reread never closes
+  // anything, and a reader who closed every section is left alone.
   useEffect(() => {
     const ol = list.current
     if (!advanceOnScroll || !ol) return
     let lastY = window.scrollY
     let frame = 0
+    let idle = 0
     let cancelHold: (() => void) | undefined
     let room = 0
+    let finished: HTMLDetailsElement | null = null
+    const close = () => {
+      const done = finished
+      if (!done) return
+      finished = null
+      closeFinished.current = null
+      // Out of sight, so it closes without its transition and the page
+      // scrolls by the height it gave up in the same frame.
+      done.setAttribute("data-instant", "")
+      cancelHold?.()
+      cancelHold = keepPlaceWhileCollapsing(done, () => { done.open = false })
+      done.setAttribute("name", id)
+      requestAnimationFrame(() => done.removeAttribute("data-instant"))
+    }
+    const closeIfOutOfSight = () => {
+      const bounds = updateViewportMetrics()
+      if (finished && bounds && finished.getBoundingClientRect().bottom <= bounds.top) close()
+    }
+    // The last open section is the one being read; the one before it may be
+    // waiting to close.
     const sections = () => {
       const entries = list.current?.querySelectorAll<HTMLDetailsElement>(":scope > li > details")
       if (!entries) return null
-      const index = [...entries].findIndex((entry) => entry.open)
+      let index = -1
+      entries.forEach((entry, at) => { if (entry.open) index = at })
       const current = entries[index]
       const next = entries[index + 1]
       return { current, next, openTitle: current?.querySelector("summary"), nextTitle: next?.querySelector("summary") }
@@ -98,6 +125,10 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
     const check = () => {
       frame = 0
       fit()
+      // Wait for scrolling to stop: changing the scroll position mid gesture
+      // can interrupt a phone's momentum or a smooth wheel scroll.
+      clearTimeout(idle)
+      if (finished) idle = window.setTimeout(closeIfOutOfSight, 160)
       const down = window.scrollY > lastY
       lastY = window.scrollY
       if (!down) return
@@ -108,10 +139,15 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
       const bounds = updateViewportMetrics()
       if (!bounds || !readerReachedNext(openTitle, nextTitle, bounds)) return
       cancelReveal.current?.()
-      cancelHold?.()
+      close()
+      // Outside the disclosure group, opening the next section leaves this
+      // one open. It rejoins the group when it closes.
+      current.removeAttribute("name")
+      finished = current
+      closeFinished.current = close
       chosen.current = true
       scrolledOpen.current = true
-      cancelHold = keepPlaceWhileCollapsing(current, () => { next.open = true })
+      next.open = true
     }
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(check) }
     // Sections opening, closing and reflowing change the room needed.
@@ -121,13 +157,16 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
     window.addEventListener("resize", onScroll)
     return () => {
       resized?.disconnect()
+      clearTimeout(idle)
+      finished?.setAttribute("name", id)
+      closeFinished.current = null
       ol.style.paddingBottom = ""
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
       cancelAnimationFrame(frame)
       cancelHold?.()
     }
-  }, [advanceOnScroll])
+  }, [advanceOnScroll, id])
 
   // Next can retain this component when navigation returns to a list URL.
   // Closing on that transition also covers state kept in the router cache.
@@ -220,7 +259,10 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
           <li key={item.slug} id={item.slug}>
             <details
               name={id}
-              open={index === open}
+              // Only the first render sets this. After that the page owns
+              // which sections are open, so a section waiting to close out of
+              // sight is not closed early by a re-render.
+              open={index === (initial ?? -1)}
               onToggle={(event) => {
                 if (event.target !== event.currentTarget) return
                 const details = event.currentTarget
@@ -233,7 +275,10 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
                 }
                 setOpen(index)
                 if (scrolledOpen.current) scrolledOpen.current = false
-                else reveal(details)
+                else {
+                  closeFinished.current?.()
+                  reveal(details)
+                }
                 if (!chosen.current) return
                 remember(index)
                 address(index)
@@ -253,6 +298,15 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
       </ol>
       {showNext || footer ? <footer className="signals-bar">
         {footer}
+        {/* Always names the section being read, as Wikipedia's sticky header
+            does, so a section opened by scrolling never arrives unannounced. */}
+        {advanceOnScroll && open >= 0 ? <p className="signals-current" aria-live="polite">
+          <span key={open} className="signals-current-label">
+            <span className="sr-only">Now reading </span>
+            <span className="signal-number">{number(open)}</span>
+            <span className="signals-current-title">{items[open].title}</span>
+          </span>
+        </p> : null}
         {showNext ? <button type="button" className="signals-dot" onClick={() => show((open + 1) % items.length)}>
           <span className="sr-only">Next: {next.title}</span>
         </button> : null}
