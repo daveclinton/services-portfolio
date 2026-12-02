@@ -47,3 +47,8 @@ CREATE TABLE IF NOT EXISTS studio_media (
  id text PRIMARY KEY, content_type text NOT NULL, data bytea NOT NULL,
  width integer NOT NULL, height integer NOT NULL, created_at timestamptz NOT NULL DEFAULT NOW()
 );
+-- Third party keys pasted into the desk, encrypted with AES-256-GCM (see integrations.go).
+CREATE TABLE IF NOT EXISTS studio_integrations (
+ provider text PRIMARY KEY, secret bytea NOT NULL, mode text NOT NULL DEFAULT '', last4 text NOT NULL DEFAULT '',
+ updated_at timestamptz NOT NULL DEFAULT NOW()
+);

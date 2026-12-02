@@ -43,12 +43,15 @@ type Service struct {
 	identityURL string
 	http        *http.Client
 	loginLimit  *ratelimit.Window
+	// Public payment checks, per visitor.
+	paymentLimit *ratelimit.Window
+	paystackURL  string
 }
 
 func New(cfg config.Config, db *pgxpool.Pool, log *slog.Logger, listIDs func() (sendy.NewsletterIDs, bool)) *Service {
 	return &Service{cfg: cfg, db: db, log: log.With("product", "newsletter-studio"), mail: sendy.NewNewsletter(cfg.SendyAPIKey, db, sendy.Address{Name: cfg.SendySenderName, Email: cfg.SendySenderEmail}, cfg.SiteURL, cfg.NewsletterPublicAPIURL, cfg.RateLimitSecret), listIDs: listIDs,
 		privacy: visitor.NewSigner(cfg.RateLimitSecret), http: &http.Client{Timeout: 12 * time.Second}, identityURL: "https://api.github.com/user",
-		loginLimit: ratelimit.NewWindow(10, time.Hour),
+		loginLimit: ratelimit.NewWindow(10, time.Hour), paymentLimit: ratelimit.NewWindow(30, time.Hour), paystackURL: "https://api.paystack.co",
 		oauth: oauth2.Config{ClientID: cfg.NewsletterGitHubClientID, ClientSecret: cfg.NewsletterGitHubClientSecret, RedirectURL: cfg.NewsletterOAuthCallbackURL,
 			Endpoint: oauth2.Endpoint{AuthURL: "https://github.com/login/oauth/authorize", TokenURL: "https://github.com/login/oauth/access_token", AuthStyle: oauth2.AuthStyleInParams}},
 	}
@@ -92,4 +95,8 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /admin/newsletters/drafts/{id}/schedule", s.protect(s.campaignAction))
 	mux.HandleFunc("POST /admin/newsletters/drafts/{id}/cancel", s.protect(s.campaignAction))
 	mux.HandleFunc("POST /admin/newsletters/drafts/{id}/refresh", s.protect(s.refresh))
+	mux.HandleFunc("GET /admin/newsletters/integrations", s.protect(s.integrations))
+	mux.HandleFunc("POST /admin/newsletters/integrations/paystack", s.protect(s.connectPaystack))
+	mux.HandleFunc("POST /admin/newsletters/integrations/paystack/disconnect", s.protect(s.disconnectPaystack))
+	mux.HandleFunc("GET /payments/paystack/{reference}", s.paystackPayment)
 }

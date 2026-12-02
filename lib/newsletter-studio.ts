@@ -159,6 +159,24 @@ export async function studioContacts(): Promise<{ contacts: StudioContact[]; lim
   })
   return { contacts, limit: result.limit as number }
 }
+export type StudioIntegration = { provider: "paystack"; connected: boolean; mode: "" | "live" | "test"; last4: string; updated_at: string | null }
+function integration(value: unknown): StudioIntegration {
+  const i = value as Record<string, unknown> | null
+  if (!i || i.provider !== "paystack" || typeof i.connected !== "boolean" || !["", "live", "test"].includes(String(i.mode)) || typeof i.last4 !== "string" || (i.updated_at !== null && typeof i.updated_at !== "string")) throw new Error("Couldn’t read your integrations.")
+  return i as StudioIntegration
+}
+export async function studioIntegrations(): Promise<StudioIntegration[]> {
+  const result = await request("integrations")
+  if (!Array.isArray(result.integrations)) throw new Error("Couldn’t read your integrations.")
+  return result.integrations.map(integration)
+}
+/** Paystack checks the key before the API stores it, encrypted. The key never comes back. */
+export async function studioConnectPaystack(csrf: string, secretKey: string): Promise<StudioIntegration> {
+  return integration(await request("integrations/paystack", csrf, { secret_key: secretKey }))
+}
+export async function studioDisconnectPaystack(csrf: string): Promise<StudioIntegration> {
+  return integration(await request("integrations/paystack/disconnect", csrf, {}))
+}
 // null sends to every confirmed subscriber; a list narrows it to those contacts.
 export async function studioRecipients(csrf: string, current: NewsletterDraft, recipients: string[] | null): Promise<NewsletterDraft> {
   const result = draft(await request(`drafts/${current.id}/recipients`, csrf, { revision: current.revision, recipients }))
