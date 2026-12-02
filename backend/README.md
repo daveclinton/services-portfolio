@@ -45,6 +45,7 @@ Posts are at `/admin/posts` and newsletters at `/admin/newsletters`.
 - Publishing a post never sends email.
 - A newsletter made from a post copies the whole article. Interactive parts become links.
 - Contacts at `/admin/contacts` lists everyone who signed up.
+- Integrations at `/admin/integrations` holds the Paystack secret key. Paystack checks it before it is saved, encrypted with a key derived from `RATE_LIMIT_SECRET`. Changing that secret means pasting the key again. The `/paid` page uses it to confirm client payments.
 - Newsletters go to all confirmed subscribers or to contacts you pick. Anyone unsubscribed is skipped. **Sent** means the provider accepted the email, not that it reached the inbox.
 - Every image is shown in one of four frames: Landscape 3:2, Wide 16:9, Square 1:1 or Portrait 4:5. See [docs/article-images.md](../docs/article-images.md).
 - With Cloudinary set up, any image uploads straight to it. Without it, images are PNG, JPEG or GIF up to 5 MB.

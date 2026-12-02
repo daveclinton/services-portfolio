@@ -4,7 +4,7 @@ import { useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 
 import { Dialog } from "@base-ui/react/dialog"
 import { Menu } from "@base-ui/react/menu"
 import Image from "next/image"
-import { FileText, Mail, Users, PanelLeft, PanelLeftClose, PanelLeftOpen, ChevronsUpDown, ExternalLink, LogOut, X, LoaderCircle } from "lucide-react"
+import { FileText, Mail, Users, Plug, PanelLeft, PanelLeftClose, PanelLeftOpen, ChevronsUpDown, ExternalLink, LogOut, X, LoaderCircle } from "lucide-react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -13,7 +13,7 @@ import { enterAdminTheme } from "@/lib/tone"
 import { site } from "@/lib/portfolio-data"
 import type { StudioSession } from "@/lib/newsletter-studio"
 
-export type AdminSection = "posts" | "newsletters" | "contacts"
+export type AdminSection = "posts" | "newsletters" | "contacts" | "integrations"
 type Props = { section: AdminSection; session: StudioSession | null; loading: boolean; busy: boolean; title?: string; actions?: ReactNode; editing?: boolean; compactTitle?: boolean; onNavigate: (href: string) => Promise<void>; onLogout: () => void; children: ReactNode }
 
 // The sidebar preference lives on <html> (set before paint by the desk layout)
@@ -42,7 +42,7 @@ export function AdminShell({ section, session, loading, busy, title, actions, ed
     <div className="admin-sidebar-header"><Image src="/icon.svg" alt="" width={32} height={32} className="size-8 shrink-0" /><div className="admin-sidebar-text"><p className="text-body font-semibold">Writing desk</p><p className="text-caption text-muted-foreground">{site.name}</p></div></div>
     <div className="admin-sidebar-content">
       <nav aria-label="Admin navigation" className="flex flex-col gap-4">
-        {([["Content", [{ id: "posts", label: "Posts", icon: FileText }, { id: "newsletters", label: "Newsletters", icon: Mail }]], ["Audience", [{ id: "contacts", label: "Contacts", icon: Users }]]] as const).map(([group, items]) => <div key={group}>
+        {([["Content", [{ id: "posts", label: "Posts", icon: FileText }, { id: "newsletters", label: "Newsletters", icon: Mail }]], ["Audience", [{ id: "contacts", label: "Contacts", icon: Users }]], ["Settings", [{ id: "integrations", label: "Integrations", icon: Plug }]]] as const).map(([group, items]) => <div key={group}>
           <p className="admin-sidebar-group px-3 pb-2 text-caption text-muted-foreground">{group}</p>
           <ul className="flex flex-col gap-1">{items.map(({ id, label, icon: Icon }) => <li key={id}><Tooltip disabled={!compact}><TooltipTrigger render={<a href={`/admin/${id}`} aria-current={section === id ? "page" : undefined} className="admin-nav-link" onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -84,7 +84,7 @@ export function AdminShell({ section, session, loading, busy, title, actions, ed
         {/* Desktop: collapse the sidebar to icons, beside where it sits. */}
         <Tooltip><TooltipTrigger render={<Button variant="ghost" size="icon" className="max-md:hidden" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-controls="admin-sidebar" aria-expanded={!collapsed} onClick={toggleSidebar} />}>{collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}</TooltipTrigger><TooltipContent>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</TooltipContent></Tooltip>
         {/* On phones, document steps give the header row to their actions; the page keeps its own heading. */}
-        <span className={`min-w-0 truncate text-caption font-medium${compactTitle ? " max-sm:sr-only" : ""}`}>{title ?? { posts: "Posts", newsletters: "Newsletters", contacts: "Contacts" }[section]}</span>
+        <span className={`min-w-0 truncate text-caption font-medium${compactTitle ? " max-sm:sr-only" : ""}`}>{title ?? { posts: "Posts", newsletters: "Newsletters", contacts: "Contacts", integrations: "Integrations" }[section]}</span>
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">{busy ? <span role="status" aria-label="Working"><LoaderCircle className="size-4 motion-safe:animate-spin" /></span> : null}{actions}</div>
       </header>
       <main id="content" className={`admin-content${editing ? " admin-content-editing" : ""}`} aria-busy={loading || busy}>{children}</main>
