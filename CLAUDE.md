@@ -26,8 +26,13 @@ When the user gives resume text, use it word for word. Don't tone it down, rewor
 - They lead engineering for Mika's core operations suite.
 - They are always on call, supporting people, and the rotations claim stands.
 - They wrote operational runbooks for the engineering team.
+- They own security at Mika: the SapForge authorization engine, audit trail, identity and IT change control, and they handle security incidents and breaches. See `professional-knowledge/openai-upload-ready/evidence--mika-security-engineering.md`. Never publish incident details or findings.
 
 Only add claims of your own that `professional-knowledge/` or the user supports. Inherited systems are "inherited" or "took over", never "built".
+
+## Interview prep
+
+Every application gets an interview prep guide alongside its resume, in `resume/interview-prep/Company_Role.md` (same name as the PDF). Each guide covers: what the role cares about most, a "Tell me about yourself" answer of about 90 seconds, why this company, role specific technical questions with suggested answers, honest answers for gaps, behavioral questions (point to the user's real stories, never invent one), practical items (salary, notice, relocation) and questions to ask the interviewer. Answers are first person and use only facts the resume or `professional-knowledge/` supports. The practical section states the user's current salary as they give it (as of Dec 2026: 250,000 KES gross per month, no benefits), so they answer consistently with the application form. The repo is public, so leave out any other private details. Model new guides on `resume/interview-prep/Burn_AI_Automation_Engineer.md`.
 
 ## Employment type
 
