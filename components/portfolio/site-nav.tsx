@@ -12,7 +12,9 @@ const links: { href: string; label: string; section?: string }[] = [
   { href: askAi.href, label: "Ask AI" },
 ]
 
-// Plain bold links on the left, the name on the right, after 37signals.com.
+// Plain bold links, after 37signals.com. The name sits top left and goes home:
+// people look there for the way back, and a name anywhere else costs them
+// homepage clicks (NN/g, "Centered Logos Hurt Website Navigation").
 export function SiteNav() {
   const pathname = usePathname()
 
@@ -25,6 +27,9 @@ export function SiteNav() {
   return (
     <header className="site-nav">
       <nav aria-label="Site">
+        <Link href="/" className="site-nav-home" aria-label={`${site.name} homepage`} aria-current={pathname === "/" ? "page" : undefined}>
+          {site.name}
+        </Link>
         <ul>
           {links.map((link) => (
               <li key={link.href}>
@@ -38,9 +43,6 @@ export function SiteNav() {
               </li>
             ))}
         </ul>
-        <Link href="/" className="site-nav-home" aria-label={`${site.name} homepage`} aria-current={pathname === "/" ? "page" : undefined}>
-          {site.name}
-        </Link>
       </nav>
     </header>
   )
