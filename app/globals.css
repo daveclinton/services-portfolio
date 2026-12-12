@@ -1083,6 +1083,31 @@ html:has(.numbered) body {
   margin-top: 0.4em;
 }
 
+/* Bookmarks: the full list of a section, folded under its picks. */
+.bookmark-archive {
+  margin-top: 1em;
+}
+
+.bookmark-archive > summary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  cursor: pointer;
+  font-size: 0.82em;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+.bookmark-archive > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bookmark-archive h3 {
+  margin-top: 1.25em;
+}
+
 .signals-bar {
   position: fixed;
   inset-inline: 0;
