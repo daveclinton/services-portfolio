@@ -827,7 +827,7 @@ html.has-visible-viewport body::-webkit-scrollbar {
 }
 
 .page .site-nav a:hover,
-.page .site-nav ul a[aria-current] {
+.page .site-nav a[aria-current] {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.25em;
