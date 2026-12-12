@@ -17,7 +17,7 @@ export const site = {
 export const profile = {
   name: "David Clinton",
   handle: "@daveclintonn",
-  role: "Software Engineer 🇰🇪",
+  role: "Software Engineer",
   initials: "DC",
   avatarSrc: "/david.webp",
   contactHref: "#links",
