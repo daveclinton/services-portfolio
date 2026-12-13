@@ -25,7 +25,6 @@ import {
 import { ASK_AI_START_PARAM, SiteMenu } from "@/components/portfolio/site-menu"
 import { ProjectScopeForm } from "@/components/portfolio/project-scope-form"
 import { AiTaskSuggestions } from "@/components/portfolio/ai-task-suggestions"
-import { ThinkingAvatar, WelcomeAvatar } from "@/components/portfolio/david-avatar"
 import { AiAnswerView, AnswerSources, viewSourceCount } from "@/components/portfolio/ai-answer-view"
 import {
   AiApiError,
@@ -583,7 +582,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
       <Message key={turn.id} className="group flex-col items-start gap-2">
         {thinking ? (
           <p role="status" className="flex items-center gap-2.5 py-1">
-            {!turn.content ? <ThinkingAvatar className="size-9 shrink-0" /> : null}
+            {!turn.content ? <span aria-hidden="true" className="size-3 shrink-0 animate-pulse rounded-full bg-foreground motion-reduce:animate-none" /> : null}
             <TextShimmer>{turn.phase ? phaseLabels[turn.phase] : turn.intent ? askAiStatus[turn.intent] : "Thinking"}</TextShimmer>
           </p>
         ) : null}
@@ -777,9 +776,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
           </MessageScrollerProvider>
         ) : null}
         <div hidden={hasConversation} className={cn("chat-welcome chat-column min-h-0 flex-1 flex-col overflow-y-auto pt-16", hasConversation ? "hidden" : "flex")}>
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 py-6">
-            {/* Remounts for each new chat, so it waves again. */}
-            <WelcomeAvatar key={hasConversation ? "chat" : "welcome"} typing={Boolean(draft.trim())} className="size-52 sm:size-56" />
+          <div className="flex flex-1 items-center justify-center py-6">
             <h2 className="text-balance break-words text-center text-2xl leading-tight font-semibold text-foreground">
               {workflow === "chat" ? `${askAi.title}?` : askAi.workflows[workflow].title}
             </h2>
