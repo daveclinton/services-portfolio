@@ -41,37 +41,21 @@ const LIVE_VIEW_MIN_WIDTH = 896
 
 export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY_QUERY }: { section?: "posts" | "newsletters"; initialPost?: string; query?: DeskQuery }) {
   const router = useRouter()
-  const [stage, setStage] = useState<Stage>("loading")
+  const { stage, setStage, current, currentRef, accept, clear } = useOpenDocument()
   const [session, setSession] = useState<StudioSession | null>(null)
   const [drafts, setDrafts] = useState<NewsletterDraft[]>([])
   const [publishedPosts, setPublishedPosts] = useState<PublishedStudioPost[]>([])
-  const [current, setCurrent] = useState<NewsletterDraft | null>(null)
   const [subject, setSubject] = useState("")
   const [markdown, setMarkdown] = useState("")
   const [summary, setSummary] = useState("")
-  const [saved, setSaved] = useState<"saved" | "saving" | "unsaved" | "error">("saved")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const setNotice = useCallback((message: string) => { if (message) toastManager.add({ id: "studio-notice", title: message, type: "success" }) }, [])
   const [uploads, setUploads] = useState(0)
   const pendingUploads = useRef(0)
-  const [html, setHTML] = useState("")
-  const [preheader, setPreheader] = useState("")
-  const [audience, setAudience] = useState<"all" | "selected">("all")
-  const [picked, setPicked] = useState<string[]>([])
-  const [subscribers, setSubscribers] = useState<StudioContact[] | null>(null)
-  const [meta, setMeta] = useState<StudioMeta | null>(null)
   const [selectedPost, setSelectedPost] = useState<string | null>(initialPost ?? null)
-  const [device, setDevice] = useState<"desktop" | "mobile">("desktop")
-  const [previewMode, setPreviewMode] = useState<"post" | "email">("post")
-  const [later, setLater] = useState(false)
-  const [sending, setSending] = useState(false)
-  const [schedule, setSchedule] = useState("")
   const [slug, setSlug] = useState("")
   const [bootAttempt,setBootAttempt]=useState(0)
-  const currentRef = useRef<NewsletterDraft | null>(null)
-  const text = useRef({ subject: "", markdown: "", summary: "" })
-  const saveQueue = useRef<Promise<unknown>>(Promise.resolve())
   const heading = useRef<HTMLHeadingElement>(null)
   const subjectInput = useRef<HTMLTextAreaElement>(null)
   const mounted = useRef(false)
@@ -96,7 +80,6 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
   // Lists changed on this screen win over responses that were already in flight.
   const listVersion = useRef(0)
 
-  const accept = useCallback((d: NewsletterDraft) => { currentRef.current = d; setCurrent(d) }, [])
   const fail = useCallback((failure: unknown) => {
     const message = failure instanceof Error ? failure.message : "Something went wrong. Please try again."
     setError(message)
@@ -105,6 +88,9 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
     if (failure instanceof StudioSignedOutError) toastManager.add({ id: "studio-error", title: "You’ve been signed out", description: "Your changes are still here. Sign in again in a new tab, then come back to save.", type: "error", priority: "high", timeout: 0, actionProps: { children: "Sign in", onClick: () => window.open(STUDIO_SIGNIN_PATH, "_blank") } })
     else toastManager.add({ id: "studio-error", title: "Action failed", description: message, type: "error", priority: "high", timeout: 0 })
   }, [])
+  const { audience, setAudience, picked, setPicked, subscribers, later, sending, setSending, schedule, setSchedule, loadSubscribers, chooseLater, openDelivery: startDelivery } = useDelivery(fail, mounted)
+  const emailPreview = useEmailPreview()
+  const { html, preheader, meta, device, setDevice, previewMode } = emailPreview
 
   useEffect(() => {
     mounted.current = true
@@ -122,9 +108,8 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
       if (version === listVersion.current) { setDrafts(list); setPublishedPosts(posts) }
       if (shown) return
       shown = true
-      currentRef.current = null; setCurrent(null)
       setSelectedPost(startPost.current ?? null)
-      setStage(section === "newsletters" && startPost.current && posts.some((post) => post.slug === startPost.current) ? "pick" : "list")
+      clear(section === "newsletters" && startPost.current && posts.some((post) => post.slug === startPost.current) ? "pick" : "list")
     }
     const cached = studioCachedDesk(section)
     // A just-published post may be newer than the remembered list.
@@ -136,7 +121,7 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
       if (desk.session.authenticated && !studioCachedDesk(other)) void studioBootstrap(other).catch(() => undefined)
     }).catch((failure) => { if (mounted.current) { fail(failure); if (!shown) setStage("signin") } })
     return () => { mounted.current = false }
-  }, [fail, section, bootAttempt, router])
+  }, [fail, section, bootAttempt, router, clear, currentRef, setStage])
 
   useEffect(() => {
     const view = `${stage}:${current?.id ?? ""}`
@@ -187,45 +172,8 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the handlers are read through refs
   }, [ready, docParam, viewParam, stage, section])
 
-  // Posts carry a summary with the title and body; newsletters do not.
-  const matches = useCallback((d: NewsletterDraft, t: { subject: string; markdown: string; summary: string }) => t.subject.trim() === d.subject && t.markdown === d.markdown && (section !== "posts" || t.summary.trim() === (d.description ?? "")), [section])
-  const save = useCallback((): Promise<NewsletterDraft> => {
-    const queued = saveQueue.current.catch(() => undefined).then(async () => {
-      const draft = currentRef.current
-      if (!draft || !session?.csrf) throw new Error("Reopen your draft before continuing.")
-      const snapshot = { ...text.current, subject: text.current.subject.trim() }
-      if (matches(draft, snapshot)) return draft
-      setSaved("saving")
-      try {
-        const result = await studioSave(session.csrf, draft, snapshot.subject, snapshot.markdown, section === "posts" ? snapshot.summary.trim() : undefined)
-        if (!mounted.current || currentRef.current?.id !== draft.id) throw new Error("Reopen this draft before continuing.")
-        accept(result)
-        announceSaved(result.id)
-        setSaved(matches(result, text.current) ? "saved" : "unsaved")
-        return result
-      } catch (failure) { if (mounted.current) setSaved("error"); throw failure }
-    })
-    saveQueue.current = queued
-    return queued
-  }, [session, accept, matches, section])
 
-  useEffect(() => {
-    if (busy || stage !== "write" || !current || !["draft", "error"].includes(current.state) || matches(current, { subject, markdown, summary })) return
-    const timer = setTimeout(() => { void save().catch(fail) }, 750)
-    return () => clearTimeout(timer)
-  }, [busy, stage, subject, markdown, summary, current, save, fail, matches])
-
-  const dirty = current !== null && (uploads > 0 || !matches(current, { subject, markdown, summary }))
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (event: BeforeUnloadEvent) => {
-      const latest = currentRef.current
-      if (!pendingUploads.current && latest && matches(latest, text.current)) return
-      event.preventDefault(); event.returnValue = ""
-    }
-    window.addEventListener("beforeunload", warn)
-    return () => window.removeEventListener("beforeunload", warn)
-  }, [dirty, matches])
+  const { saved, setSaved, text, saveQueue, save, dirty } = useAutosave({ section, session, currentRef, accept, mounted, fail, busy, stage, current, subject, markdown, summary, uploads, pendingUploads })
 
   async function work(action: () => Promise<void>) {
     if (actionPending.current) return
@@ -242,7 +190,7 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
   async function closeDocument() {
     if (currentRef.current && ["draft", "error"].includes(currentRef.current.state)) await save()
     if (currentRef.current) put(currentRef.current)
-    currentRef.current = null; setCurrent(null); setStage("list")
+    clear("list")
     refreshList()
   }
   async function backToList() {
@@ -277,10 +225,10 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
       const result = await studioRemove(session!.csrf, latest, kind)
       done = true
       if (!mounted.current) return
-      currentRef.current = null; setCurrent(null)
+      clear("list")
       if (result) put(result); else replaceList(drafts.filter((item) => item.id !== target.id))
       if (kind !== "discard") setPublishedPosts((posts) => posts.filter((post) => post.slug !== target.slug))
-      setStage("list"); setDeskQuery({ doc: null, view: null })
+      setDeskQuery({ doc: null, view: null })
       setNotice(kind === "delete" ? "Deleted." : kind === "unpublish" ? "Unpublished. The post is now a draft." : "Changes discarded.")
       if (result?.cache_invalidated === false) setNotice("Done. Public pages may take a moment to refresh.")
       refreshList()
@@ -322,13 +270,13 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
       try { await save() } catch (failure) { if (!(failure instanceof StudioSignedOutError)) throw failure }
     }
     await studioLogout()
-    currentRef.current = null; setCurrent(null); setDrafts([]); setSubject(""); setMarkdown(""); setHTML(""); setMeta(null)
-    setSession({ configured: true, authenticated: false, csrf: "", login: "" }); setStage("signin")
+    clear("signin"); setDrafts([]); setSubject(""); setMarkdown(""); emailPreview.forget()
+    setSession({ configured: true, authenticated: false, csrf: "", login: "" })
     router.replace(STUDIO_SIGNIN_PATH)
   }
   async function preview(record = true) {
     await save()
-    setHTML(""); setMeta(null); setPreviewMode("post"); setStage("preview")
+    emailPreview.clear(); setStage("preview")
     if (record && currentRef.current) setDeskQuery({ doc: currentRef.current.id, view: "preview" }, "push")
     if (section === "newsletters") await previewEmail()
   }
@@ -357,31 +305,10 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
     setNotice(`${draft.published_revision ? "Post updated." : "Post published."}${published.cache_invalidated === false ? " Public pages may take a moment to refresh." : ""}`)
   }
   async function previewEmail() {
-    setPreviewMode("email")
-    const d = currentRef.current
-    if (!d) return
-    const [email, audience] = await Promise.all([studioPreview(session!.csrf, d), studioMeta()])
-    setHTML(email.html); setPreheader(email.preheader); setMeta(audience); setPreviewMode("email")
+    await emailPreview.load(session!.csrf, currentRef.current)
   }
   // Delivery opens with the draft's saved choice, so reopening never widens it.
-  function openDelivery() {
-    const saved = currentRef.current?.recipients ?? null
-    setLater(false); setAudience(saved ? "selected" : "all"); setPicked(saved ?? [])
-    setSending(true)
-    if (saved) loadSubscribers()
-  }
-  function chooseLater(next: boolean) {
-    setLater(next)
-    // Ghost suggests a time rather than an empty field: tomorrow at 09:00 in Nairobi.
-    if (next && !schedule) {
-      const tomorrow = new Date(Date.now() + 3 * 60 * 60 * 1000 + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
-      setSchedule(`${tomorrow}T09:00`)
-    }
-  }
-  function loadSubscribers() {
-    if (subscribers) return
-    studioContacts().then((result) => { if (mounted.current) setSubscribers(result.contacts.filter((contact) => contact.status === "subscribed")) }).catch(fail)
-  }
+  function openDelivery() { startDelivery(currentRef.current?.recipients ?? null) }
   // The confirmed choice is saved on the draft first, then sent once.
   async function deliver() {
     if (later) nairobiSchedule(schedule)
@@ -541,4 +468,120 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
       </article>
     </AdminShell>
   )
+}
+
+// The open document: its stage, the draft, and a ref to the same draft for
+// async work (the save queue reads the latest draft without waiting for a render).
+// Closing always clears both, so they can never disagree.
+function useOpenDocument() {
+  const [stage, setStageState] = useState<Stage>("loading")
+  const [current, setCurrent] = useState<NewsletterDraft | null>(null)
+  const currentRef = useRef<NewsletterDraft | null>(null)
+  const setStage = useCallback((next: Stage) => setStageState(next), [])
+  const accept = useCallback((d: NewsletterDraft) => { currentRef.current = d; setCurrent(d) }, [])
+  const clear = useCallback((next: Stage) => { currentRef.current = null; setCurrent(null); setStageState(next) }, [])
+  return { stage, setStage, current, currentRef, accept, clear }
+}
+
+// Delivery choices for the send drawer: who receives it, and now or later.
+function useDelivery(fail: (failure: unknown) => void, mounted: { current: boolean }) {
+  const [audience, setAudience] = useState<"all" | "selected">("all")
+  const [picked, setPicked] = useState<string[]>([])
+  const [subscribers, setSubscribers] = useState<StudioContact[] | null>(null)
+  const [later, setLater] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [schedule, setSchedule] = useState("")
+  function loadSubscribers() {
+    if (subscribers) return
+    studioContacts().then((result) => { if (mounted.current) setSubscribers(result.contacts.filter((contact) => contact.status === "subscribed")) }).catch(fail)
+  }
+  function openDelivery(saved: string[] | null) {
+    setLater(false); setAudience(saved ? "selected" : "all"); setPicked(saved ?? [])
+    setSending(true)
+    if (saved) loadSubscribers()
+  }
+  function chooseLater(next: boolean) {
+    setLater(next)
+    // Ghost suggests a time rather than an empty field: tomorrow at 09:00 in Nairobi.
+    if (next && !schedule) {
+      const tomorrow = new Date(Date.now() + 3 * 60 * 60 * 1000 + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+      setSchedule(`${tomorrow}T09:00`)
+    }
+  }
+  return { audience, setAudience, picked, setPicked, subscribers, later, sending, setSending, schedule, setSchedule, loadSubscribers, chooseLater, openDelivery }
+}
+
+// The email preview: rendered HTML, inbox details and the device frame.
+function useEmailPreview() {
+  const [html, setHTML] = useState("")
+  const [preheader, setPreheader] = useState("")
+  const [meta, setMeta] = useState<StudioMeta | null>(null)
+  const [device, setDevice] = useState<"desktop" | "mobile">("desktop")
+  const [previewMode, setPreviewMode] = useState<"post" | "email">("post")
+  function forget() { setHTML(""); setMeta(null) }
+  function clear() { forget(); setPreviewMode("post") }
+  async function load(csrf: string, d: NewsletterDraft | null) {
+    setPreviewMode("email")
+    if (!d) return
+    const [email, audience] = await Promise.all([studioPreview(csrf, d), studioMeta()])
+    setHTML(email.html); setPreheader(email.preheader); setMeta(audience); setPreviewMode("email")
+  }
+  return { html, preheader, meta, device, setDevice, previewMode, forget, clear, load }
+}
+
+type AutosaveInput = {
+  section: "posts" | "newsletters"; session: StudioSession | null
+  currentRef: { current: NewsletterDraft | null }; accept: (d: NewsletterDraft) => void
+  mounted: { current: boolean }; fail: (failure: unknown) => void
+  busy: boolean; stage: Stage; current: NewsletterDraft | null
+  subject: string; markdown: string; summary: string
+  uploads: number; pendingUploads: { current: number }
+}
+
+// Saving: one queue so saves never overlap, a debounce while typing, and a
+// warning before leaving with unsaved text or uploads in progress.
+function useAutosave({ section, session, currentRef, accept, mounted, fail, busy, stage, current, subject, markdown, summary, uploads, pendingUploads }: AutosaveInput) {
+  const [saved, setSaved] = useState<"saved" | "saving" | "unsaved" | "error">("saved")
+  const text = useRef({ subject: "", markdown: "", summary: "" })
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve())
+  // Posts carry a summary with the title and body; newsletters do not.
+  const matches = useCallback((d: NewsletterDraft, t: { subject: string; markdown: string; summary: string }) => t.subject.trim() === d.subject && t.markdown === d.markdown && (section !== "posts" || t.summary.trim() === (d.description ?? "")), [section])
+  const save = useCallback((): Promise<NewsletterDraft> => {
+    const queued = saveQueue.current.catch(() => undefined).then(async () => {
+      const draft = currentRef.current
+      if (!draft || !session?.csrf) throw new Error("Reopen your draft before continuing.")
+      const snapshot = { ...text.current, subject: text.current.subject.trim() }
+      if (matches(draft, snapshot)) return draft
+      setSaved("saving")
+      try {
+        const result = await studioSave(session.csrf, draft, snapshot.subject, snapshot.markdown, section === "posts" ? snapshot.summary.trim() : undefined)
+        if (!mounted.current || currentRef.current?.id !== draft.id) throw new Error("Reopen this draft before continuing.")
+        accept(result)
+        announceSaved(result.id)
+        setSaved(matches(result, text.current) ? "saved" : "unsaved")
+        return result
+      } catch (failure) { if (mounted.current) setSaved("error"); throw failure }
+    })
+    saveQueue.current = queued
+    return queued
+  }, [session, accept, matches, section, currentRef, mounted])
+
+  useEffect(() => {
+    if (busy || stage !== "write" || !current || !["draft", "error"].includes(current.state) || matches(current, { subject, markdown, summary })) return
+    const timer = setTimeout(() => { void save().catch(fail) }, 750)
+    return () => clearTimeout(timer)
+  }, [busy, stage, subject, markdown, summary, current, save, fail, matches])
+
+  const dirty = current !== null && (uploads > 0 || !matches(current, { subject, markdown, summary }))
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => {
+      const latest = currentRef.current
+      if (!pendingUploads.current && latest && matches(latest, text.current)) return
+      event.preventDefault(); event.returnValue = ""
+    }
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [dirty, matches, currentRef, pendingUploads])
+  return { saved, setSaved, text, saveQueue, save, matches, dirty }
 }

@@ -35,7 +35,7 @@ registerHooks({
   },
 })
 
-const { AiAnswerView, AiAnswerContent, EvidenceDetails } = require("../components/portfolio/ai-answer-view.tsx")
+const { AiAnswerView, AiAnswerContent, AnswerSources, EvidenceDetails, viewSourceCount } = require("../components/portfolio/ai-answer-view.tsx")
 const { AiTaskSuggestions } = require("../components/portfolio/ai-task-suggestions.tsx")
 const { ProjectScopeForm } = require("../components/portfolio/project-scope-form.tsx")
 const { NewsletterSignup, NewsletterConfirmation } = require("../components/portfolio/newsletter-signup.tsx")
@@ -137,41 +137,40 @@ test("discovery starts with only three categories and reveals one group at a tim
   assert(detailed.includes("Assistants and automation, with my part in each."))
 })
 
-test("result cards preview choices and offer direct sources without mounting full details", () => {
+test("structured answers render in place, without a preview card or dialog", () => {
   for (const kind of ["projects", "comparison", "architecture", "timeline", "scope"]) {
     const html = renderToStaticMarkup(React.createElement(AiAnswerView, { view: answerViewFixture(kind), onChange() {}, state: { edits: { goal: "One branch first" } } }))
-    assert(html.includes("Explore the answer"))
-    assert(html.includes("<dialog"))
-    assert(!html.includes("Supporting material"))
-    assert(html.includes('aria-label="Result preview"'))
-    assert(html.includes("Sources (1)"))
-    assert(html.includes("Order processing") || kind === "scope")
-    assert(!html.includes("The integration keeps uncertain records for human review."))
-    assert(!html.includes("One branch first"))
-    assert(!html.includes("<textarea"))
-    assert(!html.includes('aria-label="Inspect SAP Business One"'))
+    assert(!html.includes("<dialog"), kind)
+    assert(!html.includes('data-slot="card"'), kind)
+    assert(!html.includes('aria-label="Result preview"'), kind)
+    assert(!html.includes("Explore timeline"), kind)
+    if (kind === "architecture") assert(html.includes('aria-label="Inspect SAP Business One"'))
+    else assert(html.includes("aria-expanded"), kind)
+    if (kind === "scope") assert(html.includes("Edited by you"))
   }
 })
 
-test("project previews are bounded and source counts include only referenced passages", () => {
+test("source counts include only referenced passages and the sheet lists them", () => {
   const view = answerViewFixture()
-  view.items.push(...[3, 4].map((index) => ({ ...view.items[0], id: `project-${index}`, title: `Project ${index}` })))
   view.evidence.push({ id: 2, title: "Unused retrieval result", excerpt: "Unreferenced passage", links: [] })
-  const html = renderToStaticMarkup(React.createElement(AiAnswerView, { view, onChange() {} }))
-  assert(html.includes("4 projects"))
-  assert(html.includes("View contributions and evidence"))
-  assert(html.includes("Published contribution with a bounded outcome."))
-  assert(html.includes("Project 3"))
-  assert(!html.includes("Project 4"))
-  assert(html.includes("Sources (1)"))
-  assert(!html.includes("Unused retrieval result"))
+  assert.equal(viewSourceCount(view), 1)
+  assert.equal(viewSourceCount(undefined), 0)
+
+  const sheet = renderToStaticMarkup(React.createElement(AnswerSources, { view }))
+  assert(sheet.includes("Used for Order processing, SAP Business One"))
+  assert(sheet.includes(view.evidence[0].excerpt))
+  assert(!sheet.includes("Unreferenced passage"))
 
   const sources = renderToStaticMarkup(React.createElement(EvidenceDetails, { ids: [1], view, open: true }))
   assert(sources.includes('<details open=""'))
-  assert(sources.includes("Referenced by: Order processing; SAP Business One"))
-  assert(sources.includes(view.evidence[0].excerpt))
   assert(sources.includes("Evidence reviewed 2026-11-24"))
-  assert(!sources.includes("Unreferenced passage"))
+})
+
+test("answers without a view list their citation links in the sheet", () => {
+  const html = renderToStaticMarkup(React.createElement(AnswerSources, { links: [{ title: "Project write up", url: "https://example.com/project" }] }))
+  assert(html.includes('href="https://example.com/project"'))
+  assert(html.includes("example.com"))
+  assert(renderToStaticMarkup(React.createElement(AnswerSources, {})).includes("No sources were attached"))
 })
 
 test("opened results disclose one selected item and retain evidence and saved edits", () => {
@@ -194,28 +193,24 @@ test("opened results disclose one selected item and retain evidence and saved ed
   }
 })
 
-test("plain answers offer source inspection without a result card or eagerly mounted excerpts", () => {
+test("plain answers add nothing in place; their passages open from the Sources sheet", () => {
   const view = { ...answerViewFixture("text"), items: [], connections: [] }
-  const html = renderToStaticMarkup(React.createElement(AiAnswerView, { view, onChange() {} }))
-  assert(html.includes('aria-label="Answer sources"'))
-  assert(html.includes("Inspect sources (1)"))
-  assert(html.includes("<dialog"))
-  assert(!html.includes('data-slot="card"'))
-  assert(!html.includes('aria-label="Result preview"'))
-  assert(!html.includes(view.evidence[0].excerpt))
+  assert.equal(renderToStaticMarkup(React.createElement(AiAnswerView, { view, onChange() {} })), "")
+  assert.equal(viewSourceCount(view), 1)
 
-  const sources = renderToStaticMarkup(React.createElement(EvidenceDetails, { ids: [1], view, open: true }))
-  assert(sources.includes("Retrieved passages (1)"))
+  const sources = renderToStaticMarkup(React.createElement(AnswerSources, { view }))
+  assert(!sources.includes("<details"))
   assert(sources.includes("They do not verify every statement in the answer."))
   assert(sources.includes(view.evidence[0].excerpt))
   assert(sources.includes('href="https://example.com/project"'))
-  assert(sources.includes("Evidence reviewed 2026-11-24"))
-  assert(!sources.includes("Referenced by:"))
+  assert(sources.includes("reviewed 2026-11-24"))
+  assert(!sources.includes("Used for"))
 })
 
-test("plain answers without retrieved material do not advertise an empty inspector", () => {
+test("plain answers without retrieved material show no sources", () => {
   const view = { ...answerViewFixture("text"), items: [], connections: [], evidence: [] }
   assert.equal(renderToStaticMarkup(React.createElement(AiAnswerView, { view, onChange() {} })), "")
+  assert.equal(viewSourceCount(view), 0)
 })
 
 test("discovery seeds are editable and no unreviewed answer is sent by rendering", () => {

@@ -6,8 +6,7 @@ import { ChevronDown } from "lucide-react"
 import { motion, useInView, useReducedMotion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { focusElement, revealAfterLayout, scheduleReveal } from "@/lib/scroll"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { VIEW_EDIT_LIMIT, type AnswerView, type ViewItem, type ViewState } from "@/lib/ai-client"
+import { VIEW_EDIT_LIMIT, type AnswerView, type EvidenceSource, type ViewItem, type ViewState } from "@/lib/ai-client"
 
 const statusLabels: Record<ViewItem["status"], string> = {
   demonstrated: "Demonstrated", related: "Related experience", not_established: "Not established",
@@ -68,9 +67,9 @@ function ArchitectureDiagram({ view, selectedId, onSelect, disabled }: {
   )
 }
 
-// Details are mounted only after the visitor opens the result card. Within
-// that view, one item is disclosed at a time; essential answer text stays in chat.
-// References: Grok's title/Open result cards and GOV.UK's disclosure guidance.
+// Rendered inline in the answer, as ChatGPT renders lists and tables in place
+// rather than behind a preview card. One item is disclosed at a time (GOV.UK's
+// disclosure guidance), so a long result stays short until the reader asks.
 export function AiAnswerContent({ view, state = {}, onChange, disabled = false, onEditingChange }: {
   view: AnswerView; state?: ViewState; onChange: (state: ViewState) => void; disabled?: boolean
   onEditingChange?: (editing: boolean) => void
@@ -113,7 +112,6 @@ export function AiAnswerContent({ view, state = {}, onChange, disabled = false, 
 
   if (view.kind === "architecture") return (
     <div className="flex min-w-0 flex-col gap-4">
-      <p className="text-caption text-muted-foreground">Choose a system to inspect its role and supporting material.</p>
       <ArchitectureDiagram view={view} selectedId={state.selectedId} onSelect={select} disabled={disabled} />
       <div className="flex flex-wrap gap-2" aria-label="Inspect system nodes">{view.items.map((item) => <Button key={item.id} type="button" variant={state.selectedId === item.id ? "secondary" : "outline"} aria-label={`Inspect ${item.title}`} aria-pressed={state.selectedId === item.id} disabled={disabled} onClick={() => select(item.id)}>{item.title}</Button>)}</div>
       {selected ? <div ref={selectedRef} className="border-l border-border pl-4"><h3 className="text-body font-medium">{selected.title}</h3><p className="mt-2 text-body break-words">{selected.summary}</p><p className="mt-2 text-caption break-words text-muted-foreground">{selected.detail}</p><EvidenceDetails ids={selected.source_ids} view={view} /></div> : null}
@@ -131,11 +129,10 @@ export function AiAnswerContent({ view, state = {}, onChange, disabled = false, 
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <p className="text-caption text-muted-foreground">{view.kind === "scope"
-        ? "Proposed scope. David must confirm scope, pricing, availability, and dates. Choose a section to review or edit."
-        : view.kind === "comparison" ? "Review each requirement and its evidence. These summaries support human review; they are not a hiring score."
-          : "Choose an item to see the contribution and supporting evidence."}</p>
-      <ol className="flex min-w-0 flex-col gap-2">
+      {view.kind === "scope" || view.kind === "comparison" ? <p className="text-caption text-muted-foreground">{view.kind === "scope"
+        ? "Draft scope. David must confirm the scope, price and dates. Tap a section to edit it."
+        : "Each requirement with its evidence. This supports your review. It is not a hiring score."}</p> : null}
+      <ol className="flex min-w-0 flex-col border-t border-border">
         {view.items.map((item) => (
           <li key={item.id} className="min-w-0 border-b border-border">
             <h3>
@@ -195,65 +192,69 @@ export function AiAnswerContent({ view, state = {}, onChange, disabled = false, 
   )
 }
 
-const resultLabels = {
-  text: { action: "Read answer", singular: "answer", plural: "answers" },
-  projects: { action: "View contributions and evidence", singular: "project", plural: "projects" },
-  comparison: { action: "Review comparison", singular: "requirement", plural: "requirements" },
-  architecture: { action: "Explore diagram", singular: "system", plural: "systems" },
-  timeline: { action: "Explore timeline", singular: "role", plural: "roles" },
-  scope: { action: "Review project brief", singular: "section", plural: "sections" },
-} as const
+function hostOf(url: string) {
+  try { return new URL(url).hostname.replace(/^www\./, "") } catch { return url }
+}
 
+/** Every passage the view's items and connections cite. */
+export function viewSourceIds(view: AnswerView): number[] {
+  return view.kind === "text" ? view.evidence.map((source) => source.id) : [...new Set([...view.items, ...view.connections].flatMap((item) => item.source_ids))]
+}
+
+export function viewSourceCount(view?: AnswerView): number {
+  if (!view) return 0
+  const ids = viewSourceIds(view)
+  return view.evidence.filter((source) => ids.includes(source.id)).length
+}
+
+/** The structured part of an answer, shown in place. Plain answers have none. */
 export function AiAnswerView({ view, state = {}, onChange, disabled = false }: {
   view: AnswerView; state?: ViewState; onChange: (state: ViewState) => void; disabled?: boolean
 }) {
-  const id = useId()
-  const [expanded, setExpanded] = useState<"result" | "sources" | null>(null)
-  const [editing, setEditing] = useState(false)
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const returnFocusRef = useRef<HTMLButtonElement | null>(null)
-  const label = resultLabels[view.kind]
-  const sourceIds = view.kind === "text" ? view.evidence.map((source) => source.id) : [...new Set([...view.items, ...view.connections].flatMap((item) => item.source_ids))]
-  const sourceCount = view.evidence.filter((source) => sourceIds.includes(source.id)).length
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (expanded && dialog && !dialog.open) dialog.showModal()
-    else if (!expanded && dialog?.open) dialog.close()
-  }, [expanded])
-
-  if (view.kind === "text" && !sourceCount) return null
-
+  if (view.kind === "text") return null
   return (
-    <section aria-label={view.kind === "text" ? "Answer sources" : view.title || "Explore this answer"} className="w-full min-w-0 py-4">
-      {view.kind === "text" ? (
-        <Button type="button" variant="ghost" onClick={(event) => { returnFocusRef.current = event.currentTarget; setExpanded("sources") }}>Inspect sources ({sourceCount})</Button>
-      ) : <Card size="sm">
-        <CardHeader>
-          <CardTitle className="break-words">{view.title || label.action}</CardTitle>
-          <CardDescription>{view.items.length} {view.items.length === 1 ? label.singular : label.plural}{view.kind === "scope" && Object.keys(state.edits ?? {}).length ? ` · ${Object.keys(state.edits ?? {}).length} edited` : ""}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex min-w-0 flex-col gap-4">
-          <ul className="flex min-w-0 flex-col gap-2" aria-label="Result preview">
-            {view.items.slice(0, 3).map((item) => <li key={item.id} className="min-w-0">
-              <p className="text-body font-medium break-words">{item.title}</p>
-              {view.kind === "projects" ? <p className="line-clamp-2 text-caption text-muted-foreground">{item.summary}</p> : null}
-            </li>)}
-          </ul>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" className="h-auto whitespace-normal text-left" onClick={(event) => { returnFocusRef.current = event.currentTarget; setExpanded("result") }}>{label.action}</Button>
-            {sourceCount ? <Button type="button" variant="ghost" onClick={(event) => { returnFocusRef.current = event.currentTarget; setExpanded("sources") }}>Sources ({sourceCount})</Button> : null}
-          </div>
-        </CardContent>
-      </Card>}
-      <dialog ref={dialogRef} aria-labelledby={`${id}-title`} className="fixed inset-0 m-auto max-h-full w-full max-w-(--measure) overflow-y-auto rounded-lg border border-border bg-background p-4 text-foreground backdrop:bg-background/85 sm:p-6" onCancel={(event) => { if (editing) event.preventDefault() }} onClose={() => { setExpanded(null); setEditing(false); focusElement(returnFocusRef.current) }}>
-        {expanded ? (
-          <>
-            <div className="mb-4 flex items-start justify-between gap-2"><h2 id={`${id}-title`} className="text-title">{expanded === "sources" ? view.kind === "text" ? "Retrieved material" : `Sources for ${view.title}` : view.title}</h2><Button type="button" variant="ghost" disabled={editing} onClick={() => dialogRef.current?.close()}>Close</Button></div>
-            {expanded === "sources" ? <EvidenceDetails ids={sourceIds} view={view} open /> : <AiAnswerContent view={view} state={state} onChange={onChange} disabled={disabled} onEditingChange={setEditing} />}
-          </>
-        ) : null}
-      </dialog>
+    <section aria-label={view.title || "Answer details"} className="w-full min-w-0 py-2">
+      <AiAnswerContent view={view} state={state} onChange={onChange} disabled={disabled} />
     </section>
+  )
+}
+
+/** What the Sources sheet lists: the view's cited passages, or plain links. */
+export function AnswerSources({ view, links = [] }: { view?: AnswerView; links?: EvidenceSource[] }) {
+  if (view && viewSourceCount(view)) {
+    const ids = viewSourceIds(view)
+    return (
+      <>
+        {view.kind === "text" ? <p className="mb-3 text-caption text-muted-foreground">Passages found for this question. They do not verify every statement in the answer.</p> : null}
+        <ul className="flex flex-col gap-1">
+          {view.evidence.filter((source) => ids.includes(source.id)).map((source) => {
+            const usedBy = view.kind === "text" ? [] : [...view.items.filter((item) => item.source_ids.includes(source.id)).map((item) => item.title), ...view.connections.filter((edge) => edge.source_ids.includes(source.id)).map((edge) => edge.label)]
+            return (
+              <li key={source.id} className="min-w-0 rounded-xl px-3 py-3 hover:bg-(--chat-surface)/50">
+                <p className="font-medium text-foreground">{source.title}</p>
+                <p className="mt-1 line-clamp-3 text-caption break-words text-muted-foreground">{source.excerpt}</p>
+                {usedBy.length ? <p className="mt-1 text-caption text-muted-foreground">Used for {usedBy.join(", ")}</p> : null}
+                {source.links.map((link) => (
+                  <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="mt-1 block truncate text-caption text-foreground/80 underline underline-offset-2 hover:text-foreground">{hostOf(link.url)}{link.verified_at ? ` · reviewed ${link.verified_at}` : ""}</a>
+                ))}
+              </li>
+            )
+          })}
+        </ul>
+      </>
+    )
+  }
+  if (!links.length) return <p className="text-caption text-muted-foreground">No sources were attached to this answer.</p>
+  return (
+    <ul className="flex flex-col gap-1">
+      {links.map((source) => (
+        <li key={source.url}>
+          <a href={source.url} target="_blank" rel="noreferrer" className="flex flex-col rounded-xl px-3 py-2.5 no-underline hover:bg-(--chat-surface)">
+            <span className="text-foreground">{source.title}</span>
+            <span className="truncate text-caption text-muted-foreground">{hostOf(source.url)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   )
 }

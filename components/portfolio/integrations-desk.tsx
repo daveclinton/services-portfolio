@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { useRouter } from "next/navigation"
 import { AlertDialog } from "@base-ui/react/alert-dialog"
 import { CreditCard, LoaderCircle } from "lucide-react"
 import { AdminShell } from "@/components/portfolio/admin-shell"
@@ -10,11 +9,14 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { toastManager } from "@/components/ui/toast"
-import { STUDIO_SIGNIN_PATH, studioBootstrap, studioConnectPaystack, studioDisconnectPaystack, studioIntegrations, studioLogout, studioSignInHref, type StudioIntegration, type StudioSession } from "@/lib/newsletter-studio"
+import { studioConnectPaystack, studioDisconnectPaystack, studioIntegrations } from "@/lib/newsletter-studio"
+import { useStudioSession } from "@/lib/use-studio-session"
 
 // Mirrors paystackKeyPattern in backend/internal/studio/integrations.go.
 const KEY_PATTERN = /^sk_(live|test)_[A-Za-z0-9]{20,100}$/
 const day = new Intl.DateTimeFormat("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" })
+
+const loadPaystack = async () => (await studioIntegrations()).find((item) => item.provider === "paystack") ?? null
 
 function keyProblem(key: string) {
   if (!key) return "Paste your secret key to continue."
@@ -28,12 +30,7 @@ function keyProblem(key: string) {
 // https://ghost.org/integrations/custom-integrations
 // Connecting is a two step flow: paste the key, then review before saving.
 export function IntegrationsDesk() {
-  const router = useRouter()
-  const [session, setSession] = useState<StudioSession | null>(null)
-  const [paystack, setPaystack] = useState<StudioIntegration | null>(null)
-  const [error, setError] = useState("")
-  const [busy, setBusy] = useState(false)
-  const [attempt, setAttempt] = useState(0)
+  const { router, session, signedOut, data: paystack, setData: setPaystack, error, busy, setBusy, retry, logout } = useStudioSession(loadPaystack, "Couldn’t load integrations.")
   const [step, setStep] = useState<"list" | "key" | "review">("list")
   const [key, setKey] = useState("")
   const [problem, setProblem] = useState("")
@@ -43,23 +40,10 @@ export function IntegrationsDesk() {
   const listHeading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
-    let live = true
-    studioBootstrap("posts").then(async (desk) => {
-      if (!live) return
-      setSession(desk.session)
-      if (!desk.session.authenticated) { router.replace(studioSignInHref()); return }
-      const integrations = await studioIntegrations()
-      if (live) setPaystack(integrations.find((item) => item.provider === "paystack") ?? null)
-    }).catch((failure) => { if (live) setError(failure instanceof Error ? failure.message : "Couldn’t load integrations.") })
-    return () => { live = false }
-  }, [attempt, router])
-
-  useEffect(() => {
     if (step === "key") keyInput.current?.focus()
     else if (step === "review") reviewHeading.current?.focus()
   }, [step])
 
-  const signedOut = session !== null && !session.authenticated
   const loading = !error && (!session || signedOut || !paystack)
   const close = () => { setKey(""); setProblem(""); setStep("list"); requestAnimationFrame(() => listHeading.current?.focus()) }
   const next = () => { const found = keyProblem(key.trim()); setProblem(found); if (!found) setStep("review") }
@@ -87,12 +71,9 @@ export function IntegrationsDesk() {
   }
   const mode = KEY_PATTERN.exec(key.trim())?.[1]
 
-  return <AdminShell section="integrations" title="Integrations" session={session} loading={loading} busy={busy} onNavigate={async (href) => router.push(href)} onLogout={() => {
-    setBusy(true)
-    studioLogout().then(() => { setPaystack(null); router.replace(STUDIO_SIGNIN_PATH) }).catch((failure) => { setError(failure instanceof Error ? failure.message : "Couldn’t sign out."); setBusy(false) })
-  }}>
+  return <AdminShell section="integrations" title="Integrations" session={session} loading={loading} busy={busy} onNavigate={async (href) => router.push(href)} onLogout={logout}>
     <article className="flex min-w-0 flex-col gap-6" aria-busy={loading}>
-      {error ? <div className="flex items-center gap-3"><p role="alert" className="text-body text-destructive">{error}</p><Button variant="outline" size="sm" onClick={() => { setError(""); setAttempt((value) => value + 1) }}>Retry</Button></div> : null}
+      {error ? <div className="flex items-center gap-3"><p role="alert" className="text-body text-destructive">{error}</p><Button variant="outline" size="sm" onClick={retry}>Retry</Button></div> : null}
 
       {step === "list" && !signedOut && !error ? <>
         <div className="flex flex-col gap-1">
@@ -103,7 +84,7 @@ export function IntegrationsDesk() {
           <li className="flex flex-wrap items-center gap-4 border-y border-border py-4">
             <CreditCard aria-hidden="true" className="size-6 shrink-0 text-primary" />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <p className="flex flex-wrap items-center gap-2 text-body font-medium">Paystack {paystack ? <Badge variant={paystack.connected ? "default" : "secondary"}>{paystack.connected ? `Connected, ${paystack.mode}` : "Not connected"}</Badge> : <Skeleton className="h-5 w-24" />}</p>
+              <div className="flex flex-wrap items-center gap-2 text-body font-medium">Paystack {paystack ? <Badge variant={paystack.connected ? "default" : "secondary"}>{paystack.connected ? `Connected, ${paystack.mode}` : "Not connected"}</Badge> : <Skeleton className="h-5 w-24" />}</div>
               <p className="text-caption text-muted-foreground">Confirms client payments on your <a href="/paid" target="_blank" rel="noreferrer">/paid</a> page.{paystack?.connected && paystack.updated_at ? ` Key ending ${paystack.last4}, added ${day.format(new Date(paystack.updated_at))}.` : ""}</p>
             </div>
             {paystack ? <div className="flex gap-2">

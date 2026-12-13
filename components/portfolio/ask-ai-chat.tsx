@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react"
 import { flushSync } from "react-dom"
 import { ArrowUp, Check, ChevronLeft, Copy, CornerDownRight, Menu, Pencil, Plus, RotateCcw, Square, SquarePen, X } from "lucide-react"
 import Link from "next/link"
@@ -8,6 +8,9 @@ import { useInView } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { focusElement } from "@/lib/scroll"
+import { readStorage, removeStorage, writeStorage } from "@/lib/safe-storage"
+import { useBackToClose } from "@/lib/use-back-to-close"
+import { composerReducer, emptyComposer } from "@/lib/ask-ai-composer"
 import { Message, MessageAction, MessageActions, MessageContent } from "@/components/prompt-kit/message"
 import { TextShimmer } from "@/components/prompt-kit/text-shimmer"
 import {
@@ -21,7 +24,7 @@ import {
 import { ASK_AI_START_PARAM, SiteMenu } from "@/components/portfolio/site-menu"
 import { ProjectScopeForm } from "@/components/portfolio/project-scope-form"
 import { AiTaskSuggestions } from "@/components/portfolio/ai-task-suggestions"
-import { AiAnswerView } from "@/components/portfolio/ai-answer-view"
+import { AiAnswerView, AnswerSources, viewSourceCount } from "@/components/portfolio/ai-answer-view"
 import {
   AiApiError,
   CHAT_LIMITS,
@@ -83,6 +86,27 @@ function newId(role: Turn["role"]) {
   return `${role}-${crypto.randomUUID()}`
 }
 
+// Consent lives in localStorage and is read through useSyncExternalStore, so
+// there is no second copy in state. If storage is blocked, the choice still
+// holds for this visit.
+const consentListeners = new Set<() => void>()
+let consentThisVisit = false
+function subscribeConsent(listener: () => void) {
+  consentListeners.add(listener)
+  window.addEventListener("storage", listener)
+  return () => {
+    consentListeners.delete(listener)
+    window.removeEventListener("storage", listener)
+  }
+}
+const readConsent = () => consentThisVisit || readStorage("local", CONSENT_STORAGE_KEY) === CONSENT_VERSION
+function giveConsent() {
+  consentThisVisit = true
+  writeStorage("local", CONSENT_STORAGE_KEY, CONSENT_VERSION)
+  consentListeners.forEach((listener) => listener())
+}
+
+
 const phaseLabels: Record<ChatPhase, string> = {
   planning: "Reading your question", retrieving: "Finding evidence",
   writing: "Writing", formatting: "Building the view",
@@ -127,19 +151,17 @@ const headerButtonClass = "pointer-events-auto size-11 rounded-full bg-(--chat-s
 
 export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: boolean; suggestedQuestion?: string } = {}) {
   const [turns, setTurns] = useState<Turn[]>([])
-  const [draft, setDraft] = useState("")
-  const [workflow, setWorkflow] = useState<ChatWorkflow>("chat")
+  const [composerState, dispatch] = useReducer(composerReducer, emptyComposer)
+  const { draft, workflow, group: suggestionGroup, editing: editingQuestion } = composerState
+  const showScope = composerState.scope !== null
   const [isStreaming, setIsStreaming] = useState(false)
   const [questionsRemaining, setQuestionsRemaining] = useState<number | null>(null)
-  const [consented, setConsented] = useState(false)
+  const consented = useSyncExternalStore(subscribeConsent, readConsent, () => false)
   const [showConsentError, setShowConsentError] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [tasksOpen, setTasksOpen] = useState(false)
   const [sheetGroup, setSheetGroup] = useState<string | null>(null)
-  const [showScope, setShowScope] = useState(false)
-  const [scopeSeed, setScopeSeed] = useState("")
-  const [suggestionGroup, setSuggestionGroup] = useState<string | null>(null)
-  const [editingQuestion, setEditingQuestion] = useState<{ id: string; previousDraft: string; previousWorkflow: ChatWorkflow } | null>(null)
+  const [sourcesTurnId, setSourcesTurnId] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
   const consentRef = useRef<HTMLInputElement | null>(null)
@@ -153,6 +175,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   const taskGroup = aiTaskGroups.find((group) => group.id === suggestionGroup)
   const modeLabel = workflow !== "chat" ? askAi.workflows[workflow].label : !hasConversation ? taskGroup?.label : null
   const sheetTaskGroup = aiTaskGroups.find((group) => group.id === sheetGroup)
+  const sourcesTurn = sourcesTurnId ? turns.find((turn) => turn.id === sourcesTurnId) : undefined
   // The placeholder says what to type right now, like ChatGPT's "Ask anything"
   // turning into "Describe or edit an image" when a tool is picked.
   const placeholder = editingQuestion
@@ -160,32 +183,29 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     : hasConversation
       ? workflow === "chat" ? askAi.followUpPlaceholder : askAi.workflows[workflow].followUpPlaceholder
       : workflow !== "chat" ? askAi.workflows[workflow].placeholder : taskGroup?.placeholder ?? askAi.placeholder
+  // The phone's Back button closes whichever sheet is open.
+  useBackToClose(menuOpen || tasksOpen || sourcesTurnId !== null, () => {
+    setMenuOpen(false)
+    setTasksOpen(false)
+    setSourcesTurnId(null)
+  })
   const activeContext = turns.findLast((turn) => turn.contextActive && turn.status === "done" && turn.view && (turn.view.kind === "scope" || turn.viewState?.selectedId))
 
   // Blog-post version: offer a suggested question once the reader reaches it.
   useEffect(() => {
     if (!embedded || !inView || !suggestedQuestion || hasSuggested.current) return
     hasSuggested.current = true
-    setDraft((current) => current || suggestedQuestion)
+    dispatch({ type: "suggest", draft: suggestedQuestion })
   }, [embedded, inView, suggestedQuestion])
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
-  useEffect(() => {
-    const syncConsent = () => {
-      setConsented(localStorage.getItem(CONSENT_STORAGE_KEY) === CONSENT_VERSION)
-    }
-    syncConsent()
-    window.addEventListener("storage", syncConsent)
-    return () => window.removeEventListener("storage", syncConsent)
-  }, [])
-
   // One conversation ID per browser tab; the server sends at most one alert per ID.
   useEffect(() => {
-    let conversationId = sessionStorage.getItem(CONVERSATION_SESSION_KEY)
+    let conversationId = readStorage("session", CONVERSATION_SESSION_KEY)
     if (!conversationId) {
       conversationId = crypto.randomUUID()
-      sessionStorage.setItem(CONVERSATION_SESSION_KEY, conversationId)
+      writeStorage("session", CONVERSATION_SESSION_KEY, conversationId)
     }
     conversationIdRef.current = conversationId
   }, [])
@@ -194,7 +214,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   useEffect(() => {
     if (embedded) return
     try {
-      const saved = JSON.parse(sessionStorage.getItem(TURNS_STORAGE_KEY) ?? "[]") as Turn[]
+      const saved = JSON.parse(readStorage("session", TURNS_STORAGE_KEY) ?? "[]") as Turn[]
       if (Array.isArray(saved) && saved.length > 0) {
         // sessionStorage only exists in the browser, so the saved conversation
         // can only be restored after hydration; doing it during render would
@@ -206,7 +226,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
         }))
         const savedWorkflow = saved.findLast((turn) => turn.role === "user")?.workflow
         if (savedWorkflow && ["project_scope", "role_fit", "interview"].includes(savedWorkflow)) {
-          setWorkflow(savedWorkflow)
+          dispatch({ type: "restore", workflow: savedWorkflow })
         }
       }
     } catch {}
@@ -231,7 +251,8 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
 
   useEffect(() => {
     if (embedded || !restored.current || isStreaming) return
-    sessionStorage.setItem(TURNS_STORAGE_KEY, JSON.stringify(turns))
+    // If the tab's storage is full or blocked, the chat carries on from memory.
+    writeStorage("session", TURNS_STORAGE_KEY, JSON.stringify(turns))
   }, [turns, isStreaming, embedded])
 
   async function streamAnswer(history: Turn[], selectedWorkflow: ChatWorkflow = "chat") {
@@ -308,21 +329,17 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     const revision = editingQuestion ? historyThroughQuestion(turns, editingQuestion.id) : null
     if (revision?.length === 0) return
     if (!consented) {
-      setDraft(question)
+      dispatch({ type: "hold", draft: question })
       requireConsent()
       return
     }
     setShowConsentError(false)
-    setDraft("")
-    setShowScope(false)
     setTasksOpen(false)
     const selectedWorkflow = workflow === "chat" && suggestionGroup === "planning" ? "project_scope" : workflow
-    setWorkflow(selectedWorkflow)
-    setSuggestionGroup(null)
+    dispatch({ type: "sent", workflow: selectedWorkflow })
     const history = revision ? revision.slice(0, -1) : turns
     const interactionContext = revision ? revision.at(-1)?.interactionContext : viewInteractionContext(activeContext?.view, activeContext?.viewState)
     const userTurn: Turn = { id: newId("user"), role: "user", content: question, status: "done", workflow: selectedWorkflow, interactionContext }
-    setEditingQuestion(null)
     void streamAnswer([...history, userTurn], selectedWorkflow)
   }
 
@@ -333,17 +350,12 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     const selectedWorkflow = turn.workflow ?? "chat"
     const interactionContext = viewInteractionContext(turn.view, turn.viewState)
     if (!consented) {
-      setEditingQuestion(null)
-      setSuggestionGroup(null)
-      setDraft(prompt)
-      setWorkflow(selectedWorkflow)
+      dispatch({ type: "hold", draft: prompt, workflow: selectedWorkflow })
       requireConsent()
       return
     }
     setShowConsentError(false)
-    setEditingQuestion(null)
-    setSuggestionGroup(null)
-    setWorkflow(selectedWorkflow)
+    dispatch({ type: "sent", workflow: selectedWorkflow, keepDraft: true })
     const history = turns.map((item) => ({ ...item, contextActive: Boolean(interactionContext) && item.id === turn.id }))
     const userTurn: Turn = { id: newId("user"), role: "user", content: prompt, status: "done", workflow: selectedWorkflow, interactionContext: interactionContext || undefined }
     void streamAnswer([...history, userTurn], selectedWorkflow)
@@ -367,20 +379,14 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
 
   function editQuestion(turn: Turn) {
     if (isStreaming) return
-    setEditingQuestion((previous) => ({ id: turn.id, previousDraft: previous?.previousDraft ?? draft, previousWorkflow: previous?.previousWorkflow ?? workflow }))
-    setDraft(turn.content)
-    setWorkflow(turn.workflow ?? "chat")
-    setSuggestionGroup(null)
-    setShowScope(false)
+    dispatch({ type: "startEdit", id: turn.id, content: turn.content, workflow: turn.workflow ?? "chat" })
     setShowConsentError(false)
     focusElement(inputRef.current)
   }
 
   function cancelQuestionEdit() {
     if (!editingQuestion) return
-    setDraft(editingQuestion.previousDraft)
-    setWorkflow(editingQuestion.previousWorkflow)
-    setEditingQuestion(null)
+    dispatch({ type: "cancelEdit" })
     focusElement(inputRef.current)
   }
 
@@ -389,16 +395,12 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     abortRef.current = null
     setIsStreaming(false)
     const conversationId = crypto.randomUUID()
-    sessionStorage.setItem(CONVERSATION_SESSION_KEY, conversationId)
-    sessionStorage.removeItem(TURNS_STORAGE_KEY)
+    writeStorage("session", CONVERSATION_SESSION_KEY, conversationId)
+    removeStorage("session", TURNS_STORAGE_KEY)
     conversationIdRef.current = conversationId
     flushSync(() => {
       setTurns([])
-      setDraft("")
-      setWorkflow("chat")
-      setSuggestionGroup(null)
-      setEditingQuestion(null)
-      setShowScope(false)
+      dispatch({ type: "reset" })
       setMenuOpen(false)
       setTasksOpen(false)
       setShowConsentError(false)
@@ -413,22 +415,14 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   }
 
   function chooseTask(selectedWorkflow: ChatWorkflow, prompt: string) {
-    setEditingQuestion(null)
     setTurns((previous) => previous.map((turn) => ({ ...turn, contextActive: false })))
-    setWorkflow(selectedWorkflow)
     setShowConsentError(false)
-    if (selectedWorkflow === "project_scope") {
-      flushSync(() => { setScopeSeed(prompt); setTasksOpen(false); setShowScope(true) })
-      focusElement(document.getElementById("project-scope-answer"))
-    } else {
-      flushSync(() => { setDraft(prompt); setTasksOpen(false) })
-      focusElement(inputRef.current)
-    }
+    flushSync(() => { dispatch({ type: "pickTask", workflow: selectedWorkflow, prompt }); setTasksOpen(false) })
+    focusElement(selectedWorkflow === "project_scope" ? document.getElementById("project-scope-answer") : inputRef.current)
   }
 
   function changeSuggestionGroup(groupId: string | null, returnToComposer = false) {
-    setSuggestionGroup(groupId)
-    setWorkflow("chat")
+    dispatch({ type: "pickGroup", group: groupId })
     if (returnToComposer) focusElement(inputRef.current)
   }
 
@@ -448,10 +442,8 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
             type="checkbox"
             checked={consented}
             onChange={(event) => {
-              const checked = event.target.checked
-              setConsented(checked)
-              if (checked) {
-                localStorage.setItem(CONSENT_STORAGE_KEY, CONSENT_VERSION)
+              if (event.target.checked) {
+                giveConsent()
                 setShowConsentError(false)
               }
             }}
@@ -540,7 +532,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
             ref={inputRef}
             id="ask-ai-input"
             value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => dispatch({ type: "type", draft: event.target.value })}
             onKeyDown={(event) => {
               if (event.key === "Escape" && isStreaming) {
                 event.preventDefault()
@@ -594,7 +586,14 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     </div>
   )
 
-  const messages = turns.map((turn, index) => {
+  // Message handlers are read through a ref, so the list below only rebuilds
+  // when the conversation changes, not on every keystroke in the composer.
+  const messageActions = useRef({ editQuestion, sendFollowUp, retry })
+  useLayoutEffect(() => {
+    messageActions.current = { editQuestion, sendFollowUp, retry }
+  })
+  const isEditing = editingQuestion !== null
+  const messages = useMemo(() => turns.map((turn, index) => {
     const isLast = index === turns.length - 1
     if (turn.role === "user") {
       return (
@@ -606,7 +605,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
           <MessageActions className="-mr-1.5 transition-opacity duration-150 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
             <CopyAction text={turn.content} label="Copy question" />
             <MessageAction tooltip="Edit question">
-              <Button type="button" variant="ghost" size="icon" aria-label="Edit question" className={iconActionClass} disabled={isStreaming} onClick={() => editQuestion(turn)}>
+              <Button type="button" variant="ghost" size="icon" aria-label="Edit question" className={iconActionClass} disabled={isStreaming} onClick={() => messageActions.current.editQuestion(turn)}>
                 <Pencil aria-hidden="true" />
               </Button>
             </MessageAction>
@@ -617,7 +616,10 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     // Like ChatGPT, the status line gives way to the words once they arrive.
     const thinking = turn.status === "streaming" && !turn.error && (!turn.content || turn.phase === "formatting")
     const finished = turn.status !== "streaming"
-    const showSources = finished && turn.content && turn.sources?.length && (!turn.view || turn.status !== "done" || turn.view.kind === "text" && !turn.view.evidence.length)
+    // One count for the Sources pill: the view's cited passages when the
+    // answer has a view, otherwise the citation links.
+    const sourceCount = turn.status === "done" && turn.view && viewSourceCount(turn.view) ? viewSourceCount(turn.view) : turn.sources?.length ?? 0
+    const showSources = finished && Boolean(turn.content) && sourceCount > 0
     return (
       <Message key={turn.id} className="group flex-col items-start gap-2">
         {thinking ? (
@@ -647,7 +649,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
               <li key={suggestion.prompt}>
                 <button
                   type="button"
-                  onClick={() => sendFollowUp(suggestion.prompt, turn)}
+                  onClick={() => messageActions.current.sendFollowUp(suggestion.prompt, turn)}
                   className="group/follow flex w-full items-start gap-2 rounded-lg py-1.5 text-left text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
                   <CornerDownRight className="mt-[0.3em] size-4 shrink-0" aria-hidden="true" />
@@ -672,8 +674,8 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
                   variant="ghost"
                   size="icon"
                   aria-label="Generate a new answer to the last question"
-                  disabled={isStreaming || editingQuestion !== null}
-                  onClick={retry}
+                  disabled={isStreaming || isEditing}
+                  onClick={() => messageActions.current.retry()}
                   className={iconActionClass}
                 >
                   <RotateCcw aria-hidden="true" />
@@ -681,22 +683,35 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
               </MessageAction>
             ) : null}
             {showSources ? (
-              <details className="group/sources ml-1 text-caption text-muted-foreground open:w-full">
-                <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-full border border-border px-3 hover:text-foreground [&::-webkit-details-marker]:hidden">
-                  Sources <span aria-hidden="true">·</span> {turn.sources!.length}
-                </summary>
-                <ul className="mt-2 space-y-2 pb-2 pl-3">
-                  {turn.sources!.map((source) => (
-                    <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">{source.title}</a></li>
-                  ))}
-                </ul>
-              </details>
+              <Button
+                type="button"
+                variant="ghost"
+                aria-haspopup="dialog"
+                onClick={() => setSourcesTurnId(turn.id)}
+                className="ml-1 h-8 gap-1.5 rounded-full border border-border px-3 text-caption text-muted-foreground hover:text-foreground"
+              >
+                Sources <span className="tabular-nums opacity-70">{sourceCount}</span>
+              </Button>
             ) : null}
           </MessageActions>
         ) : null}
       </Message>
     )
-  })
+  }), [turns, isStreaming, isEditing])
+
+  // ChatGPT's Sources button opens the answer's sources in a sheet.
+  const sourcesSheet = (
+    <Drawer open={sourcesTurn !== undefined} onOpenChange={(open) => { if (!open) setSourcesTurnId(null) }} swipeDirection="down" showSwipeHandle>
+      <DrawerContent className="ask-ai-sheet shadow-xl sm:mx-auto sm:max-w-lg">
+        <DrawerHeader className="px-5 pt-2 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+          <DrawerTitle className="text-lg font-semibold">Sources</DrawerTitle>
+        </DrawerHeader>
+        <div className="min-h-0 overflow-y-auto px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-base">
+          {sourcesTurn ? <AnswerSources view={sourcesTurn.status === "done" ? sourcesTurn.view : undefined} links={sourcesTurn.sources} /> : null}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  )
 
   // ---------- Blog-post version: the page scrolls, no persistence ----------
   if (embedded) {
@@ -712,6 +727,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
           </div>
         ) : null}
         <div className="mt-4">{composer}</div>
+        {sourcesSheet}
       </div>
     )
   }
@@ -732,6 +748,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   const overlays = (
     <>
       <SiteMenu open={menuOpen} onOpenChange={setMenuOpen} onNewChat={newChat} onChooseGroup={(groupId) => openTasks(groupId)} />
+      {sourcesSheet}
       {/* ChatGPT's "+" opens a bottom sheet of tools; here it holds the tasks. */}
       <Drawer open={tasksOpen} onOpenChange={setTasksOpen} swipeDirection="down" showSwipeHandle>
         <DrawerContent className="ask-ai-sheet shadow-xl sm:mx-auto sm:max-w-lg">
@@ -761,9 +778,9 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
         <div className="chat-column min-h-0 flex-1 overflow-y-auto pt-16 pb-6">
           <ProjectScopeForm
             onGenerate={ask}
-            onCancel={() => { flushSync(() => { setShowScope(false); setWorkflow("chat"); setDraft(""); setShowConsentError(false) }); focusElement(inputRef.current) }}
+            onCancel={() => { flushSync(() => { dispatch({ type: "closeScope" }); setShowConsentError(false) }); focusElement(inputRef.current) }}
             consent={consentNotice}
-            initialProblem={scopeSeed}
+            initialProblem={composerState.scope ?? ""}
           />
         </div>
         {overlays}
