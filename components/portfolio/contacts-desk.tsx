@@ -1,7 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { useRouter } from "next/navigation"
+import { useEffect, useRef } from "react"
 import { Search, Users } from "lucide-react"
 import { AdminShell } from "@/components/portfolio/admin-shell"
 import { TablePager } from "@/components/portfolio/table-pager"
@@ -11,7 +10,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { toastManager } from "@/components/ui/toast"
 import { Skeleton } from "@/components/ui/skeleton"
-import { STUDIO_SIGNIN_PATH, studioBootstrap, studioContacts, studioLogout, studioSignInHref, type StudioContact, type StudioSession } from "@/lib/newsletter-studio"
+import { studioContacts, type StudioContact } from "@/lib/newsletter-studio"
+import { useStudioSession } from "@/lib/use-studio-session"
 
 const PAGE_SIZE = 20
 const labels: Record<StudioContact["status"], string> = { subscribed: "Subscribed", pending: "Awaiting confirmation", suppressed: "Unsubscribed" }
@@ -24,28 +24,11 @@ const day = new Intl.DateTimeFormat("en-KE", { dateStyle: "medium", timeZone: "A
 // Ghost's members list: search above one table of email, status and date.
 // https://ghost.org/help/member-management/
 export function ContactsDesk({ query = EMPTY_QUERY }: { query?: DeskQuery }) {
-  const router = useRouter()
-  const [session, setSession] = useState<StudioSession | null>(null)
-  const [contacts, setContacts] = useState<StudioContact[] | null>(null)
-  const [limit, setLimit] = useState(0)
-  const [error, setError] = useState("")
-  const [busy, setBusy] = useState(false)
-  const [attempt, setAttempt] = useState(0)
+  const { router, session, signedOut, data, error, busy, retry, logout } = useStudioSession(studioContacts, "Couldn’t load contacts.")
+  const contacts = data?.contacts ?? null
+  const limit = data?.limit ?? 0
   const scroller = useRef<HTMLDivElement>(null)
   useEffect(() => { if (error) toastManager.add({ id: "contacts-error", title: "Contacts action failed", description: error, type: "error", priority: "high", timeout: 0 }) }, [error])
-
-  useEffect(() => {
-    let live = true
-    studioBootstrap("posts").then(async (desk) => {
-      if (!live) return
-      setSession(desk.session)
-      // Signing in has its own page, which brings the owner back here.
-      if (!desk.session.authenticated) { router.replace(studioSignInHref()); return }
-      const result = await studioContacts()
-      if (live) { setContacts(result.contacts); setLimit(result.limit) }
-    }).catch((failure) => { if (live) setError(failure instanceof Error ? failure.message : "Couldn’t load contacts.") })
-    return () => { live = false }
-  }, [attempt, router])
 
   const search = query.get("q") ?? ""
   const needle = search.trim().toLowerCase()
@@ -58,16 +41,12 @@ export function ContactsDesk({ query = EMPTY_QUERY }: { query?: DeskQuery }) {
   const first = current * PAGE_SIZE
   const visible = rows.slice(first, first + PAGE_SIZE)
   const count = (status: StudioContact["status"]) => (contacts ?? []).filter((contact) => contact.status === status).length
-  const signedOut = session !== null && !session.authenticated
   const loading = !error && (!session || signedOut || !contacts)
 
-  return <AdminShell section="contacts" title="Contacts" session={session} loading={loading} busy={busy} editing onNavigate={async (href) => router.push(href)} onLogout={() => {
-    setBusy(true)
-    studioLogout().then(() => { setContacts(null); router.replace(STUDIO_SIGNIN_PATH) }).catch((failure) => { setError(failure instanceof Error ? failure.message : "Couldn’t sign out."); setBusy(false) })
-  }}>
+  return <AdminShell section="contacts" title="Contacts" session={session} loading={loading} busy={busy} editing onNavigate={async (href) => router.push(href)} onLogout={logout}>
     <article className="flex h-full min-h-0 min-w-0 flex-col gap-4" aria-busy={loading}>
       <h1 className="sr-only">Contacts</h1>
-      {error ? <div className="flex items-center gap-3"><p role="alert" className="text-body text-destructive">{error}</p><Button variant="outline" size="sm" onClick={() => { setError(""); setAttempt((value) => value + 1) }}>Retry</Button></div> : null}
+      {error ? <div className="flex items-center gap-3"><p role="alert" className="text-body text-destructive">{error}</p><Button variant="outline" size="sm" onClick={retry}>Retry</Button></div> : null}
       {!signedOut && !error ? <>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="glass-surface flex w-full max-w-sm items-center gap-2 rounded-lg border border-input px-2.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
