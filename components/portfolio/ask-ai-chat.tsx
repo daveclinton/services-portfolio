@@ -156,14 +156,12 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   const [isStreaming, setIsStreaming] = useState(false)
   const [questionsRemaining, setQuestionsRemaining] = useState<number | null>(null)
   const consented = useSyncExternalStore(subscribeConsent, readConsent, () => false)
-  const [showConsentError, setShowConsentError] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [tasksOpen, setTasksOpen] = useState(false)
   const [sheetGroup, setSheetGroup] = useState<string | null>(null)
   const [sourcesTurnId, setSourcesTurnId] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
-  const consentRef = useRef<HTMLInputElement | null>(null)
   const conversationIdRef = useRef<string | null>(null)
   const embeddedRef = useRef<HTMLDivElement>(null)
   const inView = useInView(embeddedRef, { once: true, amount: 0.3 })
@@ -317,22 +315,13 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     }
   }
 
-  function requireConsent() {
-    setShowConsentError(true)
-    focusElement(consentRef.current)
-  }
 
   function ask(text: string) {
     const question = text.trim()
     if (!question || isStreaming) return
     const revision = editingQuestion ? historyThroughQuestion(turns, editingQuestion.id) : null
     if (revision?.length === 0) return
-    if (!consented) {
-      dispatch({ type: "hold", draft: question })
-      requireConsent()
-      return
-    }
-    setShowConsentError(false)
+    giveConsent()
     setTasksOpen(false)
     const selectedWorkflow = workflow === "chat" && suggestionGroup === "planning" ? "project_scope" : workflow
     dispatch({ type: "sent", workflow: selectedWorkflow })
@@ -348,12 +337,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     if (isStreaming) return
     const selectedWorkflow = turn.workflow ?? "chat"
     const interactionContext = viewInteractionContext(turn.view, turn.viewState)
-    if (!consented) {
-      dispatch({ type: "hold", draft: prompt, workflow: selectedWorkflow })
-      requireConsent()
-      return
-    }
-    setShowConsentError(false)
+    giveConsent()
     dispatch({ type: "sent", workflow: selectedWorkflow, keepDraft: true })
     const history = turns.map((item) => ({ ...item, contextActive: Boolean(interactionContext) && item.id === turn.id }))
     const userTurn: Turn = { id: newId("user"), role: "user", content: prompt, status: "done", workflow: selectedWorkflow, interactionContext: interactionContext || undefined }
@@ -363,10 +347,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   // Ask the last question again, replacing the last answer.
   function retry() {
     if (isStreaming) return
-    if (!consented) {
-      requireConsent()
-      return
-    }
+    giveConsent()
     const lastUser = turns.findLast((turn) => turn.role === "user")
     if (!lastUser) return
     void streamAnswer(historyThroughQuestion(turns, lastUser.id), lastUser.workflow)
@@ -379,7 +360,6 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   function editQuestion(turn: Turn) {
     if (isStreaming) return
     dispatch({ type: "startEdit", id: turn.id, content: turn.content, workflow: turn.workflow ?? "chat" })
-    setShowConsentError(false)
     focusElement(inputRef.current)
   }
 
@@ -402,7 +382,6 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
       dispatch({ type: "reset" })
       setMenuOpen(false)
       setTasksOpen(false)
-      setShowConsentError(false)
     })
     focusElement(inputRef.current)
   }
@@ -415,7 +394,6 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
 
   function chooseTask(selectedWorkflow: ChatWorkflow, prompt: string) {
     setTurns((previous) => previous.map((turn) => ({ ...turn, contextActive: false })))
-    setShowConsentError(false)
     flushSync(() => { dispatch({ type: "pickTask", workflow: selectedWorkflow, prompt }); setTasksOpen(false) })
     focusElement(selectedWorkflow === "project_scope" ? document.getElementById("project-scope-answer") : inputRef.current)
   }
@@ -425,7 +403,8 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     if (returnToComposer) focusElement(inputRef.current)
   }
 
-  // Like ChatGPT's small print under its composer: one quiet line.
+  // Like ChatGPT's small print under its composer: one quiet line, no
+  // checkbox. Sending the first message is the agreement, as on ChatGPT.
   const consentNotice = (
     <div className="mt-2 px-3 text-center text-[0.8125rem] leading-snug tracking-normal text-muted-foreground">
       {consented ? (
@@ -435,33 +414,13 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
           </p>
         ) : null
       ) : (
-        <label className="ask-ai-consent inline-flex cursor-pointer items-start gap-2 text-left">
-          <input
-            ref={consentRef}
-            type="checkbox"
-            checked={consented}
-            onChange={(event) => {
-              if (event.target.checked) {
-                giveConsent()
-                setShowConsentError(false)
-              }
-            }}
-            aria-describedby={showConsentError ? "conversation-consent-error" : undefined}
-            className="mt-px size-4 shrink-0 accent-primary"
-          />
-          <span>
-            I agree to save this chat for 30 days to improve answers.{" "}
-            <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">
-              Privacy
-            </Link>
-          </span>
-        </label>
-      )}
-      {showConsentError && !consented ? (
-        <p id="conversation-consent-error" role="alert" className="mt-1.5 text-caption text-destructive">
-          Tick the box above to send your question.
+        <p className="ask-ai-consent">
+          By sending a message, you agree this chat is saved for 30 days to improve answers.{" "}
+          <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">
+            Privacy
+          </Link>
         </p>
-      ) : null}
+      )}
     </div>
   )
 
@@ -777,7 +736,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
         <div className="chat-column min-h-0 flex-1 overflow-y-auto pt-16 pb-6">
           <ProjectScopeForm
             onGenerate={ask}
-            onCancel={() => { flushSync(() => { dispatch({ type: "closeScope" }); setShowConsentError(false) }); focusElement(inputRef.current) }}
+            onCancel={() => { flushSync(() => { dispatch({ type: "closeScope" }) }); focusElement(inputRef.current) }}
             consent={consentNotice}
             initialProblem={composerState.scope ?? ""}
           />
