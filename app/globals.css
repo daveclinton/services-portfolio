@@ -1790,3 +1790,37 @@ html[data-reading] .numbered .site-nav:not(:focus-within) {
 /* Set by consentScript in <head>: this browser already agreed, so the
    notice server rendered for everyone stays hidden until React swaps it out. */
 html[data-ask-ai-consent] .ask-ai-consent { display: none; }
+
+/* DavidAvatar (components/portfolio/david-avatar.tsx): an idle loop that
+   blinks and breathes, plus one reaction per pose. */
+.avatar { overflow: visible; }
+.avatar :is(.avatar-body, .avatar-head, .avatar-eyes, .avatar-gaze, .avatar-brows, .avatar-hand, .avatar-dots circle) { transform-box: fill-box; }
+.avatar-body { transform-origin: 50% 100%; animation: avatar-breathe 4.5s ease-in-out infinite; }
+.avatar-head { transform-origin: 50% 90%; transition: transform 400ms cubic-bezier(.2,.8,.2,1); }
+.avatar-eyes { transform-origin: center; animation: avatar-blink 5s infinite; }
+.avatar-gaze { transition: transform 300ms ease-out; }
+.avatar-brows { transition: transform 300ms ease-out; }
+.avatar-hand { transform-origin: 30% 100%; opacity: 0; transform: translateY(40px); transition: opacity 250ms, transform 350ms cubic-bezier(.2,.8,.2,1); }
+.avatar-dots { opacity: 0; color: var(--muted-foreground); }
+.avatar-dots circle { transform-origin: center; }
+
+.avatar[data-pose="wave"] .avatar-hand { opacity: 1; transform: none; animation: avatar-wave 1.2s ease-in-out 2; }
+.avatar[data-pose="wave"] .avatar-head { transform: rotate(-3deg); }
+.avatar[data-pose="listening"] .avatar-gaze { transform: translateY(2.5px); }
+.avatar[data-pose="listening"] .avatar-head { transform: rotate(4deg) translateY(2px); }
+.avatar[data-pose="thinking"] .avatar-gaze { transform: translate(3px, -2.5px); }
+.avatar[data-pose="thinking"] .avatar-brows { transform: translateY(-3px); }
+.avatar[data-pose="thinking"] .avatar-head { transform: rotate(-4deg); }
+.avatar[data-pose="thinking"] .avatar-dots { opacity: 1; }
+.avatar[data-pose="thinking"] .avatar-dots circle { animation: avatar-dot 1.2s ease-in-out infinite; }
+.avatar[data-pose="thinking"] .avatar-dots circle:nth-child(2) { animation-delay: 150ms; }
+.avatar[data-pose="thinking"] .avatar-dots circle:nth-child(3) { animation-delay: 300ms; }
+
+@keyframes avatar-breathe { 50% { transform: translateY(-1.5px) scale(1.006); } }
+@keyframes avatar-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+@keyframes avatar-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(14deg); } 75% { transform: rotate(-10deg); } }
+@keyframes avatar-dot { 0%, 100% { transform: scale(0.7); opacity: 0.5; } 50% { transform: scale(1); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar *, .avatar { animation: none !important; transition: none !important; }
+}
