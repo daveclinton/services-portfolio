@@ -21,7 +21,7 @@ import {
 import { ASK_AI_START_PARAM, SiteMenu } from "@/components/portfolio/site-menu"
 import { ProjectScopeForm } from "@/components/portfolio/project-scope-form"
 import { AiTaskSuggestions } from "@/components/portfolio/ai-task-suggestions"
-import { AiAnswerView } from "@/components/portfolio/ai-answer-view"
+import { AiAnswerView, AnswerSources, viewSourceCount } from "@/components/portfolio/ai-answer-view"
 import {
   AiApiError,
   CHAT_LIMITS,
@@ -136,6 +136,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   const [menuOpen, setMenuOpen] = useState(false)
   const [tasksOpen, setTasksOpen] = useState(false)
   const [sheetGroup, setSheetGroup] = useState<string | null>(null)
+  const [sourcesTurnId, setSourcesTurnId] = useState<string | null>(null)
   const [showScope, setShowScope] = useState(false)
   const [scopeSeed, setScopeSeed] = useState("")
   const [suggestionGroup, setSuggestionGroup] = useState<string | null>(null)
@@ -153,6 +154,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   const taskGroup = aiTaskGroups.find((group) => group.id === suggestionGroup)
   const modeLabel = workflow !== "chat" ? askAi.workflows[workflow].label : !hasConversation ? taskGroup?.label : null
   const sheetTaskGroup = aiTaskGroups.find((group) => group.id === sheetGroup)
+  const sourcesTurn = sourcesTurnId ? turns.find((turn) => turn.id === sourcesTurnId) : undefined
   // The placeholder says what to type right now, like ChatGPT's "Ask anything"
   // turning into "Describe or edit an image" when a tool is picked.
   const placeholder = editingQuestion
@@ -617,7 +619,10 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     // Like ChatGPT, the status line gives way to the words once they arrive.
     const thinking = turn.status === "streaming" && !turn.error && (!turn.content || turn.phase === "formatting")
     const finished = turn.status !== "streaming"
-    const showSources = finished && turn.content && turn.sources?.length && (!turn.view || turn.status !== "done" || turn.view.kind === "text" && !turn.view.evidence.length)
+    // One count for the Sources pill: the view's cited passages when the
+    // answer has a view, otherwise the citation links.
+    const sourceCount = turn.status === "done" && turn.view && viewSourceCount(turn.view) ? viewSourceCount(turn.view) : turn.sources?.length ?? 0
+    const showSources = finished && Boolean(turn.content) && sourceCount > 0
     return (
       <Message key={turn.id} className="group flex-col items-start gap-2">
         {thinking ? (
@@ -681,16 +686,15 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
               </MessageAction>
             ) : null}
             {showSources ? (
-              <details className="group/sources ml-1 text-caption text-muted-foreground open:w-full">
-                <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-full border border-border px-3 hover:text-foreground [&::-webkit-details-marker]:hidden">
-                  Sources <span aria-hidden="true">·</span> {turn.sources!.length}
-                </summary>
-                <ul className="mt-2 space-y-2 pb-2 pl-3">
-                  {turn.sources!.map((source) => (
-                    <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">{source.title}</a></li>
-                  ))}
-                </ul>
-              </details>
+              <Button
+                type="button"
+                variant="ghost"
+                aria-haspopup="dialog"
+                onClick={() => setSourcesTurnId(turn.id)}
+                className="ml-1 h-8 gap-1.5 rounded-full border border-border px-3 text-caption text-muted-foreground hover:text-foreground"
+              >
+                Sources <span className="tabular-nums opacity-70">{sourceCount}</span>
+              </Button>
             ) : null}
           </MessageActions>
         ) : null}
@@ -732,6 +736,17 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   const overlays = (
     <>
       <SiteMenu open={menuOpen} onOpenChange={setMenuOpen} onNewChat={newChat} onChooseGroup={(groupId) => openTasks(groupId)} />
+      {/* ChatGPT's Sources button opens the answer's sources in a sheet. */}
+      <Drawer open={sourcesTurn !== undefined} onOpenChange={(open) => { if (!open) setSourcesTurnId(null) }} swipeDirection="down" showSwipeHandle>
+        <DrawerContent className="ask-ai-sheet shadow-xl sm:mx-auto sm:max-w-lg">
+          <DrawerHeader className="px-5 pt-2 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+            <DrawerTitle className="text-lg font-semibold">Sources</DrawerTitle>
+          </DrawerHeader>
+          <div className="min-h-0 overflow-y-auto px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-base">
+            {sourcesTurn ? <AnswerSources view={sourcesTurn.status === "done" ? sourcesTurn.view : undefined} links={sourcesTurn.sources} /> : null}
+          </div>
+        </DrawerContent>
+      </Drawer>
       {/* ChatGPT's "+" opens a bottom sheet of tools; here it holds the tasks. */}
       <Drawer open={tasksOpen} onOpenChange={setTasksOpen} swipeDirection="down" showSwipeHandle>
         <DrawerContent className="ask-ai-sheet shadow-xl sm:mx-auto sm:max-w-lg">
