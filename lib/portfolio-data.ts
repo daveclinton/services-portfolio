@@ -176,19 +176,23 @@ export const email = {
   href: "mailto:maze-golds-8l@icloud.com",
 } as const
 
+// Ask AI copy follows Amazon's writing rules: short sentences, one idea each,
+// specific words, no jargon, and "who does what" order. Placeholders stay
+// under about 28 characters so they fit on one line of a 360px phone.
 export const askAi = {
   label: "Ask AI about me",
-  description: "Explore my work, compare a role, or scope a project with an evidence-grounded AI assistant",
+  description: "Ask an AI assistant about my work, compare it with a role, or plan a project. It answers from my published work.",
   href: "/ask-ai",
   title: `What do you want to know`,
-  placeholder: "Ask about my work…",
+  placeholder: "Ask about my work",
   inputLabel: "Ask about my work",
-  followUpLabel: "Ask a follow-up",
-  followUpPlaceholder: "Ask a follow-up…",
+  followUpLabel: "Ask a follow up",
+  followUpPlaceholder: "Ask a follow up",
+  editPlaceholder: "Edit your question",
   workflows: {
-    project_scope: { label: "Scope a project", title: "What would you like to build?", placeholder: "Ask a follow-up or refine the proposed project…" },
-    role_fit: { label: "Compare a job description", title: "How does this role match?", placeholder: "Paste the role and its requirements…" },
-    interview: { label: "Prepare an interview brief", title: "What should the interview cover?", placeholder: "Paste a job description or describe the role…" },
+    project_scope: { label: "Plan a project", title: "What do you want to build?", placeholder: "Describe what to build", followUpPlaceholder: "Refine the brief" },
+    role_fit: { label: "Compare a role", title: "How well do I fit this role?", placeholder: "Paste the job description", followUpPlaceholder: "Ask about this role" },
+    interview: { label: "Interview questions", title: "What should the interview cover?", placeholder: "Paste the role description", followUpPlaceholder: "Ask about the interview" },
   },
 } as const
 
@@ -201,39 +205,39 @@ export const newsletter = {
 
 export const aiTaskGroups = [
   {
-    id: "explore", label: "Explore my work", description: "Follow a project from the problem to the result.", placeholder: "Ask about a project, outcome, or architecture…",
+    id: "explore", label: "Explore my work", description: "See what I built and what it changed.", placeholder: "Ask about a project",
     tasks: [
-      { label: "AI systems", description: "Explore the assistants and automation I have built.", prompt: "Show the AI systems David has built, his contribution, and the problems they solve.", workflow: "chat" },
-      { label: "Business outcomes", description: "See what changed for the people using the systems.", prompt: "Show three projects where David's work improved how a business operates, with supporting evidence.", workflow: "chat" },
-      { label: "Architecture", description: "Explore documented connections and technical decisions.", prompt: "Show the documented architecture of David's portfolio assistant as an interactive system diagram. Explain its connections and trade-offs.", workflow: "chat" },
-      { label: "Career timeline", description: "Explore roles, dates, and related contributions.", prompt: "Show a timeline of David's documented roles and contributions, using only dates supported by the evidence.", workflow: "chat" },
+      { label: "Show the AI systems I built", description: "Assistants and automation, with my part in each.", prompt: "Show the AI systems David has built, his contribution, and the problems they solve.", workflow: "chat" },
+      { label: "Show business results", description: "Three projects and what changed for the business.", prompt: "Show three projects where David's work improved how a business operates, with supporting evidence.", workflow: "chat" },
+      { label: "Explain this assistant's architecture", description: "An interactive diagram of how it works.", prompt: "Show the documented architecture of David's portfolio assistant as an interactive system diagram. Explain its connections and tradeoffs.", workflow: "chat" },
+      { label: "Walk through my career", description: "Roles and dates, from published records only.", prompt: "Show a timeline of David's documented roles and contributions, using only dates supported by the evidence.", workflow: "chat" },
     ],
   },
   {
-    id: "hiring", label: "Hiring", description: "Compare the role with demonstrated work and identify what to discuss.", placeholder: "Ask about experience or choose a hiring task…",
+    id: "hiring", label: "Hire for a role", description: "Check my fit for a role before you call.", placeholder: "Paste a job description",
     tasks: [
-      { label: "Compare a role", description: "Review evidence, related experience, and unverified requirements.", prompt: "", workflow: "role_fit" },
-      { label: "Prepare an interview", description: "Build questions around verified projects and the role's needs.", prompt: "", workflow: "interview" },
-      { label: "Relevant experience", description: "Start with capabilities supported by published work.", prompt: "Which of David's projects demonstrate backend, integration, and AI engineering experience? Show supporting evidence and what an interviewer should validate.", workflow: "chat" },
+      { label: "Compare a job description", description: "See which requirements my work proves, and which it does not.", prompt: "", workflow: "role_fit" },
+      { label: "Prepare interview questions", description: "Questions built on my real projects.", prompt: "", workflow: "interview" },
+      { label: "Show relevant experience", description: "Back end, integration and AI work, with evidence.", prompt: "Which of David's projects demonstrate backend, integration, and AI engineering experience? Show supporting evidence and what an interviewer should validate.", workflow: "chat" },
     ],
   },
   {
-    id: "planning", label: "Plan a project", description: "Turn an idea into a proposed first release to discuss with David.", placeholder: "Describe an idea or choose a planning task…",
+    id: "planning", label: "Plan a project", description: "Turn an idea into a first release we can discuss.", placeholder: "Describe your idea",
     tasks: [
-      { label: "Scope an idea", description: "Answer six questions and review a proposed first release.", prompt: "", workflow: "project_scope" },
-      { label: "Improve a process", description: "Describe the manual work and what a useful change would achieve.", prompt: "We want to improve an existing manual process: ", workflow: "project_scope" },
-      { label: "Connect systems", description: "Identify integration needs, access boundaries, and open questions.", prompt: "We want to connect our existing systems: ", workflow: "project_scope" },
+      { label: "Scope an idea", description: "Answer six questions. Get a draft first release.", prompt: "", workflow: "project_scope" },
+      { label: "Fix a manual process", description: "Describe the work and the result you want.", prompt: "We want to improve an existing manual process: ", workflow: "project_scope" },
+      { label: "Connect two systems", description: "Find the data, access and open questions.", prompt: "We want to connect our existing systems: ", workflow: "project_scope" },
     ],
   },
 ] as const satisfies readonly { id: string; label: string; description: string; placeholder: string; tasks: readonly { label: string; description: string; prompt: string; workflow: ChatWorkflow }[] }[]
 
 export const askAiStatus: Record<AskAiIntent, string> = {
-  general: "Thinking…",
-  biography: "Reading the profile…",
-  rates: "Checking the rates…",
-  experience: "Reviewing roles and companies…",
-  projects: "Gathering projects…",
-  skills: "Reviewing skills…",
-  technologies: "Listing technologies…",
-  outcomes: "Pulling together outcomes…",
+  general: "Thinking",
+  biography: "Reading my profile",
+  rates: "Checking rates",
+  experience: "Reviewing roles",
+  projects: "Finding projects",
+  skills: "Reviewing skills",
+  technologies: "Listing tools",
+  outcomes: "Finding results",
 }

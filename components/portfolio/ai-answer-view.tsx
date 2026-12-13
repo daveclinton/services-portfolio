@@ -175,7 +175,7 @@ export function AiAnswerContent({ view, state = {}, onChange, disabled = false, 
                           flushSync(() => { setEditingId(item.id); onEditingChange?.(true) })
                           focusElement(editRef.current)
                         }}>Edit section</Button>
-                      ) : <Button type="button" variant={state.selectedId === item.id ? "secondary" : "ghost"} aria-pressed={state.selectedId === item.id} disabled={disabled} className="self-start" onClick={() => select(item.id)}>{state.selectedId === item.id ? "Selected for follow-up" : "Use in follow-up"}</Button>}
+                      ) : <Button type="button" variant={state.selectedId === item.id ? "secondary" : "ghost"} aria-pressed={state.selectedId === item.id} disabled={disabled} className="self-start" onClick={() => select(item.id)}>{state.selectedId === item.id ? "Picked for your next question" : "Ask about this"}</Button>}
                     </>
                   )}
                   {view.kind !== "scope" || item.source_ids.length ? <EvidenceDetails ids={item.source_ids} view={view} /> : null}

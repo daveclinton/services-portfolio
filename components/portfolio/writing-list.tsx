@@ -10,7 +10,7 @@ export async function WritingList({ initial }: { initial?: number }) {
   return (
     <NumberedPage
       id="writing"
-      heading="Writing"
+      heading="Blog"
       listPath="/blog"
       basePath="/writing"
       initial={initial}

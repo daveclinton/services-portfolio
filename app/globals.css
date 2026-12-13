@@ -600,7 +600,8 @@ html.has-visible-viewport body::-webkit-scrollbar {
 .chat-page {
   height: 100%;
   min-height: 0;
-  padding: max(0.5rem, env(safe-area-inset-top)) 0 0;
+  /* The floating header handles the safe area itself. */
+  padding: 0;
 }
 
 /* The list is as wide as the window, so it scrolls wherever the pointer is. */
@@ -639,22 +640,6 @@ html.has-visible-viewport body::-webkit-scrollbar {
 
 /* Short screen, usually because the keyboard is open: give the space to the conversation. */
 @container chat (max-height: 34rem) {
-  .chat-page {
-    padding-top: env(safe-area-inset-top);
-  }
-
-  .chat-page .site-nav {
-    margin-bottom: 0;
-  }
-
-  .chat-page .site-nav nav {
-    min-height: 2.75rem;
-  }
-
-  .chat-welcome {
-    padding-block: 0.5rem;
-  }
-
   .chat-welcome h2 {
     font-size: var(--text-title);
     line-height: var(--text-title--line-height);
@@ -679,9 +664,6 @@ html.has-visible-viewport body::-webkit-scrollbar {
     white-space: nowrap;
   }
 
-  .chat-toolbar {
-    padding-bottom: 0;
-  }
 }
 
 /* Touch screens: every Ask AI control answers to a fingertip. Apple's minimum
@@ -802,7 +784,7 @@ html.has-visible-viewport body::-webkit-scrollbar {
 }
 
 .site-nav nav,
-.site-nav ul {
+.site-nav-start {
   display: flex;
   align-items: center;
 }
@@ -813,24 +795,56 @@ html.has-visible-viewport body::-webkit-scrollbar {
   gap: 1rem;
 }
 
-.site-nav ul {
-  gap: clamp(0.75rem, 1.8vw, 1.375rem);
+.site-nav-start {
+  min-width: 0;
+  gap: 0.75rem;
 }
 
-.page .site-nav a {
+.page .site-nav-home {
   display: inline-flex;
   min-height: 2.75rem;
+  min-width: 0;
   align-items: center;
+  overflow: hidden;
   color: inherit;
   text-decoration: none;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.page .site-nav a:hover,
-.page .site-nav a[aria-current] {
+.page .site-nav-home:hover {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.25em;
+}
+
+/* Round header buttons, as in the ChatGPT app: one step lighter than the page. */
+.site-nav-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--chat-surface);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  transition: filter 150ms ease;
+}
+
+.site-nav-button:hover {
+  filter: brightness(1.1);
+}
+
+.site-nav-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.site-nav-button svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .page:not(.chat-page):has(> .site-nav) {
@@ -909,6 +923,28 @@ html[data-tone] {
   --destructive: #ffd9d2;
   --border: rgb(255 255 255 / 24%);
   --input: rgb(255 255 255 / 45%);
+}
+
+.ask-ai-embedded {
+  --chat-surface: var(--background);
+}
+
+/* The drawers render outside the page, so they take its typeface here. */
+.site-menu,
+.ask-ai-sheet,
+:is(.site-menu, .ask-ai-sheet) [data-slot="drawer-title"] {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+
+/* The composer, user bubbles, header buttons and menu rows sit one step
+ * lighter than the page, as ChatGPT's do in its dark theme. */
+html {
+  --chat-surface: var(--card);
+}
+
+html[data-tone],
+html[data-tone] .ask-ai-embedded {
+  --chat-surface: color-mix(in srgb, var(--tone) 84%, white);
 }
 
 html[data-tone] body {
@@ -1359,13 +1395,38 @@ html[data-reading] .numbered .site-nav:not(:focus-within) {
   }
 }
 
-/* The chat keeps its scroller/composer behavior and uses Home's reading scale. */
+/* ChatGPT's reading scale: 17px text on phones, a 48rem column on wide
+ * screens, and headings that step up from the body. */
 .chat-page {
-  --measure: 30em;
+  --measure: 48rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  letter-spacing: normal;
 }
 
-.chat-page .chat-markdown,
-.chat-page .chat-markdown :is(h1, h2, h3),
+.chat-page .chat-markdown {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.chat-page .chat-markdown :is(h1, h2) {
+  margin-top: 1.25em;
+  font-size: 1.3em;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.chat-page .chat-markdown h3 {
+  margin-top: 1em;
+  font-size: 1.1em;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.chat-page .chat-markdown > :first-child {
+  margin-top: 0;
+}
+
 .numbered .blog-prose h3 {
   font-size: inherit;
   line-height: inherit;

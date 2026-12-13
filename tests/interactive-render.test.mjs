@@ -116,20 +116,25 @@ test("discovery starts with only three categories and reveals one group at a tim
   const props = { groupId: null, onGroupChange() {}, onChoose() {} }
   const html = renderToStaticMarkup(React.createElement(AiTaskSuggestions, props))
   assert.equal((html.match(/<button/g) ?? []).length, 3)
-  for (const label of ["Explore my work", "Hiring", "Plan a project"]) assert(html.includes(label))
-  for (const label of ["AI systems", "Career timeline", "Business outcomes", "Compare a role", "Follow a project from the problem"]) assert(!html.includes(label))
+  for (const label of ["Explore my work", "Hire for a role", "Plan a project"]) assert(html.includes(label))
+  for (const label of ["Show the AI systems I built", "Walk through my career", "Show business results", "Compare a job description", "See what I built and what it changed"]) assert(!html.includes(label))
   assert(!html.includes('viewBox="0 0 640 220"'))
 
+  // Inline, the composer's mode chip is the way back, so the list adds no back control.
   const explore = renderToStaticMarkup(React.createElement(AiTaskSuggestions, { ...props, groupId: "explore" }))
-  assert(explore.includes("Back to all tasks"))
-  for (const label of ["AI systems", "Career timeline", "Business outcomes", "Architecture"]) assert(explore.includes(label))
-  assert(!explore.includes("Prepare an interview"))
-  assert(!explore.includes("Explore the assistants and automation"))
+  assert.equal((explore.match(/<button/g) ?? []).length, 4)
+  for (const label of ["Show the AI systems I built", "Walk through my career", "Show business results", "Explain this assistant"]) assert(explore.includes(label))
+  assert(!explore.includes("Prepare interview questions"))
+  assert(!explore.includes("Assistants and automation, with my part in each."))
 
   const hiring = renderToStaticMarkup(React.createElement(AiTaskSuggestions, { ...props, groupId: "hiring" }))
-  assert(hiring.includes("Compare a role"))
-  assert(!hiring.includes("AI systems"))
+  assert(hiring.includes("Compare a job description"))
+  assert(!hiring.includes("Show the AI systems I built"))
   assert(!hiring.includes("Scope an idea"))
+
+  // The "+" sheet adds a description under each row.
+  const detailed = renderToStaticMarkup(React.createElement(AiTaskSuggestions, { ...props, groupId: "explore", detailed: true }))
+  assert(detailed.includes("Assistants and automation, with my part in each."))
 })
 
 test("result cards preview choices and offer direct sources without mounting full details", () => {
