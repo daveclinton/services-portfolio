@@ -83,7 +83,9 @@ export function DavidAvatar({ pose, className, priority = false }: { pose: Avata
           src={FRAMES[frame]}
           alt=""
           priority={priority}
-          sizes="(min-width: 640px) 224px, 208px"
+          // Already small, optimised WebP: served as is, without a trip
+          // through the image optimizer on first visit.
+          unoptimized
           className={cn("avatar-frame absolute inset-0 size-full object-contain", frame === current ? "opacity-100" : "opacity-0")}
         />
       ))}
@@ -95,7 +97,7 @@ export function DavidAvatar({ pose, className, priority = false }: { pose: Avata
 export function ThinkingAvatar({ className }: { className?: string }) {
   return (
     <span aria-hidden="true" className={cn("avatar-think relative block overflow-hidden rounded-full", className)}>
-      <Image src={thinkface} alt="" sizes="36px" className="size-full object-cover" />
+      <Image src={thinkface} alt="" unoptimized className="size-full object-cover" />
     </span>
   )
 }
