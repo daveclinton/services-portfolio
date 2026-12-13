@@ -19,6 +19,8 @@ function desk({ failSave = false, failPublish = false, section = "newsletters", 
     useRef(current) { return slots[cursor++] ??= { current } },
     useCallback(callback, deps) { const index = cursor++; if (!same(slots[index]?.deps, deps)) slots[index] = { callback, deps }; return slots[index].callback },
     useDeferredValue: (value) => value,
+    // Like React's: one stable function that always calls the latest callback.
+    useEffectEvent(callback) { const slot = slots[cursor++] ??= { call: (...args) => slot.latest(...args) }; slot.latest = callback; return slot.call },
     useEffect(callback, deps) { const index = cursor++; if (!same(effects[index]?.deps, deps)) { effects[index]?.cleanup?.(); effects[index] = { deps }; pending.push(() => { effects[index].cleanup = callback() }) } },
   }
   const api = {

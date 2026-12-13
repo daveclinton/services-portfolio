@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useRef } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent } from "react"
+import { useRouter } from "next/navigation"
 
 const MARKER = "backToClose"
 
@@ -20,8 +21,8 @@ export function useBackToClose(open: boolean, close: () => void) {
     closeRef.current = close
   })
 
-  // Arriving on an entry left behind by a link followed from an open menu:
-  // make it a plain entry again, so nothing waits on it.
+  // Arriving on an entry left behind by an overlay that never closed (a reload,
+  // or a link that did not use useOverlayLink): make it a plain entry again.
   useEffect(() => {
     const state = window.history.state as Record<string, unknown> | null
     if (state && MARKER in state) {
@@ -48,4 +49,30 @@ export function useBackToClose(open: boolean, close: () => void) {
       if (!popped && state?.[MARKER] === id) window.history.back()
     }
   }, [open])
+}
+
+/**
+ * For links inside an overlay that useBackToClose keeps open. Following one
+ * replaces the overlay's own history entry instead of adding another, so one
+ * Back press from the new page returns to the page the overlay opened on.
+ * Call it before closing the overlay.
+ */
+export function useOverlayLink() {
+  const router = useRouter()
+  return useCallback(
+    (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const state = window.history.state as Record<string, unknown> | null
+      if (!state || !(MARKER in state)) return
+      event.preventDefault()
+      // Same address: closing alone takes the entry back out.
+      if (new URL(href, window.location.href).href === window.location.href) return
+      // Unmark first, so the closing overlay does not step back over it.
+      const rest = { ...state }
+      delete rest[MARKER]
+      window.history.replaceState(rest, "")
+      router.replace(href)
+    },
+    [router],
+  )
 }

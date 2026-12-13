@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -147,30 +147,31 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
   const docParam = query.get("doc")
   const viewParam = query.get("view")
   const ready = !["loading", "signin"].includes(stage)
-  useEffect(() => {
+  // An Effect Event reads the latest handlers without making them reasons to re-sync.
+  const syncAddress = useEffectEvent(() => {
     if (!ready || actionPending.current) return
-    const open = currentRef.current
-    const editable = open && ["draft", "error"].includes(open.state)
-    if (docParam && open?.id !== docParam) {
+    const shown = currentRef.current
+    const editable = shown && ["draft", "error"].includes(shown.state)
+    if (docParam && shown?.id !== docParam) {
       void work(async () => {
         if (editable) await save()
         let d: NewsletterDraft
         try { d = await studioDraft(docParam) } catch (failure) { setDeskQuery({ doc: null, view: null }); throw failure }
         const home = d.kind === "post" ? "posts" : "newsletters"
         if (home !== section) { router.replace(`/admin/${home}?doc=${d.id}${viewParam ? `&view=${viewParam}` : ""}`); return }
-        if (open) put(open)
-        openRef.current(d, "none")
-        if (viewParam === "preview" && section === "newsletters" && ["draft", "error"].includes(d.state)) await previewRef.current(false)
+        if (shown) put(shown)
+        open(d, "none")
+        if (viewParam === "preview" && section === "newsletters" && ["draft", "error"].includes(d.state)) await preview(false)
       })
-    } else if (!docParam && open && stage !== "list") {
-      void work(closeRef.current)
-    } else if (docParam && open?.id === docParam) {
+    } else if (!docParam && shown && stage !== "list") {
+      void work(closeDocument)
+    } else if (docParam && shown?.id === docParam) {
       if (viewParam === "preview" && section === "posts") setDeskQuery({ view: null })
-      else if (viewParam === "preview" && stage === "write") void work(() => previewRef.current(false))
+      else if (viewParam === "preview" && stage === "write") void work(() => preview(false))
       else if (!viewParam && stage === "preview" && editable) setStage("write")
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- the handlers are read through refs
-  }, [ready, docParam, viewParam, stage, section])
+  })
+  useEffect(() => { syncAddress() }, [ready, docParam, viewParam, stage, section])
 
 
   const { saved, setSaved, text, saveQueue, save, dirty } = useAutosave({ section, session, currentRef, accept, mounted, fail, busy, stage, current, subject, markdown, summary, uploads, pendingUploads })
@@ -329,9 +330,6 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
     if (result.last_error) fail(new Error(result.last_error))
     else setNotice(kind === "test" ? "Test email sent." : `Newsletter status: ${newsletterStateLabel(result.state)}.`)
   }
-  const openRef = useRef(open); openRef.current = open
-  const previewRef = useRef(preview); previewRef.current = preview
-  const closeRef = useRef(closeDocument); closeRef.current = closeDocument
   const title = { loading: section === "posts" ? "Posts" : "Newsletters", signin: "Sign in", list: section === "posts" ? "Posts" : "Newsletters", pick: "New newsletter", write: subject || "Untitled post", preview: section === "posts" ? "Post preview" : "Newsletter preview", outcome: current ? newsletterStateLabel(current.state) : "Post" }[stage]
   // Ghost's title-derived default URL, editable here until first publication.
   // https://ghost.org/help/post-settings/

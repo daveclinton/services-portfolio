@@ -4,6 +4,7 @@ import { Hanken_Grotesk, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/portfolio-data";
 import { toneScript } from "@/lib/tone";
+import { consentScript } from "@/lib/ask-ai-consent";
 import { cn } from "@/lib/utils";
 import { ViewportFocus } from "@/components/portfolio/visible-viewport";
 import { Toaster } from "@/components/ui/toast";
@@ -66,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn("min-h-full scroll-smooth antialiased", reading.variable, display.variable)}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: toneScript }} />
+        <script dangerouslySetInnerHTML={{ __html: `${toneScript};${consentScript}` }} />
       </head>
       <body className="min-h-dvh overflow-x-hidden bg-background text-foreground">
         <ViewportFocus />

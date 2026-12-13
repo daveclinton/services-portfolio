@@ -1,10 +1,12 @@
 "use client"
 
 import Link from "next/link"
+import type { MouseEvent } from "react"
 import { usePathname } from "next/navigation"
 import { Briefcase, FolderGit2, House, MessageCircle, PenLine, SquarePen, Waypoints } from "lucide-react"
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
 import { aiTaskGroups, askAi, site } from "@/lib/portfolio-data"
+import { useOverlayLink } from "@/lib/use-back-to-close"
 
 const links = [
   { href: "/", label: "Home", icon: House },
@@ -37,6 +39,11 @@ export function SiteMenu({ open, onOpenChange, onNewChat, onChooseGroup }: {
 }) {
   const pathname = usePathname()
   const close = () => onOpenChange(false)
+  const leaveTo = useOverlayLink()
+  const follow = (href: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+    leaveTo(event, href)
+    close()
+  }
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="left">
@@ -52,7 +59,7 @@ export function SiteMenu({ open, onOpenChange, onNewChat, onChooseGroup }: {
                     className={rowClass}
                     // "page" for the exact page, "true" when inside the section (e.g. a post).
                     aria-current={pathname === href ? "page" : [href, section].some((path) => path && path !== "/" && pathname.startsWith(`${path}/`)) ? "true" : undefined}
-                    onClick={close}
+                    onClick={follow(href)}
                   >
                     <Icon aria-hidden="true" />
                     {label}
@@ -71,7 +78,7 @@ export function SiteMenu({ open, onOpenChange, onNewChat, onChooseGroup }: {
                     {onChooseGroup ? (
                       <button type="button" className={rowClass} onClick={() => onChooseGroup(group.id)}>{content}</button>
                     ) : (
-                      <Link href={`${askAi.href}?${ASK_AI_START_PARAM}=${group.id}`} className={rowClass} onClick={close}>{content}</Link>
+                      <Link href={`${askAi.href}?${ASK_AI_START_PARAM}=${group.id}`} className={rowClass} onClick={follow(`${askAi.href}?${ASK_AI_START_PARAM}=${group.id}`)}>{content}</Link>
                     )}
                   </li>
                 )
@@ -85,12 +92,12 @@ export function SiteMenu({ open, onOpenChange, onNewChat, onChooseGroup }: {
                 New chat
               </button>
             ) : (
-              <Link href={askAi.href} onClick={close} className={pillClass}>
+              <Link href={askAi.href} onClick={follow(askAi.href)} className={pillClass}>
                 <MessageCircle className="size-5" aria-hidden="true" />
                 Ask AI
               </Link>
             )}
-            <Link href="/privacy" className="text-caption text-muted-foreground underline underline-offset-2 hover:text-foreground" onClick={close}>
+            <Link href="/privacy" className="text-caption text-muted-foreground underline underline-offset-2 hover:text-foreground" onClick={follow("/privacy")}>
               Privacy
             </Link>
           </div>

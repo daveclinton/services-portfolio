@@ -533,7 +533,7 @@ test("article section links and selections preserve the page color while other l
 test("the desk pager reports the visible range and stops at both ends", () => {
   const { TablePager } = require("../components/portfolio/table-pager.tsx")
   const html = renderToStaticMarkup(React.createElement(TablePager, { first: 20, shown: 5, total: 25, page: 1, pages: 2, onPage() {} }))
-  assert(html.includes("21–25 of 25"))
+  assert(html.includes("21 to 25 of 25"))
   assert(html.includes("Page 2 of 2"))
   const button = (label) => html.match(new RegExp(`<button[^>]*aria-label="${label}"[^>]*>`))[0]
   assert.match(button("Next page"), / disabled=""/)
