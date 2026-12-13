@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { ArrowUp, Check, Copy, RotateCcw, Square, SquarePen, X } from "lucide-react"
+import { ArrowUp, Check, ChevronLeft, Copy, CornerDownRight, Menu, Pencil, Plus, RotateCcw, Square, SquarePen, X } from "lucide-react"
 import Link from "next/link"
 import { useInView } from "motion/react"
 import { Button } from "@/components/ui/button"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { focusElement } from "@/lib/scroll"
 import { Message, MessageAction, MessageActions, MessageContent } from "@/components/prompt-kit/message"
 import { TextShimmer } from "@/components/prompt-kit/text-shimmer"
@@ -17,7 +18,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
-import { SiteNav } from "@/components/portfolio/site-nav"
+import { ASK_AI_START_PARAM, SiteMenu } from "@/components/portfolio/site-menu"
 import { ProjectScopeForm } from "@/components/portfolio/project-scope-form"
 import { AiTaskSuggestions } from "@/components/portfolio/ai-task-suggestions"
 import { AiAnswerView } from "@/components/portfolio/ai-answer-view"
@@ -43,16 +44,19 @@ import {
 import { aiTaskGroups, askAi, askAiStatus } from "@/lib/portfolio-data"
 import { cn } from "@/lib/utils"
 
-// Layout and interaction patterns borrowed from open-source implementations:
-// - prompt-kit conversation blocks (https://github.com/ibelick/prompt-kit, MIT):
-//   message structure and text shimmer.
-// - shadcn/ui Message Scroller: where the list scrolls, and when it stays still.
-// - assistant-ui's Claude, ChatGPT and Grok examples
-//   (https://www.assistant-ui.com/examples): flat bordered composer with the
-//   compact input with send/stop controls, low-contrast user bubble, action bars,
-//   a fade above the sticky composer, and a send button that morphs into stop.
-// - Starter questions follow Nielsen Norman Group's guidance on prompt
-//   suggestions: light, next to the input, and inserted for editing.
+// Layout and interaction copied from the ChatGPT Android app (studied on a
+// device, December 2026), rebuilt in this site's tone theme and components:
+// - Floating round header buttons over the conversation: a menu that opens a
+//   side drawer on the left, "new chat" on the right. No site bar.
+// - Empty screen: a greeting, then task rows directly above the composer.
+// - One pill composer pinned to the bottom: "+" (opens tasks as a bottom
+//   sheet), the text box, and a round send button that turns into stop.
+// - Questions in a tinted bubble on the right; answers full width without a
+//   bubble, followed by an icon only action row and "↳" follow ups that send
+//   on tap.
+// - A round arrow button above the composer jumps to the latest message.
+// Earlier open source sources still in use: prompt-kit's message blocks and
+// text shimmer (MIT) and shadcn/ui's Message Scroller.
 
 type Turn = {
   id: string
@@ -80,13 +84,20 @@ function newId(role: Turn["role"]) {
 }
 
 const phaseLabels: Record<ChatPhase, string> = {
-  planning: "Understanding your question…", retrieving: "Finding supporting material…",
-  writing: "Writing the answer…", formatting: "Preparing the interactive view…",
+  planning: "Reading your question", retrieving: "Finding evidence",
+  writing: "Writing", formatting: "Building the view",
 }
+
+const fallbackFollowUps = [
+  { label: "What are the tradeoffs?", prompt: "What documented tradeoffs and limitations relate to this answer? Separate the evidence from anything David would need to confirm." },
+  { label: "What should I ask David?", prompt: "What remains unverified in this answer, and what should I ask David to clarify?" },
+]
 
 function replaceTurn(turns: Turn[], id: string, update: (turn: Turn) => Turn): Turn[] {
   return turns.map((turn) => (turn.id === id ? update(turn) : turn))
 }
+
+const iconActionClass = "size-9 rounded-full text-muted-foreground hover:text-foreground [&_svg]:size-[1.125rem]"
 
 function CopyAction({ text, label = "Copy" }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false)
@@ -96,7 +107,7 @@ function CopyAction({ text, label = "Copy" }: { text: string; label?: string }) 
         variant="ghost"
         size="icon"
         aria-label={label}
-        className="rounded-full text-muted-foreground hover:text-foreground"
+        className={iconActionClass}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(text)
@@ -111,6 +122,9 @@ function CopyAction({ text, label = "Copy" }: { text: string; label?: string }) 
   )
 }
 
+/** A round, floating header button, like the ChatGPT app's. */
+const headerButtonClass = "pointer-events-auto size-11 rounded-full bg-(--chat-surface) shadow-sm hover:bg-(--chat-surface) hover:brightness-110 [&_svg]:size-5"
+
 export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: boolean; suggestedQuestion?: string } = {}) {
   const [turns, setTurns] = useState<Turn[]>([])
   const [draft, setDraft] = useState("")
@@ -119,7 +133,9 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   const [questionsRemaining, setQuestionsRemaining] = useState<number | null>(null)
   const [consented, setConsented] = useState(false)
   const [showConsentError, setShowConsentError] = useState(false)
-  const [showTasks, setShowTasks] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [tasksOpen, setTasksOpen] = useState(false)
+  const [sheetGroup, setSheetGroup] = useState<string | null>(null)
   const [showScope, setShowScope] = useState(false)
   const [scopeSeed, setScopeSeed] = useState("")
   const [suggestionGroup, setSuggestionGroup] = useState<string | null>(null)
@@ -136,6 +152,14 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   const hasConversation = turns.length > 0
   const taskGroup = aiTaskGroups.find((group) => group.id === suggestionGroup)
   const modeLabel = workflow !== "chat" ? askAi.workflows[workflow].label : !hasConversation ? taskGroup?.label : null
+  const sheetTaskGroup = aiTaskGroups.find((group) => group.id === sheetGroup)
+  // The placeholder says what to type right now, like ChatGPT's "Ask anything"
+  // turning into "Describe or edit an image" when a tool is picked.
+  const placeholder = editingQuestion
+    ? askAi.editPlaceholder
+    : hasConversation
+      ? workflow === "chat" ? askAi.followUpPlaceholder : askAi.workflows[workflow].followUpPlaceholder
+      : workflow !== "chat" ? askAi.workflows[workflow].placeholder : taskGroup?.placeholder ?? askAi.placeholder
   const activeContext = turns.findLast((turn) => turn.contextActive && turn.status === "done" && turn.view && (turn.view.kind === "scope" || turn.viewState?.selectedId))
 
   // Blog-post version: offer a suggested question once the reader reaches it.
@@ -187,6 +211,22 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
       }
     } catch {}
     restored.current = true
+  }, [embedded])
+
+  // The site menu's shortcuts on other pages link here with ?start=<group>:
+  // open that group's task sheet, then tidy the address.
+  useEffect(() => {
+    if (embedded) return
+    const url = new URL(window.location.href)
+    const groupId = url.searchParams.get(ASK_AI_START_PARAM)
+    if (!groupId) return
+    url.searchParams.delete(ASK_AI_START_PARAM)
+    window.history.replaceState(window.history.state, "", url)
+    if (!aiTaskGroups.some((group) => group.id === groupId)) return
+    // The address only exists in the browser, so this runs after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSheetGroup(groupId)
+    setTasksOpen(true)
   }, [embedded])
 
   useEffect(() => {
@@ -257,6 +297,11 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     }
   }
 
+  function requireConsent() {
+    setShowConsentError(true)
+    focusElement(consentRef.current)
+  }
+
   function ask(text: string) {
     const question = text.trim()
     if (!question || isStreaming) return
@@ -264,14 +309,13 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     if (revision?.length === 0) return
     if (!consented) {
       setDraft(question)
-      setShowConsentError(true)
-      focusElement(consentRef.current)
+      requireConsent()
       return
     }
     setShowConsentError(false)
     setDraft("")
     setShowScope(false)
-    setShowTasks(false)
+    setTasksOpen(false)
     const selectedWorkflow = workflow === "chat" && suggestionGroup === "planning" ? "project_scope" : workflow
     setWorkflow(selectedWorkflow)
     setSuggestionGroup(null)
@@ -282,12 +326,34 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     void streamAnswer([...history, userTurn], selectedWorkflow)
   }
 
+  // ChatGPT sends a suggested follow up as soon as it is tapped. The answer's
+  // selected item or brief goes with it, as it would from the composer.
+  function sendFollowUp(prompt: string, turn: Turn) {
+    if (isStreaming) return
+    const selectedWorkflow = turn.workflow ?? "chat"
+    const interactionContext = viewInteractionContext(turn.view, turn.viewState)
+    if (!consented) {
+      setEditingQuestion(null)
+      setSuggestionGroup(null)
+      setDraft(prompt)
+      setWorkflow(selectedWorkflow)
+      requireConsent()
+      return
+    }
+    setShowConsentError(false)
+    setEditingQuestion(null)
+    setSuggestionGroup(null)
+    setWorkflow(selectedWorkflow)
+    const history = turns.map((item) => ({ ...item, contextActive: Boolean(interactionContext) && item.id === turn.id }))
+    const userTurn: Turn = { id: newId("user"), role: "user", content: prompt, status: "done", workflow: selectedWorkflow, interactionContext: interactionContext || undefined }
+    void streamAnswer([...history, userTurn], selectedWorkflow)
+  }
+
   // Ask the last question again, replacing the last answer.
   function retry() {
     if (isStreaming) return
     if (!consented) {
-      setShowConsentError(true)
-      focusElement(consentRef.current)
+      requireConsent()
       return
     }
     const lastUser = turns.findLast((turn) => turn.role === "user")
@@ -306,7 +372,6 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     setWorkflow(turn.workflow ?? "chat")
     setSuggestionGroup(null)
     setShowScope(false)
-    setShowTasks(false)
     setShowConsentError(false)
     focusElement(inputRef.current)
   }
@@ -327,29 +392,36 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     sessionStorage.setItem(CONVERSATION_SESSION_KEY, conversationId)
     sessionStorage.removeItem(TURNS_STORAGE_KEY)
     conversationIdRef.current = conversationId
-    setTurns([])
-    setDraft("")
-    setWorkflow("chat")
-    setSuggestionGroup(null)
-    setEditingQuestion(null)
-    setShowScope(false)
-    setShowTasks(false)
-    setShowConsentError(false)
+    flushSync(() => {
+      setTurns([])
+      setDraft("")
+      setWorkflow("chat")
+      setSuggestionGroup(null)
+      setEditingQuestion(null)
+      setShowScope(false)
+      setMenuOpen(false)
+      setTasksOpen(false)
+      setShowConsentError(false)
+    })
     focusElement(inputRef.current)
+  }
+
+  function openTasks(groupId: string | null = null) {
+    setSheetGroup(groupId)
+    setMenuOpen(false)
+    setTasksOpen(true)
   }
 
   function chooseTask(selectedWorkflow: ChatWorkflow, prompt: string) {
     setEditingQuestion(null)
     setTurns((previous) => previous.map((turn) => ({ ...turn, contextActive: false })))
     setWorkflow(selectedWorkflow)
-    setShowTasks(false)
     setShowConsentError(false)
     if (selectedWorkflow === "project_scope") {
-      flushSync(() => { setScopeSeed(prompt); setShowScope(true) })
+      flushSync(() => { setScopeSeed(prompt); setTasksOpen(false); setShowScope(true) })
       focusElement(document.getElementById("project-scope-answer"))
     } else {
-      if (showTasks) flushSync(() => { setDraft(prompt); setShowTasks(false) })
-      else setDraft(prompt)
+      flushSync(() => { setDraft(prompt); setTasksOpen(false) })
       focusElement(inputRef.current)
     }
   }
@@ -360,17 +432,9 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     if (returnToComposer) focusElement(inputRef.current)
   }
 
-  function prepareFollowUp(prompt: string, turn: Turn) {
-    setEditingQuestion(null)
-    setSuggestionGroup(null)
-    setDraft(prompt)
-    setWorkflow(turn.workflow ?? "chat")
-    if (viewInteractionContext(turn.view, turn.viewState)) setTurns((previous) => previous.map((item) => ({ ...item, contextActive: item.id === turn.id })))
-    focusElement(inputRef.current)
-  }
-
+  // Like ChatGPT's small print under its composer: one quiet line.
   const consentNotice = (
-    <div className="mt-2 px-2 text-center text-label leading-snug text-muted-foreground">
+    <div className="mt-2 px-3 text-center text-[0.8125rem] leading-snug tracking-normal text-muted-foreground">
       {consented ? (
         questionsRemaining !== null && questionsRemaining <= 5 ? (
           <p aria-live="polite">
@@ -378,7 +442,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
           </p>
         ) : null
       ) : (
-        <label className="inline-flex cursor-pointer items-start gap-2 text-left text-caption">
+        <label className="inline-flex cursor-pointer items-start gap-2 text-left">
           <input
             ref={consentRef}
             type="checkbox"
@@ -392,19 +456,19 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
               }
             }}
             aria-describedby={showConsentError ? "conversation-consent-error" : undefined}
-            className="mt-0.5 size-4 shrink-0 accent-primary"
+            className="mt-px size-4 shrink-0 accent-primary"
           />
           <span>
-            I consent to storing this conversation for 30 days to help improve the assistant.{" "}
+            I agree to save this chat for 30 days to improve answers.{" "}
             <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">
-              Privacy details
+              Privacy
             </Link>
           </span>
         </label>
       )}
       {showConsentError && !consented ? (
         <p id="conversation-consent-error" role="alert" className="mt-1.5 text-caption text-destructive">
-          Please check the box to consent before sending your question.
+          Tick the box above to send your question.
         </p>
       ) : null}
     </div>
@@ -412,68 +476,106 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
 
   const composer = (
     <div>
-      {editingQuestion ? (
-        <div id="ask-ai-edit-hint" className="mb-2 flex items-center justify-between gap-2 text-caption text-muted-foreground">
-          <p>Sending this revision replaces the answers that follow it.</p>
-          <Button type="button" variant="ghost" size="sm" onClick={cancelQuestionEdit}>Cancel edit</Button>
+      {activeContext && !editingQuestion ? (
+        <div className="mb-2 flex items-center justify-between gap-2 px-2 text-caption text-muted-foreground">
+          <span>{activeContext.view?.kind === "scope" ? "Your next question includes this brief." : "Your next question includes the item you picked."}</span>
+          <Button type="button" variant="ghost" size="sm" className="rounded-full" disabled={isStreaming} onClick={() => setTurns((previous) => previous.map((turn) => ({ ...turn, contextActive: false })))}>Remove</Button>
         </div>
       ) : null}
-      <label htmlFor="ask-ai-input" className={hasConversation ? "chat-composer-label mb-2 block text-caption text-muted-foreground" : "sr-only"}>
+      <label htmlFor="ask-ai-input" className="sr-only">
         {editingQuestion ? "Edit your question" : hasConversation ? askAi.followUpLabel : askAi.inputLabel}
       </label>
       <form
         data-empty={!draft.trim()}
         data-running={isStreaming}
-        className="glass-surface group/composer flex w-full min-w-0 flex-wrap items-end gap-2 rounded-2xl border border-input p-2.5 transition-[border-color,box-shadow,background-color] hover:border-foreground/25 focus-within:border-ring focus-within:bg-background focus-within:ring-3 focus-within:ring-ring/20 sm:flex-nowrap"
+        className="group/composer flex w-full min-w-0 flex-col rounded-[1.75rem] border border-border/40 bg-(--chat-surface) shadow-[0_2px_16px_rgb(0_0_0/0.14)] transition-[border-color,box-shadow] focus-within:border-input"
         onSubmit={(event) => {
           event.preventDefault()
           if (isStreaming) stop()
           else ask(draft)
         }}
       >
-        {modeLabel ? (
-          <Button type="button" variant="ghost" size="sm" className="h-auto max-w-full shrink-0 self-center whitespace-normal text-left text-primary max-sm:basis-full max-sm:justify-start" disabled={isStreaming} aria-label={`Clear ${modeLabel} mode`} onClick={() => changeSuggestionGroup(null, true)}>
-            {modeLabel}<X aria-hidden="true" />
-          </Button>
+        {editingQuestion ? (
+          <div className="flex items-center justify-between gap-2 border-b border-border/70 py-1 pr-1.5 pl-4">
+            <p id="ask-ai-edit-hint" className="flex min-w-0 items-center gap-2 text-caption text-muted-foreground">
+              <Pencil className="size-3.5 shrink-0" aria-hidden="true" />
+              <span><span className="font-semibold text-foreground">Editing.</span> Later answers will be replaced.</span>
+            </p>
+            <Button type="button" variant="ghost" size="icon" className="size-9 shrink-0 rounded-full" aria-label="Cancel edit" onClick={cancelQuestionEdit}>
+              <X aria-hidden="true" />
+            </Button>
+          </div>
         ) : null}
-        <textarea
-          ref={inputRef}
-          id="ask-ai-input"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && isStreaming) {
+        {modeLabel ? (
+          <div className="px-3 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="h-auto min-h-8 max-w-full gap-1.5 rounded-full py-1 pr-2 pl-3 text-left whitespace-normal"
+              disabled={isStreaming}
+              aria-label={`Remove ${modeLabel}`}
+              onClick={() => changeSuggestionGroup(null, true)}
+            >
+              {modeLabel}<X aria-hidden="true" />
+            </Button>
+          </div>
+        ) : null}
+        <div className="flex min-w-0 items-end gap-1 p-1.5">
+          {!embedded ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Choose a task"
+              aria-haspopup="dialog"
+              disabled={isStreaming}
+              onClick={() => openTasks(suggestionGroup)}
+              className="size-10 shrink-0 rounded-full text-foreground [&_svg]:size-6"
+            >
+              <Plus aria-hidden="true" strokeWidth={1.75} />
+            </Button>
+          ) : null}
+          <textarea
+            ref={inputRef}
+            id="ask-ai-input"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && isStreaming) {
+                event.preventDefault()
+                stop()
+                return
+              }
+              if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return
               event.preventDefault()
-              stop()
-              return
-            }
-            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return
-            event.preventDefault()
-            ask(draft)
-          }}
-          placeholder={hasConversation ? askAi.followUpPlaceholder : workflow === "chat" ? taskGroup?.placeholder ?? askAi.placeholder : askAi.workflows[workflow].placeholder}
-          autoComplete="off"
-          enterKeyHint="send"
-          rows={1}
-          maxLength={CHAT_LIMITS.messageChars}
-          aria-describedby={editingQuestion ? "ask-ai-input-hint ask-ai-edit-hint" : "ask-ai-input-hint"}
-          className="chat-input min-h-8 max-h-48 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-0.5 text-base leading-7 text-foreground outline-none [field-sizing:content] placeholder:text-muted-foreground"
-        />
-        <span id="ask-ai-input-hint" className="sr-only">
-          Press Enter to send and Shift and Enter for a new line. Press Escape to stop an answer.
-        </span>
-        <div className="flex shrink-0 items-center justify-end gap-2">
+              ask(draft)
+            }}
+            placeholder={placeholder}
+            autoComplete="off"
+            enterKeyHint="send"
+            rows={1}
+            maxLength={CHAT_LIMITS.messageChars}
+            aria-describedby={editingQuestion ? "ask-ai-input-hint ask-ai-edit-hint" : "ask-ai-input-hint"}
+            className={cn(
+              "chat-input max-h-48 min-h-10 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-base leading-6 text-foreground outline-none [field-sizing:content] placeholder:text-muted-foreground",
+              embedded ? "pl-3" : "pl-1"
+            )}
+          />
+          <span id="ask-ai-input-hint" className="sr-only">
+            Press Enter to send and Shift and Enter for a new line. Press Escape to stop an answer.
+          </span>
           {/* Send and stop share one slot and swap with a scale animation. */}
-          <div className="relative size-8 shrink-0 pointer-coarse:size-9">
+          <div className="relative size-10 shrink-0">
             <Button
               type="submit"
               size="icon"
               aria-label={editingQuestion ? "Send revised question" : "Send question"}
               disabled={!draft.trim() || isStreaming}
               tabIndex={isStreaming ? -1 : 0}
-              className="absolute inset-0 size-full rounded-full transition-[transform,opacity] duration-150 group-data-[running=true]/composer:scale-0 group-data-[running=true]/composer:opacity-0 disabled:opacity-40"
+              className="absolute inset-0 size-full rounded-full transition-[transform,opacity] duration-150 group-data-[running=true]/composer:scale-0 group-data-[running=true]/composer:opacity-0 disabled:opacity-30 [&_svg]:size-5"
             >
-              <ArrowUp className="size-4" aria-hidden="true" />
+              <ArrowUp aria-hidden="true" strokeWidth={2.25} />
             </Button>
             <Button
               type="submit"
@@ -483,19 +585,11 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
               aria-hidden={!isStreaming}
               className="absolute inset-0 size-full rounded-full transition-[transform,opacity] duration-150 group-data-[running=false]/composer:pointer-events-none group-data-[running=false]/composer:scale-0 group-data-[running=false]/composer:opacity-0"
             >
-              <Square className="size-3 fill-current" aria-hidden="true" />
+              <Square className="size-3.5 fill-current" aria-hidden="true" />
             </Button>
           </div>
         </div>
       </form>
-
-      {activeContext && !editingQuestion ? (
-        <div className="mt-2 flex items-center justify-between gap-2 text-caption text-muted-foreground">
-          <span>{activeContext.view?.kind === "scope" ? "This project brief is included with the next question." : "Your selected answer context is included with the next question."}</span>
-          <Button type="button" variant="ghost" size="sm" disabled={isStreaming} onClick={() => setTurns((previous) => previous.map((turn) => ({ ...turn, contextActive: false })))}>Clear context</Button>
-        </div>
-      ) : null}
-
       {consentNotice}
     </div>
   )
@@ -504,25 +598,32 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     const isLast = index === turns.length - 1
     if (turn.role === "user") {
       return (
-        <Message key={turn.id} className="group flex-col items-end gap-1 pl-8 sm:pl-16">
-          <MessageContent className="min-w-0 max-w-full rounded-2xl bg-muted px-4 py-2.5 whitespace-pre-wrap sm:max-w-[80%]">
+        <Message key={turn.id} className="group flex-col items-end gap-1 pl-10 sm:pl-24">
+          <MessageContent className="min-w-0 max-w-full rounded-[1.375rem] bg-(--chat-surface) px-4 py-2.5 whitespace-pre-wrap">
             {turn.content}
           </MessageContent>
-          {turn.interactionContext ? <p className="text-caption text-muted-foreground">Included your selected item or project brief.</p> : null}
-          <MessageActions className="-mr-1">
+          {turn.interactionContext ? <p className="px-2 text-caption text-muted-foreground">Sent with the item you picked.</p> : null}
+          <MessageActions className="-mr-1.5 transition-opacity duration-150 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
             <CopyAction text={turn.content} label="Copy question" />
-            <Button type="button" variant="ghost" size="sm" disabled={isStreaming} onClick={() => editQuestion(turn)}><SquarePen aria-hidden="true" />Edit question</Button>
+            <MessageAction tooltip="Edit question">
+              <Button type="button" variant="ghost" size="icon" aria-label="Edit question" className={iconActionClass} disabled={isStreaming} onClick={() => editQuestion(turn)}>
+                <Pencil aria-hidden="true" />
+              </Button>
+            </MessageAction>
           </MessageActions>
         </Message>
       )
     }
-    const thinking = turn.status === "streaming" && !turn.error
+    // Like ChatGPT, the status line gives way to the words once they arrive.
+    const thinking = turn.status === "streaming" && !turn.error && (!turn.content || turn.phase === "formatting")
     const finished = turn.status !== "streaming"
+    const showSources = finished && turn.content && turn.sources?.length && (!turn.view || turn.status !== "done" || turn.view.kind === "text" && !turn.view.evidence.length)
     return (
-      <Message key={turn.id} className="group flex-col items-start gap-1">
+      <Message key={turn.id} className="group flex-col items-start gap-2">
         {thinking ? (
-          <p role="status" className="py-1 text-body">
-            <TextShimmer>{turn.phase ? phaseLabels[turn.phase] : turn.intent ? askAiStatus[turn.intent] : "Connecting to the assistant…"}</TextShimmer>
+          <p role="status" className="flex items-center gap-2.5 py-1">
+            {!turn.content ? <span aria-hidden="true" className="size-3 shrink-0 animate-pulse rounded-full bg-foreground motion-reduce:animate-none" /> : null}
+            <TextShimmer>{turn.phase ? phaseLabels[turn.phase] : turn.intent ? askAiStatus[turn.intent] : "Thinking"}</TextShimmer>
           </p>
         ) : null}
         {turn.content ? (
@@ -531,7 +632,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
           </MessageContent>
         ) : null}
         {turn.workflow === "project_scope" && turn.status === "done" ? (
-          <p className="text-caption text-muted-foreground">Proposed scope for discussion. David must confirm scope, pricing, availability, and delivery dates.</p>
+          <p className="text-caption text-muted-foreground">Draft scope. David confirms the scope, price, availability and dates.</p>
         ) : null}
         {turn.view && turn.status === "done" ? (
           <AiAnswerView view={turn.view} state={turn.viewState} disabled={isStreaming} onChange={(viewState) => setTurns((previous) => previous.map((item) => item.id === turn.id ? { ...item, viewState, contextActive: true } : { ...item, contextActive: false }))} />
@@ -539,50 +640,59 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
         {turn.error ? (
           <p role="alert" className="text-caption break-words [overflow-wrap:anywhere] text-destructive">{turn.error}</p>
         ) : null}
-        {turn.status === "stopped" ? <p className="text-caption text-muted-foreground">Response stopped</p> : null}
-        {finished && turn.content && turn.sources?.length && (!turn.view || turn.status !== "done" || turn.view.kind === "text" && !turn.view.evidence.length) ? (
-          <details className="w-full text-caption text-muted-foreground">
-            <summary className="cursor-pointer py-2">Published evidence ({turn.sources.length})</summary>
-            <ul className="space-y-2 pb-2 pl-4">
-              {turn.sources.map((source) => (
-                <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></li>
-              ))}
-            </ul>
-          </details>
+        {turn.status === "stopped" ? <p className="text-caption text-muted-foreground">Stopped</p> : null}
+        {isLast && turn.status === "done" && !isStreaming ? (
+          <ul className="flex w-full flex-col gap-1 pt-1" aria-label="Suggested next questions">
+            {(turn.view?.follow_ups.length ? turn.view.follow_ups : fallbackFollowUps).map((suggestion) => (
+              <li key={suggestion.prompt}>
+                <button
+                  type="button"
+                  onClick={() => sendFollowUp(suggestion.prompt, turn)}
+                  className="group/follow flex w-full items-start gap-2 rounded-lg py-1.5 text-left text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+                >
+                  <CornerDownRight className="mt-[0.3em] size-4 shrink-0" aria-hidden="true" />
+                  <span className="underline decoration-dotted decoration-1 underline-offset-[0.3em] group-hover/follow:decoration-solid">{suggestion.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         ) : null}
         {finished ? (
           <MessageActions
             className={cn(
-              "-ml-2 transition-opacity duration-150",
-              isLast ? "opacity-100" : "opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100"
+              "-ml-2 flex-wrap transition-opacity duration-150",
+              !isLast && "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100"
             )}
           >
             {turn.content ? <CopyAction text={turn.view?.kind === "scope" ? viewTranscript(turn.view, turn.viewState) : turn.content} label="Copy answer" /> : null}
             {isLast ? (
-              <MessageAction tooltip="Generate a new answer to the last question">
+              <MessageAction tooltip="Regenerate">
                 <Button
                   type="button"
                   variant="ghost"
-                  size="sm"
+                  size="icon"
+                  aria-label="Generate a new answer to the last question"
                   disabled={isStreaming || editingQuestion !== null}
                   onClick={retry}
-                  className="text-muted-foreground hover:text-foreground"
+                  className={iconActionClass}
                 >
                   <RotateCcw aria-hidden="true" />
-                  Regenerate
                 </Button>
               </MessageAction>
             ) : null}
+            {showSources ? (
+              <details className="group/sources ml-1 text-caption text-muted-foreground open:w-full">
+                <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-full border border-border px-3 hover:text-foreground [&::-webkit-details-marker]:hidden">
+                  Sources <span aria-hidden="true">·</span> {turn.sources!.length}
+                </summary>
+                <ul className="mt-2 space-y-2 pb-2 pl-3">
+                  {turn.sources!.map((source) => (
+                    <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">{source.title}</a></li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
           </MessageActions>
-        ) : null}
-        {isLast && turn.status === "done" && !isStreaming ? (
-          <div className="flex w-full flex-col gap-2" aria-label="Suggested next questions">
-            <p className="text-caption text-muted-foreground">Choose a question to edit before sending</p>
-            <div className="flex flex-wrap gap-2">{(turn.view?.follow_ups.length ? turn.view.follow_ups : [
-              { label: "Explain the trade-offs", prompt: "What documented trade-offs and limitations relate to this answer? Distinguish evidence from anything David would need to confirm." },
-              { label: "Identify open questions", prompt: "What remains unverified in this answer, and what should I ask David to clarify?" },
-            ]).map((suggestion) => <Button key={suggestion.prompt} type="button" variant="outline" className="h-auto whitespace-normal text-left" onClick={() => prepareFollowUp(suggestion.prompt, turn)}>{suggestion.label}</Button>)}</div>
-          </div>
         ) : null}
       </Message>
     )
@@ -606,12 +716,49 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     )
   }
 
+  const header = (
+    <header className="chat-header pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 bg-gradient-to-b from-background from-40% to-transparent px-[max(0.75rem,env(safe-area-inset-left))] pt-[max(0.5rem,env(safe-area-inset-top))] pb-6">
+      <Button type="button" variant="ghost" size="icon" aria-label="Open menu" aria-haspopup="dialog" className={headerButtonClass} onClick={() => setMenuOpen(true)}>
+        <Menu aria-hidden="true" />
+      </Button>
+      {hasConversation || showScope ? (
+        <Button type="button" variant="ghost" size="icon" aria-label="New chat" className={headerButtonClass} onClick={newChat}>
+          <SquarePen aria-hidden="true" />
+        </Button>
+      ) : null}
+    </header>
+  )
+
+  const overlays = (
+    <>
+      <SiteMenu open={menuOpen} onOpenChange={setMenuOpen} onNewChat={newChat} onChooseGroup={(groupId) => openTasks(groupId)} />
+      {/* ChatGPT's "+" opens a bottom sheet of tools; here it holds the tasks. */}
+      <Drawer open={tasksOpen} onOpenChange={setTasksOpen} swipeDirection="down" showSwipeHandle>
+        <DrawerContent className="ask-ai-sheet shadow-xl sm:mx-auto sm:max-w-lg">
+          {/* A native sheet header: inside a category the title becomes its
+              name and a back arrow returns to the list. */}
+          <DrawerHeader className="flex-row items-center gap-1 px-3 pt-2 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+            {sheetTaskGroup ? (
+              <Button type="button" variant="ghost" size="icon" aria-label="All categories" className="size-10 shrink-0 rounded-full [&_svg]:size-5" onClick={() => setSheetGroup(null)}>
+                <ChevronLeft aria-hidden="true" />
+              </Button>
+            ) : null}
+            <DrawerTitle className={cn("text-lg font-semibold", !sheetTaskGroup && "px-2")}>{sheetTaskGroup?.label ?? "Start with"}</DrawerTitle>
+          </DrawerHeader>
+          <div className="min-h-0 overflow-y-auto px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-base">
+            <AiTaskSuggestions detailed groupId={sheetGroup} onGroupChange={setSheetGroup} onChoose={chooseTask} />
+          </div>
+        </DrawerContent>
+      </Drawer>
+    </>
+  )
+
   if (showScope) {
     return (
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-        <SiteNav />
+        {header}
         <h1 className="sr-only">Scope a project with David</h1>
-        <div className="chat-column min-h-0 flex-1 overflow-y-auto py-6">
+        <div className="chat-column min-h-0 flex-1 overflow-y-auto pt-16 pb-6">
           <ProjectScopeForm
             onGenerate={ask}
             onCancel={() => { flushSync(() => { setShowScope(false); setWorkflow("chat"); setDraft(""); setShowConsentError(false) }); focusElement(inputRef.current) }}
@@ -619,19 +766,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
             initialProblem={scopeSeed}
           />
         </div>
-      </div>
-    )
-  }
-
-  if (showTasks && hasConversation) {
-    return (
-      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-        <SiteNav />
-        <div className="chat-column min-h-0 flex-1 overflow-y-auto py-6">
-          <h1 className="text-title">What would you like to do next?</h1>
-          <Button type="button" variant="ghost" className="my-4" onClick={() => { flushSync(() => setShowTasks(false)); focusElement(inputRef.current) }}>Back to conversation</Button>
-          <AiTaskSuggestions groupId={suggestionGroup} onGroupChange={changeSuggestionGroup} onChoose={chooseTask} />
-        </div>
+        {overlays}
       </div>
     )
   }
@@ -640,27 +775,14 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   // Replacing it on the first send dismisses the mobile keyboard and loses focus.
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-      <SiteNav />
+      {header}
       <h1 className="sr-only">{askAi.label}</h1>
-      {hasConversation ? (
-        <div className="chat-toolbar chat-column flex shrink-0 justify-end pb-2">
-          <Button type="button" variant="ghost" disabled={isStreaming} onClick={() => setShowTasks(true)}>Tasks</Button>
-          <Button
-            variant="ghost"
-            onClick={newChat}
-            className="rounded-full text-muted-foreground hover:text-foreground"
-          >
-            <SquarePen aria-hidden="true" />
-            New chat
-          </Button>
-        </div>
-      ) : null}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {hasConversation ? (
-          <MessageScrollerProvider defaultScrollPosition="last-anchor" scrollPreviousItemPeek={40} scrollMargin={8}>
+          <MessageScrollerProvider defaultScrollPosition="last-anchor" scrollPreviousItemPeek={40} scrollMargin={72}>
             <MessageScroller>
               <MessageScrollerViewport aria-label="Conversation" className="chat-viewport">
-                <MessageScrollerContent aria-busy={isStreaming} className="chat-column gap-6 pt-2 pb-8 sm:gap-8">
+                <MessageScrollerContent aria-busy={isStreaming} className="chat-column gap-6 pt-16 pb-10 sm:gap-8">
                   {turns.map((turn, index) => (
                     <MessageScrollerItem
                       key={turn.id}
@@ -678,20 +800,23 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
             </MessageScroller>
           </MessageScrollerProvider>
         ) : null}
-        <div hidden={hasConversation} className={cn("chat-welcome chat-column min-h-0 flex-1 flex-col justify-end overflow-y-auto pb-6", hasConversation ? "hidden" : "flex")}>
-          <h2 className="text-balance break-words text-center font-bold text-foreground">
-            {workflow === "chat" ? `${askAi.title}?` : askAi.workflows[workflow].title}
-          </h2>
+        <div hidden={hasConversation} className={cn("chat-welcome chat-column min-h-0 flex-1 flex-col overflow-y-auto pt-16", hasConversation ? "hidden" : "flex")}>
+          <div className="flex flex-1 items-center justify-center py-6">
+            <h2 className="text-balance break-words text-center text-2xl leading-tight font-semibold text-foreground">
+              {workflow === "chat" ? `${askAi.title}?` : askAi.workflows[workflow].title}
+            </h2>
+          </div>
+          {workflow === "chat" && !draft.trim() ? (
+            <div className="chat-suggestions pb-3">
+              <AiTaskSuggestions groupId={suggestionGroup} onGroupChange={changeSuggestionGroup} onChoose={chooseTask} />
+            </div>
+          ) : null}
         </div>
-        <div className="chat-column relative shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-background before:to-transparent">
+        <div className="chat-column relative shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-background before:to-transparent">
           {composer}
         </div>
-        {!hasConversation ? (
-          <div className="chat-column min-h-0 flex-1 overflow-y-auto pt-4 pb-4">
-            {workflow === "chat" && !draft.trim() ? <AiTaskSuggestions groupId={suggestionGroup} onGroupChange={changeSuggestionGroup} onChoose={chooseTask} /> : null}
-          </div>
-        ) : null}
       </div>
+      {overlays}
     </div>
   )
 }

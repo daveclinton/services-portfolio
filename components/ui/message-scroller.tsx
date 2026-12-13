@@ -4,7 +4,7 @@ import type { ComponentProps } from "react"
 import {
   MessageScroller as MessageScrollerPrimitive,
 } from "@shadcn/react/message-scroller"
-import { ChevronDown } from "lucide-react"
+import { ArrowDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -59,6 +59,7 @@ function MessageScrollerItem({ className, ...props }: ComponentProps<typeof Mess
   )
 }
 
+// Icon only and round, centred above the composer, as in the ChatGPT app.
 function MessageScrollerButton({ className, ...props }: ComponentProps<typeof MessageScrollerPrimitive.Button>) {
   return (
     <MessageScrollerPrimitive.Button
@@ -66,14 +67,13 @@ function MessageScrollerButton({ className, ...props }: ComponentProps<typeof Me
       direction="end"
       aria-label="Scroll to the latest message"
       className={cn(
-        "glass-surface absolute bottom-6 left-1/2 -translate-x-1/2 gap-1.5 rounded-full border-border transition-[opacity,scale] duration-150 ease-out data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 motion-reduce:transition-none",
+        "glass-surface absolute bottom-4 left-1/2 size-10 -translate-x-1/2 rounded-full border border-border shadow-md transition-[opacity,scale] duration-150 ease-out data-[active=false]:pointer-events-none data-[active=false]:scale-90 data-[active=false]:opacity-0 motion-reduce:transition-none",
         className
       )}
-      render={<Button variant="ghost" size="lg" />}
+      render={<Button variant="ghost" size="icon" />}
       {...props}
     >
-      <ChevronDown className="size-4" aria-hidden="true" />
-      Latest
+      <ArrowDown className="size-5" aria-hidden="true" />
     </MessageScrollerPrimitive.Button>
   )
 }
