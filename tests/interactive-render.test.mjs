@@ -25,8 +25,10 @@ registerHooks({
     return nextResolve(specifier, context)
   },
   load(url, context, nextLoad) {
-    if (url.endsWith("/public/david.webp")) {
-      return { format: "commonjs", shortCircuit: true, source: 'exports.default = { src: "/david.webp", width: 40, height: 40 }' }
+    // Static image imports, as Next's loader would give them.
+    const image = /\/public(\/.+\.(?:webp|png|jpe?g))$/.exec(url)
+    if (image) {
+      return { format: "commonjs", shortCircuit: true, source: `exports.default = { src: ${JSON.stringify(image[1])}, width: 40, height: 40 }` }
     }
     if (url.startsWith(pathToFileURL(root).href) && !url.includes("/node_modules/") && /\.tsx?$/.test(url)) {
       return { format: "commonjs", shortCircuit: true, source: ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText }
