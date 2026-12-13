@@ -10,7 +10,7 @@ test("discovery requires a real problem and preserves unknowns instead of invent
   const request = buildProjectScopeRequest(answers)
   assert(request.includes("What problem should this project solve?\nReduce time looking up orders."))
   assert(request.includes("Which systems does it need to work with?\nSAP Business One"))
-  assert.equal(request.match(/Not provided — clarify before agreeing scope\./g).length, 3)
+  assert.equal(request.match(/Not provided\. Clarify before agreeing scope\./g).length, 3)
   assert.equal(answers[0], "  Reduce time looking up orders.  ")
   assert.throws(() => buildProjectScopeRequest(["x".repeat(PROJECT_SCOPE_ANSWER_LIMIT + 1), "", "", "", "", ""]), /shorten each answer/)
 })

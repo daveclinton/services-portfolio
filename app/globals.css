@@ -1786,3 +1786,7 @@ html[data-reading] .numbered .site-nav:not(:focus-within) {
     background-position: 0% center;
   }
 }
+
+/* Set by consentScript in <head>: this browser already agreed, so the
+   checkbox server rendered for everyone stays hidden until React swaps it out. */
+html[data-ask-ai-consent] .ask-ai-consent { display: none; }

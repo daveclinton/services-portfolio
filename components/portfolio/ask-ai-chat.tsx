@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { focusElement } from "@/lib/scroll"
 import { readStorage, removeStorage, writeStorage } from "@/lib/safe-storage"
+import { CONSENT_STORAGE_KEY, CONSENT_VERSION } from "@/lib/ask-ai-consent"
 import { useBackToClose } from "@/lib/use-back-to-close"
 import { composerReducer, emptyComposer } from "@/lib/ask-ai-composer"
 import { Message, MessageAction, MessageActions, MessageContent } from "@/components/prompt-kit/message"
@@ -77,8 +78,6 @@ type Turn = {
   interactionContext?: string
 }
 
-const CONSENT_VERSION = "2026-09-22"
-const CONSENT_STORAGE_KEY = "ask-ai:conversation-storage-consent"
 const CONVERSATION_SESSION_KEY = "ask-ai:conversation-session-id"
 const TURNS_STORAGE_KEY = "ask-ai:turns"
 
@@ -436,7 +435,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
           </p>
         ) : null
       ) : (
-        <label className="inline-flex cursor-pointer items-start gap-2 text-left">
+        <label className="ask-ai-consent inline-flex cursor-pointer items-start gap-2 text-left">
           <input
             ref={consentRef}
             type="checkbox"
