@@ -20,7 +20,6 @@ export type ComposerAction =
   | { type: "pickTask"; workflow: ChatWorkflow; prompt: string }
   | { type: "startEdit"; id: string; content: string; workflow: ChatWorkflow }
   | { type: "cancelEdit" }
-  | { type: "hold"; draft: string; workflow?: ChatWorkflow }
   | { type: "sent"; workflow: ChatWorkflow; keepDraft?: boolean }
   | { type: "closeScope" }
   | { type: "reset" }
@@ -49,9 +48,6 @@ export function composerReducer(state: Composer, action: ComposerAction): Compos
       }
     case "cancelEdit":
       return state.editing ? { ...state, draft: state.editing.previousDraft, workflow: state.editing.previousWorkflow, editing: null } : state
-    // Consent is missing: keep the question in the box until it is given.
-    case "hold":
-      return action.workflow ? { ...state, draft: action.draft, workflow: action.workflow, editing: null, group: null } : { ...state, draft: action.draft }
     // A tapped follow up leaves anything typed in the box alone.
     case "sent":
       return { ...emptyComposer, workflow: action.workflow, draft: action.keepDraft ? state.draft : "" }

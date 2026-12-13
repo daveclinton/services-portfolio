@@ -7,6 +7,6 @@ export const CONSENT_ATTRIBUTE = "data-ask-ai-consent"
 
 /**
  * Runs in <head> with the tone script, so a returning visitor never sees the
- * consent checkbox flash in before React reads localStorage.
+ * consent notice flash in before React reads localStorage.
  */
 export const consentScript = `try{if(localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)})===${JSON.stringify(CONSENT_VERSION)})document.documentElement.setAttribute("${CONSENT_ATTRIBUTE}","")}catch(e){}`
