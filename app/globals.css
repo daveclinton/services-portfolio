@@ -1790,26 +1790,3 @@ html[data-reading] .numbered .site-nav:not(:focus-within) {
 /* Set by consentScript in <head>: this browser already agreed, so the
    notice server rendered for everyone stays hidden until React swaps it out. */
 html[data-ask-ai-consent] .ask-ai-consent { display: none; }
-
-/* DavidAvatar (components/portfolio/david-avatar.tsx): rendered frames stacked
-   in one box. The edges fade out so the cut of the shirt never shows, and the
-   whole figure breathes gently. */
-.avatar {
-  mask-image: radial-gradient(ellipse 58% 60% at 50% 40%, #000 72%, transparent 100%);
-  animation: avatar-breathe 4.5s ease-in-out infinite;
-  transform-origin: 50% 100%;
-}
-/* The frames are rendered with room for the raised hand on the left; this
-   centres the body. Wave and blink frames swap instantly, like film. */
-.avatar-frame { transform: translateX(-8%); }
-.avatar[data-pose="listening"] .avatar-frame,
-.avatar[data-pose="thinking"] .avatar-frame { transition: opacity 260ms ease-out; }
-.avatar-think { animation: avatar-think 1.6s ease-in-out infinite; }
-
-@keyframes avatar-breathe { 50% { transform: translateY(-1px) scale(1.006); } }
-@keyframes avatar-think { 50% { transform: translateY(-1.5px); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .avatar, .avatar-think { animation: none; }
-  .avatar-frame { transition: none; }
-}
