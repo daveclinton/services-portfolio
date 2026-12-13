@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { useLayoutEffect, useState } from "react"
 import { Menu, MessageCircle } from "lucide-react"
 import { SiteMenu } from "@/components/portfolio/site-menu"
+import { useBackToClose } from "@/lib/use-back-to-close"
 import { askAi, site } from "@/lib/portfolio-data"
 import { enterAdminTheme } from "@/lib/tone"
 
@@ -15,6 +16,7 @@ import { enterAdminTheme } from "@/lib/tone"
 export function SiteNav() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
+  useBackToClose(menuOpen, () => setMenuOpen(false))
 
   // The public palette is remembered, but never carried into private writing.
   useLayoutEffect(() => {
