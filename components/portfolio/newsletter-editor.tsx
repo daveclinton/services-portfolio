@@ -43,7 +43,7 @@ export function NewsletterEditor({ value, subject, description, disabled, onChan
       setSource(next)
       onDocumentChange(parseNewsletterDocument(next, description !== undefined))
     }} onUpload={onUpload} onUploadingChange={setUploads} modeSwitch={modeSwitch} />}
-    <p className="text-caption text-muted-foreground">{value.trim() ? value.trim().split(/\s+/).length : 0} words</p>
+    <p className="text-caption text-muted-foreground tabular-nums">{value.trim() ? value.trim().split(/\s+/).length : 0} words</p>
     {bytes > STUDIO_BODY_LIMIT ? <p role="alert" className="text-caption text-destructive">This draft is too long to save. Remove {bytes - STUDIO_BODY_LIMIT} bytes to continue.</p> : null}
   </section>
 }

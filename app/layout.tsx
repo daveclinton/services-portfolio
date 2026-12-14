@@ -13,14 +13,15 @@ import { Toaster } from "@/components/ui/toast";
 const reading = Source_Serif_4({
   subsets: ["latin"],
   variable: "--font-reading",
-  display: "swap",
+  // Keep the first rendered font on slow connections instead of reflowing text.
+  display: "optional",
 });
 
 // Plain grotesque for the navigation and the home page.
 const display = Hanken_Grotesk({
   subsets: ["latin"],
   variable: "--font-display",
-  display: "swap",
+  display: "optional",
 });
 
 export const metadata: Metadata = {

@@ -103,12 +103,12 @@ export function NewsletterSignup({ showHeading = true }: { showHeading?: boolean
             </div>
           </div>
         </div>
-        {state === "checking" ? <p role="status" className="text-caption text-muted-foreground">Checking email signup… You can start typing.</p> : null}
+        {!reviewing ? <p role="status" className={`text-caption text-muted-foreground${state === "checking" ? "" : " invisible"}`} aria-hidden={state !== "checking"}>Checking email signup… You can start typing.</p> : null}
         {reviewing ? <div className="flex min-w-0 flex-col gap-2"><h2 ref={reviewRef} tabIndex={-1} className="text-title">Look right?</h2><p className="text-body break-words">{email.trim()}</p><p className="text-caption text-muted-foreground">{newsletter.consent} <Link href="/privacy">Privacy</Link>.</p></div> : null}
         <div hidden aria-hidden="true"><label>Leave this empty<input name="website" type="text" autoComplete="off" tabIndex={-1} /></label></div>
         {error ? <p id={`${id}-error`} role="alert" className="text-caption text-destructive">{error}</p> : null}
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={state === "sending" || state === "checking" || !email.trim()} className="self-start">{state === "sending" ? "Sending…" : reviewing ? "Keep me posted" : "Next"}</Button>
+          <Button type="submit" disabled={state === "sending" || state === "checking" || !email.trim()} loading={state === "sending"} className="self-start">{reviewing ? "Keep me posted" : "Next"}</Button>
           <Button type="button" variant="ghost" disabled={state === "sending"} onClick={() => { setError(""); if (reviewing) openEmail(); else { availabilityRequest.current++; focusStart.current = true; setState("intro") } }}>Back</Button>
         </div>
       </form>

@@ -47,9 +47,10 @@ export function AdminSignIn() {
   }, [])
 
   const failed = state.status === "ready" && state.failed
+  const incompleteMessage = "Sign-in wasn’t completed. Use the GitHub account that owns this site."
   const message = state.status === "unreachable" ? state.message
     : state.status === "ready" && !state.configured ? "This writing desk hasn’t been enabled yet."
-    : failed ? "Sign-in wasn’t completed. Use the GitHub account that owns this site."
+    : failed ? incompleteMessage
     : ""
   const canSignIn = state.status === "ready" && state.configured
   const loginHref = state.status === "ready" ? studioLoginHref(state.next) : undefined
@@ -61,14 +62,16 @@ export function AdminSignIn() {
         <h1 className="text-4xl leading-tight font-bold tracking-tighter text-foreground">{site.name}</h1>
         <p className="text-body text-muted-foreground">Sign in to your writing desk.</p>
       </header>
-      {state.status === "unreachable" ? <Button size="lg" className="mt-4 h-11 w-full text-body" onClick={() => { setState({ status: "checking" }); setAttempt((value) => value + 1) }}>Retry</Button>
+      <div className="mt-4 h-11 w-full">
+      {state.status === "unreachable" ? <Button size="lg" className="h-11 w-full text-body" onClick={() => { setState({ status: "checking" }); setAttempt((value) => value + 1) }}>Retry</Button>
         : state.status === "ready" && !state.configured ? null
-        : <Button size="lg" variant={failed && !leaving ? "destructive" : "default"} className="mt-4 h-11 w-full text-body" disabled={!canSignIn || leaving} nativeButton={false}
+        : <Button size="lg" variant={failed && !leaving ? "destructive" : "default"} className="h-11 w-full text-body" disabled={!canSignIn || leaving} nativeButton={false}
             render={<a href={canSignIn ? loginHref : undefined} aria-disabled={!canSignIn || leaving || undefined} onClick={() => setLeaving(true)} />}>
             {state.status === "checking" || leaving ? <><LoaderCircle className="size-5 motion-safe:animate-spin" aria-hidden="true" /><span className="sr-only">{leaving ? "Opening GitHub" : "Checking your sign-in"}</span></>
               : failed ? "Retry" : "Continue with GitHub →"}
           </Button>}
-      <p role="status" className={`min-h-5 text-center text-body ${state.status === "unreachable" || failed ? "text-destructive" : "text-muted-foreground"}`}>{message}&nbsp;</p>
+      </div>
+      <p role="status" className={`grid min-h-5 text-center text-body ${state.status === "unreachable" || failed ? "text-destructive" : "text-muted-foreground"}`}><span aria-hidden="true" className="invisible col-start-1 row-start-1">{incompleteMessage}</span><span className="col-start-1 row-start-1">{message}&nbsp;</span></p>
     </div>
   </main>
 }

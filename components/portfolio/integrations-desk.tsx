@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { AlertDialog } from "@base-ui/react/alert-dialog"
-import { CreditCard, LoaderCircle } from "lucide-react"
+import { CreditCard } from "lucide-react"
 import { AdminShell } from "@/components/portfolio/admin-shell"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -121,7 +121,7 @@ export function IntegrationsDesk() {
         {problem ? <p role="alert" className="text-caption text-destructive">{problem}</p> : null}
         <div className="flex gap-2">
           <Button type="button" variant="ghost" disabled={busy} onClick={() => { setProblem(""); setStep("key") }}>Back</Button>
-          <Button type="button" disabled={busy} onClick={() => void connect()}>{busy ? <LoaderCircle className="motion-safe:animate-spin" /> : null}Connect Paystack</Button>
+          <Button type="button" disabled={busy} loading={busy} onClick={() => void connect()}>Connect Paystack</Button>
         </div>
       </div> : null}
     </article>
@@ -134,7 +134,7 @@ export function IntegrationsDesk() {
           <AlertDialog.Description className="text-body text-muted-foreground">The stored key is deleted. Your /paid page shows a plain thank you, without the amount, until you connect again.</AlertDialog.Description>
           <div className="flex justify-end gap-2">
             <AlertDialog.Close disabled={busy} render={<Button variant="ghost" />}>Cancel</AlertDialog.Close>
-            <Button variant="destructive" disabled={busy} onClick={() => void disconnect()}>{busy ? <LoaderCircle className="motion-safe:animate-spin" /> : null}Disconnect</Button>
+            <Button variant="destructive" disabled={busy} loading={busy} onClick={() => void disconnect()}>Disconnect</Button>
           </div>
         </AlertDialog.Popup>
       </AlertDialog.Portal>

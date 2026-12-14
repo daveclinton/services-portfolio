@@ -54,7 +54,7 @@ export function AdminShell({ section, session, loading, busy, title, actions, ed
       </nav>
     </div>
     <div className="admin-sidebar-footer">
-      {loading ? <div className="flex items-center gap-3 p-2"><Skeleton className="size-8 rounded-full" /><div className="flex flex-1 flex-col gap-2"><Skeleton className="h-4 w-24" /><Skeleton className="h-3 w-16" /></div></div> : session?.authenticated ? <Menu.Root>
+      {loading ? <div className="flex items-center gap-3 p-2.5"><Skeleton className="size-8 shrink-0 rounded-full" /><div className="admin-sidebar-text flex min-w-0 flex-1 flex-col text-caption"><Skeleton className="h-lh w-24" /><Skeleton className="h-lh w-16" /></div></div> : session?.authenticated ? <Menu.Root>
         <Menu.Trigger render={<Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2.5 text-left" aria-label="Open profile menu" />}>
           <Avatar><AvatarFallback>{session.login.slice(0, 2).toUpperCase()}</AvatarFallback></Avatar>
           <span className="admin-sidebar-text min-w-0 flex-1"><span className="block truncate text-caption font-medium">{session.login}</span><span className="block text-caption text-muted-foreground">Owner</span></span><ChevronsUpDown className="admin-sidebar-text size-4" />
@@ -85,7 +85,7 @@ export function AdminShell({ section, session, loading, busy, title, actions, ed
         <Tooltip><TooltipTrigger render={<Button variant="ghost" size="icon" className="max-md:hidden" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-controls="admin-sidebar" aria-expanded={!collapsed} onClick={toggleSidebar} />}>{collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}</TooltipTrigger><TooltipContent>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</TooltipContent></Tooltip>
         {/* On phones, document steps give the header row to their actions; the page keeps its own heading. */}
         <span className={`min-w-0 truncate text-caption font-medium${compactTitle ? " max-sm:sr-only" : ""}`}>{title ?? { posts: "Posts", newsletters: "Newsletters", contacts: "Contacts", integrations: "Integrations" }[section]}</span>
-        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">{busy ? <span role="status" aria-label="Working"><LoaderCircle className="size-4 motion-safe:animate-spin" /></span> : null}{actions}</div>
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2"><span className={`size-4 shrink-0${busy ? "" : " invisible"}`} role={busy ? "status" : undefined} aria-label={busy ? "Working" : undefined} aria-hidden={!busy}><LoaderCircle className="size-4 motion-safe:animate-spin" /></span>{actions}</div>
       </header>
       <main id="content" className={`admin-content${editing ? " admin-content-editing" : ""}`} aria-busy={loading || busy}>{children}</main>
     </div>

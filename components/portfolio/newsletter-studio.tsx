@@ -160,7 +160,7 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
         const home = d.kind === "post" ? "posts" : "newsletters"
         if (home !== section) { router.replace(`/admin/${home}?doc=${d.id}${viewParam ? `&view=${viewParam}` : ""}`); return }
         if (shown) put(shown)
-        open(d, "none")
+        await open(d, "none")
         if (viewParam === "preview" && section === "newsletters" && ["draft", "error"].includes(d.state)) await preview(false)
       })
     } else if (!docParam && shown && stage !== "list") {
@@ -236,10 +236,13 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
     })
     return done
   }
-  function warm(d: NewsletterDraft) { studioWarm(d); void loadEditor() }
+  function warm(d: NewsletterDraft) { studioWarm(d); void loadEditor().catch(() => undefined) }
   // Each open document has its own address, so a post and a newsletter are
   // never confused and Back returns to the list.
-  function open(d: NewsletterDraft, history: "push" | "replace" | "none" = "push") {
+  async function open(d: NewsletterDraft, history: "push" | "replace" | "none" = "push") {
+    // Keep the current screen and its controls in place until the editor is ready.
+    if (["draft", "error"].includes(d.state)) await loadEditor()
+    if (!mounted.current) return
     if (history !== "none") setDeskQuery({ doc: d.id, view: null, post: null }, history)
     accept(d); text.current = { subject: d.subject, markdown: d.markdown, summary: d.description ?? "" }; setSubject(d.subject); setMarkdown(d.markdown); setSummary(d.description ?? "")
     setSlug(d.slug ?? "")
@@ -247,7 +250,7 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
   }
   async function newPost() {
     if (currentRef.current && ["draft", "error"].includes(currentRef.current.state)) await save()
-    open(await studioCreate(session!.csrf, "Untitled post", "post"))
+    await open(await studioCreate(session!.csrf, "Untitled post", "post"))
   }
   async function newNewsletter() {
     if (currentRef.current && ["draft", "error"].includes(currentRef.current.state)) await save()
@@ -256,7 +259,7 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
   async function usePublishedPost() {
     const post = publishedPosts.find((post) => post.slug === selectedPost)
     if (!post) throw new Error("Choose a published post.")
-    open(await studioFromPost(session!.csrf, post.slug))
+    await open(await studioFromPost(session!.csrf, post.slug))
   }
   async function navigate(href: string) {
     await work(async () => {
@@ -361,52 +364,50 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
       {stage === "write" && section === "newsletters" ? <Button size="sm" disabled={busy || !subject.trim() || !markdown.trim() || new TextEncoder().encode(markdown).length > STUDIO_BODY_LIMIT} onClick={() => void work(preview)}>Preview</Button> : null}
       {stage === "preview" ? <><Button size="sm" variant="ghost" disabled={busy} onClick={() => { setStage("write"); leaveDeskQuery({ view: null }) }}>Write</Button>{section === "posts" ? <Button size="sm" disabled={busy} onClick={() => void work(publish)}>{current?.published_revision ? "Update post" : "Publish"}</Button> : meta ? <><Button size="sm" variant="secondary" disabled={busy || !meta.test_email} onClick={() => void work(() => action("test"))}><Send />Send test</Button><Button size="sm" disabled={busy} onClick={openDelivery}><Send />Send…</Button></> : null}</> : null}
       {!["loading","signin","list"].includes(stage) ? <Tooltip><TooltipTrigger render={<Button variant="ghost" size="icon" disabled={busy} aria-label="Save and close" onClick={() => void work(backToList)} />}><X /></TooltipTrigger><TooltipContent>Save and close</TooltipContent></Tooltip> : null}
-      {stage === "list" ? <>{error ? <Button size="sm" variant="ghost" disabled={busy} onClick={() => void work(backToList)}>Reload</Button> : null}<Button size="sm" disabled={busy} onClick={() => void work(section === "posts" ? newPost : newNewsletter)}><Plus />{section === "posts" ? "New post" : "New newsletter"}</Button></> : null}
+      {listing ? <>{error ? <Button size="sm" variant="ghost" disabled={busy} onClick={() => void work(backToList)}>Reload</Button> : null}<Button size="sm" disabled={busy || stage === "loading"} onClick={() => void work(section === "posts" ? newPost : newNewsletter)}><Plus />{section === "posts" ? "New post" : "New newsletter"}</Button></> : null}
       {["write", "preview"].includes(stage) && current ? <DocumentActions document={current} busy={busy} onNewsletter={() => void navigate(`/admin/newsletters?post=${encodeURIComponent(current.slug!)}`)} onRemove={(kind) => remove(current, kind)} /> : null}
     </>}>
       <article className={stage === "write" || listing ? "flex h-full min-h-0 min-w-0 flex-col gap-4" : "flex min-w-0 flex-col gap-6 pb-8"} aria-busy={busy}>
       <h1 className="sr-only" ref={heading} tabIndex={-1}>{title}</h1>
       {error ? <p role="alert" className="text-body text-destructive">{error}</p> : null}
-      {stage === "loading" ? <section role="status" aria-label={section === "posts" ? "Loading posts" : "Loading newsletters"} className="admin-table-frame">
-        <div className="min-h-0 flex-1 overflow-hidden px-4">{[0, 1, 2, 3, 4, 5, 6, 7].map((row) => <div key={row} className="flex items-center gap-4 py-4"><Skeleton className="h-4 flex-1" /><Skeleton className="h-5 w-16" /><Skeleton className="hidden h-4 w-24 sm:block" /></div>)}</div>
-      </section> : null}
       {stage === "signin" && !session ? <div className="flex flex-col gap-4">
         <p className="text-body">The writing desk couldn’t be reached.</p>
         <Button className="w-fit" variant="outline" onClick={()=>{setError("");setStage("loading");setBootAttempt((attempt)=>attempt+1)}}>Retry loading</Button>
       </div> : null}
-      {stage === "list" ? <div className="flex flex-wrap items-center justify-between gap-3">
+      {listing ? <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="glass-surface flex w-full max-w-sm items-center gap-2 rounded-lg border border-input px-2.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span className="sr-only">{section === "posts" ? "Search posts by title" : "Search newsletters by subject"}</span>
-          <input type="search" className="chat-input h-8 min-w-0 flex-1 bg-transparent text-caption text-foreground outline-none" placeholder={section === "posts" ? "Search posts" : "Search newsletters"} value={search} onChange={(event) => setDeskQuery({ q: event.target.value, page: null })} />
+          <input type="search" className="chat-input h-8 min-w-0 flex-1 bg-transparent text-caption text-foreground outline-none" placeholder={section === "posts" ? "Search posts" : "Search newsletters"} value={search} disabled={stage === "loading"} onChange={(event) => setDeskQuery({ q: event.target.value, page: null })} />
         </label>
       </div> : null}
-      {stage === "list" ? <div className="admin-table-frame">
-        <div ref={tableScroll} className="admin-table-scroll" role="region" aria-label={section === "posts" ? "All posts" : "All newsletters"} tabIndex={0}><table className="admin-table"><thead><tr>{(["title", "status", "date"] as const).map((key) => <SortHeader key={key} label={{ title: "Title", status: "Status", date: "Date" }[key]} active={sort.key === key} dir={sort.dir} className={key === "date" ? "max-sm:hidden" : undefined} onSort={() => setDeskQuery(nextSort(sort, key, "date", sortDefault))} />)}<th scope="col"><span className="sr-only">Actions</span></th></tr></thead><tbody>
-          {visibleRows.map((row) => {
+      {listing ? <div className="admin-table-frame" aria-busy={stage === "loading"}>
+        {stage === "loading" ? <span role="status" aria-label={section === "posts" ? "Loading posts" : "Loading newsletters"} className="sr-only">{section === "posts" ? "Loading posts" : "Loading newsletters"}</span> : null}
+        <div ref={tableScroll} className="admin-table-scroll" role="region" aria-label={section === "posts" ? "All posts" : "All newsletters"} tabIndex={0}><table className="admin-table"><colgroup><col /><col className="w-32" /><col className="w-48 max-sm:hidden" /><col className="w-16" /></colgroup><thead><tr>{(["title", "status", "date"] as const).map((key) => <SortHeader key={key} label={{ title: "Title", status: "Status", date: "Date" }[key]} active={sort.key === key} dir={sort.dir} className={key === "date" ? "max-sm:hidden" : undefined} onSort={() => setDeskQuery(nextSort(sort, key, "date", sortDefault))} />)}<th scope="col"><span className="sr-only">Actions</span></th></tr></thead><tbody>
+          {stage === "loading" ? Array.from({ length: 8 }, (_, row) => <tr key={row}><td><Skeleton className="h-5 w-full" /><Skeleton className="mt-1 h-4 w-24 sm:hidden" /></td><td><Skeleton className="h-5 w-16" /></td><td className="max-sm:hidden"><Skeleton className="h-5 w-24" /></td><td><Skeleton className="size-7" /></td></tr>) : visibleRows.map((row) => {
             const date = dateOf(row)
             return <tr key={row.id}>
-              <td className="min-w-36 sm:min-w-48"><button type="button" disabled={busy} className="text-left font-medium hover:underline" onPointerEnter={() => warm(row)} onFocus={() => warm(row)} onClick={() => void work(async () => open(await studioOpen(row)))}>{row.subject}</button>{/* Phones drop the date column and keep the date with its title. */}<span className="block text-muted-foreground sm:hidden">{shortDate(date)}</span></td>
-              <td><Badge variant="secondary">{statusOf(row)}</Badge></td>
+              <td className="min-w-36 sm:min-w-48"><button type="button" disabled={busy} className="text-left font-medium break-words hover:underline" onPointerEnter={() => warm(row)} onFocus={() => warm(row)} onClick={() => void work(async () => open(await studioOpen(row)))}>{row.subject}</button>{/* Phones drop the date column and keep the date with its title. */}<span className="block text-muted-foreground sm:hidden">{shortDate(date)}</span></td>
+              <td><Badge variant="secondary" className="h-auto max-w-full whitespace-normal">{statusOf(row)}</Badge></td>
               <td className="whitespace-nowrap max-sm:hidden"><time dateTime={date}>{date.length === 10 ? new Intl.DateTimeFormat("en-KE", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(date)) : formatDate(date)}</time></td>
               <td className="text-right"><DocumentActions document={row} busy={busy} onOpen={() => void work(async () => open(await studioOpen(row)))} onNewsletter={() => void navigate(`/admin/newsletters?post=${encodeURIComponent(row.slug!)}`)} onRemove={(kind) => remove(row, kind)} /></td>
             </tr>
           })}
-          {rows.length === 0 ? <tr><td colSpan={4}><div className="flex flex-col items-center gap-3 py-8 text-muted-foreground">{section === "posts" ? <FileText className="size-6" /> : <Mail className="size-6" />}<p>{needle ? "Nothing matches that search" : section === "posts" ? "No posts yet" : "No newsletters yet"}</p></div></td></tr> : null}
+          {stage === "list" && rows.length === 0 ? <tr><td colSpan={4}><div className="flex flex-col items-center gap-3 py-8 text-muted-foreground">{section === "posts" ? <FileText className="size-6" /> : <Mail className="size-6" />}<p>{needle ? "Nothing matches that search" : section === "posts" ? "No posts yet" : "No newsletters yet"}</p></div></td></tr> : null}
         </tbody></table></div>
-        <TablePager first={firstRow} shown={visibleRows.length} total={rows.length} page={currentPage} pages={pages} onPage={turnPage} />
+        <TablePager first={firstRow} shown={visibleRows.length} total={rows.length} page={currentPage} pages={pages} onPage={turnPage} loading={stage === "loading"} />
       </div> : null}
       {stage === "pick" ? <form className="flex max-w-(--measure) flex-col gap-6" onSubmit={(event) => { event.preventDefault(); void work(usePublishedPost) }}>
         <div className="flex flex-col gap-3"><div className="flex items-center gap-2"><label htmlFor="newsletter-source" className="text-body font-medium">Published post</label><Tooltip><TooltipTrigger render={<Button type="button" variant="ghost" size="icon-sm" aria-label="Newsletter content details" />}><Info /></TooltipTrigger><TooltipContent>Copies the whole post into an editable newsletter. Interactive parts become links.</TooltipContent></Tooltip></div>
           <SelectField id="newsletter-source" value={selectedPost} options={publishedPosts.map((post) => ({ value: post.slug, label: post.title }))} onValueChange={setSelectedPost} placeholder={publishedPosts.length ? "Choose a published post" : "No published posts"} disabled={busy || !publishedPosts.length} className="w-full" />
         </div>
         {pickedPost ? <div className="flex flex-col gap-3 rounded-lg border border-border p-4"><Badge variant="secondary" className="w-fit">Published · {pickedPost.date}</Badge><h2 className="text-title font-semibold">{pickedPost.title}</h2><p className="text-body text-muted-foreground">{pickedPost.description}</p><a className="admin-text-link text-caption" href={`/blog/${pickedPost.slug}`} target="_blank" rel="noreferrer">View post</a></div> : null}
-        <div className="flex gap-2"><Button type="submit" disabled={busy || !pickedPost}>{busy ? <LoaderCircle className="motion-safe:animate-spin" /> : null}Create newsletter</Button><Button type="button" variant="ghost" disabled={busy} onClick={() => void work(backToList)}>Cancel</Button></div>
+        <div className="flex gap-2"><Button type="submit" disabled={busy || !pickedPost} loading={busy}>Create newsletter</Button><Button type="button" variant="ghost" disabled={busy} onClick={() => void work(backToList)}>Cancel</Button></div>
       </form> : null}
       {stage === "write" ? <>
         <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-muted-foreground">
           <p>{section === "posts" ? current?.published_revision ? "Published · Editing draft" : "Draft post" : "Draft newsletter"}</p>
-          <div className="flex items-center gap-2">{saved === "saving" ? <LoaderCircle className="size-4 motion-safe:animate-spin" aria-hidden="true" /> : null}<p role="status">{saved === "saving" ? "Saving…" : saved === "error" ? "Changes not saved" : dirty ? "Unsaved changes" : "Saved"}</p>{saved === "error" ? <Button size="sm" variant="ghost" disabled={busy} onClick={() => void work(async () => { await save() })}>Retry save</Button> : null}</div>
+          <div className="flex items-center gap-2"><LoaderCircle className={`size-4 motion-safe:animate-spin${saved === "saving" ? "" : " invisible"}`} aria-hidden="true" /><p role="status" className="grid"><span aria-hidden="true" className="invisible col-start-1 row-start-1">Changes not saved</span><span className="col-start-1 row-start-1">{saved === "saving" ? "Saving…" : saved === "error" ? "Changes not saved" : dirty ? "Unsaved changes" : "Saved"}</span></p>{saved === "error" ? <Button size="sm" variant="ghost" disabled={busy} onClick={() => void work(async () => { await save() })}>Retry save</Button> : null}</div>
         </div>
         {section === "posts" ? <div className="flex min-w-0 items-center gap-2 text-caption text-muted-foreground">
           <label htmlFor="post-slug" className="shrink-0">Post URL</label><span className="shrink-0">/blog/</span>

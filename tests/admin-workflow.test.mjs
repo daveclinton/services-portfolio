@@ -10,7 +10,7 @@ const published = { slug: "a-published-post", title: "An existing article", desc
 const baseDraft = { id: "a5cd8282-68f1-4b4a-9c19-000000000001", subject: published.title, markdown: "", revision: 1, state: "draft", campaign_id: 0, scheduled_at: null, tested_revision: 0, last_error: "", updated_at: "2026-11-25T09:00:00Z" }
 const settle = () => new Promise((resolve) => setImmediate(resolve))
 
-function desk({ failSave = false, failPublish = false, section = "newsletters", drafts = [], cached, failRemove = false, allowSend = false, search = "", openDraft, width, blockPopups = false, signedOut = false } = {}) {
+function desk({ failSave = false, failPublish = false, section = "newsletters", drafts = [], cached, failRemove = false, allowSend = false, search = "", openDraft, width, blockPopups = false, signedOut = false, failEditorLoad = false } = {}) {
   const slots = [], effects = [], calls = [], host = new Map(), announced = [], summaries = [], focused = [], toasts = []
   let cursor = 0, pending = [], tree, nodes = []
   const same = (a, b) => a && b && a.length === b.length && a.every((item, index) => item === b[index])
@@ -75,7 +75,7 @@ function desk({ failSave = false, failPublish = false, section = "newsletters", 
   modules["@/lib/desk-url"] = urlExports
   const exports = {}
   const source = ts.transpileModule(readFileSync(new URL("../components/portfolio/newsletter-studio.tsx", import.meta.url), "utf8"), { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS } }).outputText
-  vm.runInNewContext(source, { ResizeObserver: width ? class { constructor(callback) { this.callback = callback } observe() { this.callback([{ contentRect: { width } }]) } disconnect() {} } : undefined, exports, Error, TextEncoder, URLSearchParams, setTimeout: () => 1, clearTimeout() {}, window, require(name) { assert(name in modules, name); return modules[name] } })
+  vm.runInNewContext(source, { ResizeObserver: width ? class { constructor(callback) { this.callback = callback } observe() { this.callback([{ contentRect: { width } }]) } disconnect() {} } : undefined, exports, Error, TextEncoder, URLSearchParams, setTimeout: () => 1, clearTimeout() {}, window, require(name) { assert(name in modules, name); if (failEditorLoad && name === "@/components/portfolio/newsletter-editor") throw new Error("Editor download failed"); return modules[name] } })
   const props = { section }
   function render() {
     props.query = new URLSearchParams(location.search)
@@ -493,4 +493,14 @@ test("a save refused for an ended session keeps the draft and offers sign-in in 
   assert.equal(ui.editor().props.value, "Unsaved words")
   notice.actionProps.onClick()
   assert.deepEqual(ui.tabs().at(-1).opened, ["/admin/signin", "_blank"])
+})
+
+
+test("an editor download failure keeps the list available and reports the failure without changing the document URL", async () => {
+  const ui = desk({ section: "posts", failEditorLoad: true }); await ui.flush()
+  ui.click("New post"); await ui.flush(); await ui.flush()
+  assert.equal(ui.editor(), undefined)
+  assert(ui.node("All posts"), "the list remains mounted while the editor cannot load")
+  assert.match(ui.notices(), /Editor download failed/)
+  assert.equal(ui.url(), "", "a document address must only replace the list when it can open")
 })

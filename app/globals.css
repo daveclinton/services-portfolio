@@ -442,7 +442,7 @@ body:has(.admin-site) {
 }
 
 .admin-table-footer {
-  @apply flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-2 text-caption text-muted-foreground;
+  @apply flex shrink-0 flex-col items-start justify-between gap-2 px-4 py-2 text-caption text-muted-foreground sm:flex-row sm:items-center;
 }
 
 .admin-dialog {
@@ -453,7 +453,7 @@ body:has(.admin-site) {
 
 /* Separate borders keep the sticky header's rule attached while rows scroll. */
 .admin-table {
-  @apply w-full border-separate border-spacing-0 text-left text-caption;
+  @apply w-full table-fixed border-separate border-spacing-0 text-left text-caption;
 }
 
 .admin-table th {
