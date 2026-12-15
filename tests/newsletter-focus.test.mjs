@@ -116,7 +116,7 @@ test("review Back restores email focus synchronously while preserving the addres
   await settle(); ui.render()
   ui.type("reader@example.com")
   await ui.submit()
-  assert(ui.button("Keep me posted"))
+  assert(ui.button("Subscribe"))
   assert.equal(ui.input().props.disabled, true)
   ui.click("Back")
   assert.equal(ui.events.at(-1), "focus:input")

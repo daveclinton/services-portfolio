@@ -43,7 +43,6 @@ export function NewsletterEditor({ value, subject, description, disabled, onChan
       setSource(next)
       onDocumentChange(parseNewsletterDocument(next, description !== undefined))
     }} onUpload={onUpload} onUploadingChange={setUploads} modeSwitch={modeSwitch} />}
-    <p className="text-caption text-muted-foreground tabular-nums">{value.trim() ? value.trim().split(/\s+/).length : 0} words</p>
     {bytes > STUDIO_BODY_LIMIT ? <p role="alert" className="text-caption text-destructive">This draft is too long to save. Remove {bytes - STUDIO_BODY_LIMIT} bytes to continue.</p> : null}
   </section>
 }
@@ -387,7 +386,6 @@ function RichTextEditor({ value, disabled, onChange, onUpload, onUploadingChange
           {state?.link ? <Menu.Item className="admin-menu-item" disabled={disabled} onClick={() => editor?.chain().focus().extendMarkRange("link").unsetLink().run()}><Unlink className="size-4" />Remove link</Menu.Item> : null}
         </WritingMore>
         <div className="ml-auto shrink-0">{modeSwitch}</div>
-        <Tooltip><TooltipTrigger render={<Button variant="ghost" className="writing-toolbar-secondary" size="icon" aria-label="Editor help" />}><Info /></TooltipTrigger><TooltipContent>Type / to insert blocks. Select text to format it. Drag the handle to reorder.</TooltipContent></Tooltip>
       </div>
       {editor ? <>
         <BubbleMenu editor={editor} pluginKey="writing-format-menu" className="writing-floating-toolbar" options={{ placement: "top" }} shouldShow={({ editor, state, view }) => editor.isEditable && (view.hasFocus() || !!document.activeElement?.closest(".writing-floating-toolbar")) && !state.selection.empty && !editor.isActive("image")}>
@@ -428,7 +426,7 @@ function RichTextEditor({ value, disabled, onChange, onUpload, onUploadingChange
           {FRAME_IDS.map((id) => { const option = IMAGE_FRAMES[id]; return <label key={id} className="flex cursor-pointer items-center gap-4 rounded-lg p-3 hover:bg-muted has-checked:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
             <input type="radio" name="image-frame" value={id} checked={frame === id} onChange={() => setFrame(id)} className="sr-only" />
             <span aria-hidden="true" className="flex w-14 shrink-0 justify-center"><span className="block rounded-sm border-2 border-current" style={{ width: `${Math.round(56 * option.share)}px`, aspectRatio: `${option.ratio[0]} / ${option.ratio[1]}` }} /></span>
-            <span className="flex flex-col"><span className="text-body font-medium">{option.label} · {option.ratio.join(":")}</span><span className="text-caption text-muted-foreground">{option.use}{option.share < 1 ? `, shown at ${Math.round(option.share * 100)}% width` : ""}</span></span>
+            <span className="text-body font-medium">{option.label} · {option.ratio.join(":")}</span>
           </label> })}
         </fieldset> : step === "alt" ? <>
           <label htmlFor={`${id}-alt`} className="text-body">What does the image show?</label>

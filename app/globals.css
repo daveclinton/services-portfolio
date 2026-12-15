@@ -285,10 +285,6 @@ body:has(.admin-site) {
   @apply sr-only;
 }
 
-[data-desk-sidebar="collapsed"] .admin-sidebar .admin-sidebar-group {
-  @apply invisible h-2 p-0;
-}
-
 [data-desk-sidebar="collapsed"] .admin-sidebar :is(.admin-nav-link, [aria-label="Open profile menu"]) {
   @apply justify-center px-0;
 }

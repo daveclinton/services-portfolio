@@ -88,10 +88,9 @@ export function SendDrawer({ open, onOpenChange, meta, busy, audience, onAudienc
               <ComboboxList>{(email: string) => <ComboboxItem key={email} value={email}>{email}</ComboboxItem>}</ComboboxList>
             </ComboboxContent>
           </Combobox> : <div role="status" aria-label="Loading subscribers"><Skeleton className="h-8 w-full" /></div> : null}
-          <p className="text-caption text-muted-foreground">Only confirmed subscribers receive it. Anyone who unsubscribes first is skipped.</p>
         </section>
         <section className="flex flex-col gap-2" aria-labelledby="send-when">
-          <h3 id="send-when" className="flex items-center gap-2 text-caption font-medium"><Clock className="size-4 text-muted-foreground" />When</h3>
+          <h3 id="send-when" className="flex items-center gap-2 text-caption font-medium"><Clock className="size-4 text-muted-foreground" />{later ? "When (EAT)" : "When"}</h3>
           <SelectField id="send-when-mode" ariaLabel="Delivery time" value={later ? "later" : "now"} disabled={busy} onValueChange={(value) => onLater(value === "later")}
             options={[{ value: "now", label: "Right now" }, { value: "later", label: "Schedule for later" }]} />
           {later ? <div className="flex gap-2">
@@ -108,7 +107,6 @@ export function SendDrawer({ open, onOpenChange, meta, busy, audience, onAudienc
             <input id="send-time" type="time" className="h-8 w-28 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" value={timeOf(schedule)} disabled={busy || !schedule}
               onChange={(event) => { if (schedule && event.target.value) onSchedule(`${dayOf(schedule)}T${event.target.value}`) }} />
           </div> : null}
-          {later ? <p className="text-caption text-muted-foreground">Nairobi time (EAT).</p> : null}
         </section>
       </div>
       <DrawerFooter className="border-t border-border">

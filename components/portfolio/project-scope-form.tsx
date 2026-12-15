@@ -52,14 +52,13 @@ export function ProjectScopeForm({ onGenerate, onCancel, consent, initialProblem
       advance()
     }}>
       <div className="flex items-center justify-between gap-2 text-caption text-muted-foreground">
-        <p aria-live="polite">{reviewing ? "Review your project" : `Question ${step + 1} of ${projectScopeQuestions.length}`}</p>
+        <p aria-live="polite">{reviewing ? projectScopeQuestions.length : step + 1} of {projectScopeQuestions.length}</p>
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
       </div>
       <progress className="scope-progress" max={projectScopeQuestions.length} value={step} aria-label="Project discovery progress" />
       {reviewing ? (
         <>
-          <h2 ref={reviewRef} tabIndex={-1} className="text-body font-medium">Review before generating your brief</h2>
-          <p className="text-caption text-muted-foreground">Check your answers. The AI will suggest a first release and questions to discuss with David. Scope, pricing, availability, and delivery dates need his review.</p>
+          <h2 ref={reviewRef} tabIndex={-1} className="text-body font-medium">Review project</h2>
           <dl className="flex min-w-0 flex-col gap-6">
             {projectScopeQuestions.map((item, index) => (
               <div key={item.label} className="min-w-0">
@@ -76,7 +75,6 @@ export function ProjectScopeForm({ onGenerate, onCancel, consent, initialProblem
       ) : (
         <div className="flex min-w-0 flex-col gap-6" data-focus-region>
           <label htmlFor="project-scope-answer" className="text-body font-medium">{question.label}</label>
-          <p id="project-scope-hint" className="text-caption text-muted-foreground">{question.hint} {!question.required ? "You can leave this blank for now." : null}</p>
           <div className="glass-surface rounded-2xl border border-input p-2.5 focus-within:border-ring focus-within:bg-background focus-within:ring-3 focus-within:ring-ring/20">
             <textarea
               ref={inputRef}
@@ -88,23 +86,22 @@ export function ProjectScopeForm({ onGenerate, onCancel, consent, initialProblem
                 event.preventDefault()
                 event.currentTarget.form?.requestSubmit()
               }}
-              placeholder={question.placeholder}
               required={question.required}
               maxLength={PROJECT_SCOPE_ANSWER_LIMIT}
               rows={4}
               enterKeyHint="next"
-              aria-describedby="project-scope-hint project-scope-keyboard"
+              aria-describedby="project-scope-keyboard"
               className="chat-input min-h-8 max-h-48 w-full min-w-0 resize-none overflow-y-auto bg-transparent px-0.5 text-base leading-7 text-foreground outline-none placeholder:text-muted-foreground"
             />
           </div>
-          <p id="project-scope-keyboard" className="text-caption text-muted-foreground">Enter to continue. Shift + Enter for a new line. Your answers are sent only when you generate the brief.</p>
+          <span id="project-scope-keyboard" className="sr-only">Enter to continue. Shift + Enter for a new line.</span>
         </div>
       )}
       {error ? <p role="alert" className="text-caption text-destructive">{error}</p> : null}
       <div className="scope-actions flex items-center justify-between gap-2">
         <Button type="button" variant="ghost" disabled={step === 0} onClick={() => goTo(step - 1)}>Back</Button>
         <Button type="submit" disabled={!reviewing && question.required && !answers[step].trim()}>
-          {reviewing ? "Generate project brief" : step === projectScopeQuestions.length - 1 ? "Review answers" : "Next"}
+          {reviewing ? "Generate project brief" : !question.required && !answers[step].trim() ? "Skip" : step === projectScopeQuestions.length - 1 ? "Review answers" : "Next"}
         </Button>
       </div>
     </form>

@@ -18,7 +18,7 @@ import { SelectField } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Badge } from "@/components/ui/badge"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { FileText, Mail, Search, Plus, Info, LoaderCircle, X, ExternalLink, Send, Check, Monitor, Smartphone } from "lucide-react"
+import { FileText, Mail, Search, Plus, LoaderCircle, X, ExternalLink, Send, Check, Monitor, Smartphone } from "lucide-react"
 import {
   studioDraft, studioRecipients, studioContacts, studioBootstrap, studioCachedDesk, studioUpdateDesk, studioOpen, studioWarm, studioRemove, studioCreate, studioSave, studioPreview, studioMeta, studioAction, studioLogout, studioFromPost, studioPublish, studioUpload,
   studioSignInHref, StudioSignedOutError, STUDIO_SIGNIN_PATH, announceSaved, previewPath, nairobiSchedule, newsletterStateLabel, STUDIO_SUBJECT_LIMIT, STUDIO_BODY_LIMIT, STUDIO_SUMMARY_LIMIT,
@@ -398,7 +398,7 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
         <TablePager first={firstRow} shown={visibleRows.length} total={rows.length} page={currentPage} pages={pages} onPage={turnPage} loading={stage === "loading"} />
       </div> : null}
       {stage === "pick" ? <form className="flex max-w-(--measure) flex-col gap-6" onSubmit={(event) => { event.preventDefault(); void work(usePublishedPost) }}>
-        <div className="flex flex-col gap-3"><div className="flex items-center gap-2"><label htmlFor="newsletter-source" className="text-body font-medium">Published post</label><Tooltip><TooltipTrigger render={<Button type="button" variant="ghost" size="icon-sm" aria-label="Newsletter content details" />}><Info /></TooltipTrigger><TooltipContent>Copies the whole post into an editable newsletter. Interactive parts become links.</TooltipContent></Tooltip></div>
+        <div className="flex flex-col gap-3"><label htmlFor="newsletter-source" className="text-body font-medium">Published post</label>
           <SelectField id="newsletter-source" value={selectedPost} options={publishedPosts.map((post) => ({ value: post.slug, label: post.title }))} onValueChange={setSelectedPost} placeholder={publishedPosts.length ? "Choose a published post" : "No published posts"} disabled={busy || !publishedPosts.length} className="w-full" />
         </div>
         {pickedPost ? <div className="flex flex-col gap-3 rounded-lg border border-border p-4"><Badge variant="secondary" className="w-fit">Published · {pickedPost.date}</Badge><h2 className="text-title font-semibold">{pickedPost.title}</h2><p className="text-body text-muted-foreground">{pickedPost.description}</p><a className="admin-text-link text-caption" href={`/blog/${pickedPost.slug}`} target="_blank" rel="noreferrer">View post</a></div> : null}
@@ -410,7 +410,7 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
           <div className="flex items-center gap-2"><LoaderCircle className={`size-4 motion-safe:animate-spin${saved === "saving" ? "" : " invisible"}`} aria-hidden="true" /><p role="status" className="grid"><span aria-hidden="true" className="invisible col-start-1 row-start-1">Changes not saved</span><span className="col-start-1 row-start-1">{saved === "saving" ? "Saving…" : saved === "error" ? "Changes not saved" : dirty ? "Unsaved changes" : "Saved"}</span></p>{saved === "error" ? <Button size="sm" variant="ghost" disabled={busy} onClick={() => void work(async () => { await save() })}>Retry save</Button> : null}</div>
         </div>
         {section === "posts" ? <div className="flex min-w-0 items-center gap-2 text-caption text-muted-foreground">
-          <label htmlFor="post-slug" className="shrink-0">Post URL</label><span className="shrink-0">/blog/</span>
+          <label htmlFor="post-slug" className="sr-only">Post URL</label><span className="shrink-0">/blog/</span>
           <input id="post-slug" className="chat-input min-h-8 min-w-0 flex-1 bg-transparent text-caption outline-none" value={postSlug} onChange={(event) => setSlug(event.target.value)} readOnly={!!current?.slug} disabled={busy} maxLength={160} pattern="[a-z0-9]+(-[a-z0-9]+)*" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
         </div> : null}
         <div ref={writeArea} className="admin-write-layout"><div className="admin-write-grid">
@@ -424,7 +424,7 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
           <textarea ref={attachSubjectInput} id="post-title" rows={2} className="studio-title w-full resize-none bg-transparent pl-8 font-bold text-foreground outline-none" value={subject} required maxLength={STUDIO_SUBJECT_LIMIT} disabled={busy} placeholder="Untitled post" onChange={(event) => { const value = event.target.value.replace(/[\r\n]+/g, " "); text.current.subject = value; setSubject(value); setSaved("unsaved") }} />
           {/* The summary readers see under the title, as Medium and Ghost place a subtitle. */}
           {section === "posts" ? <><label htmlFor="post-summary-line" className="sr-only">Summary</label>
-          <textarea id="post-summary-line" rows={1} className="w-full resize-none bg-transparent pl-8 text-title text-muted-foreground outline-none [field-sizing:content] placeholder:text-muted-foreground/70" placeholder="Add a summary readers see under the title" maxLength={STUDIO_SUMMARY_LIMIT} disabled={busy} value={summary} onChange={(event) => { const value = event.target.value.replace(/[\r\n]+/g, " "); text.current.summary = value; setSummary(value); setSaved("unsaved") }} /></> : null}
+          <textarea id="post-summary-line" rows={1} className="w-full resize-none bg-transparent pl-8 text-title text-muted-foreground outline-none [field-sizing:content] placeholder:text-muted-foreground/70" placeholder="Summary" maxLength={STUDIO_SUMMARY_LIMIT} disabled={busy} value={summary} onChange={(event) => { const value = event.target.value.replace(/[\r\n]+/g, " "); text.current.summary = value; setSummary(value); setSaved("unsaved") }} /></> : null}
         </div>
         </NewsletterEditor>
         </div>

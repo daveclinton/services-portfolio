@@ -60,7 +60,6 @@ export function AdminSignIn() {
       <header className="mb-4 flex flex-col items-center gap-5 text-center">
         <Image src="/icon.svg" alt="" width={60} height={60} priority className="size-15 rounded-sm" />
         <h1 className="text-4xl leading-tight font-bold tracking-tighter text-foreground">{site.name}</h1>
-        <p className="text-body text-muted-foreground">Sign in to your writing desk.</p>
       </header>
       <div className="mt-4 h-11 w-full">
       {state.status === "unreachable" ? <Button size="lg" className="h-11 w-full text-body" onClick={() => { setState({ status: "checking" }); setAttempt((value) => value + 1) }}>Retry</Button>
@@ -68,7 +67,7 @@ export function AdminSignIn() {
         : <Button size="lg" variant={failed && !leaving ? "destructive" : "default"} className="h-11 w-full text-body" disabled={!canSignIn || leaving} nativeButton={false}
             render={<a href={canSignIn ? loginHref : undefined} aria-disabled={!canSignIn || leaving || undefined} onClick={() => setLeaving(true)} />}>
             {state.status === "checking" || leaving ? <><LoaderCircle className="size-5 motion-safe:animate-spin" aria-hidden="true" /><span className="sr-only">{leaving ? "Opening GitHub" : "Checking your sign-in"}</span></>
-              : failed ? "Retry" : "Continue with GitHub →"}
+              : failed ? "Retry" : "Sign in with GitHub"}
           </Button>}
       </div>
       <p role="status" className={`grid min-h-5 text-center text-body ${state.status === "unreachable" || failed ? "text-destructive" : "text-muted-foreground"}`}><span aria-hidden="true" className="invisible col-start-1 row-start-1">{incompleteMessage}</span><span className="col-start-1 row-start-1">{message}&nbsp;</span></p>

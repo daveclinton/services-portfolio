@@ -199,8 +199,8 @@ export const askAi = {
 export const newsletter = {
   href: "/subscribe",
   title: "Follow along",
-  description: "Subscribe to my weekly newsletter for instant updates.",
-  consent: "By subscribing, you agree to occasional emails from David. Free to read. Unsubscribe anytime.",
+  description: "New articles by email.",
+  consent: "Occasional emails from David. Unsubscribe anytime.",
 } as const
 
 export const aiTaskGroups = [

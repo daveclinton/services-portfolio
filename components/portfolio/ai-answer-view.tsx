@@ -158,7 +158,7 @@ export function AiAnswerContent({ view, state = {}, onChange, disabled = false, 
                     }}>
                       <label htmlFor={`${id}-edit`} className="sr-only">Edit {item.title}</label>
                       <textarea ref={editRef} id={`${id}-edit`} rows={4} value={editDraft} disabled={disabled} maxLength={VIEW_EDIT_LIMIT} onChange={(event) => setEditDraft(event.target.value)} aria-describedby={`${id}-edit-hint`} className="chat-input w-full resize-y rounded-lg border border-input bg-background p-2.5 text-base text-foreground outline-none focus-visible:border-ring" />
-                      <p id={`${id}-edit-hint`} className="text-caption text-muted-foreground">Unsaved edit. Save or cancel before closing. {editDraft.length}/{VIEW_EDIT_LIMIT}</p>
+                      <p id={`${id}-edit-hint`} className="text-caption text-muted-foreground tabular-nums">{editDraft.length}/{VIEW_EDIT_LIMIT}</p>
                       <div className="flex gap-2"><Button type="submit" disabled={disabled || !editDraft.trim()}>Save edit</Button><Button type="button" variant="ghost" onClick={finishEdit}>Cancel edit</Button></div>
                     </form>
                   ) : (
@@ -172,7 +172,7 @@ export function AiAnswerContent({ view, state = {}, onChange, disabled = false, 
                           flushSync(() => { setEditingId(item.id); onEditingChange?.(true) })
                           focusElement(editRef.current)
                         }}>Edit section</Button>
-                      ) : <Button type="button" variant={state.selectedId === item.id ? "secondary" : "ghost"} aria-pressed={state.selectedId === item.id} disabled={disabled} className="self-start" onClick={() => select(item.id)}>{state.selectedId === item.id ? "Picked for your next question" : "Ask about this"}</Button>}
+                      ) : <Button type="button" variant={state.selectedId === item.id ? "secondary" : "ghost"} aria-pressed={state.selectedId === item.id} disabled={disabled} className="self-start" onClick={() => select(item.id)}>{state.selectedId === item.id ? "Selected" : "Ask about this"}</Button>}
                     </>
                   )}
                   {view.kind !== "scope" || item.source_ids.length ? <EvidenceDetails ids={item.source_ids} view={view} /> : null}
@@ -184,7 +184,6 @@ export function AiAnswerContent({ view, state = {}, onChange, disabled = false, 
       </ol>
       {view.kind === "scope" ? (
         <>
-          <p className="text-caption text-muted-foreground">Saved edits stay in this tab and are included with your next question.</p>
           {Object.keys(state.edits ?? {}).length ? <Button type="button" variant="ghost" className="self-start" disabled={disabled || editingId !== null} onClick={() => onChange({ ...state, edits: {} })}>Restore AI draft</Button> : null}
         </>
       ) : null}

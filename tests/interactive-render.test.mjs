@@ -134,9 +134,6 @@ test("discovery starts with only three categories and reveals one group at a tim
   assert(!hiring.includes("Show the AI systems I built"))
   assert(!hiring.includes("Scope an idea"))
 
-  // The "+" sheet adds a description under each row.
-  const detailed = renderToStaticMarkup(React.createElement(AiTaskSuggestions, { ...props, groupId: "explore", detailed: true }))
-  assert(detailed.includes("Assistants and automation, with my part in each."))
 })
 
 test("structured answers render in place, without a preview card or dialog", () => {
@@ -220,7 +217,7 @@ test("discovery seeds are editable and no unreviewed answer is sent by rendering
   const html = renderToStaticMarkup(React.createElement(ProjectScopeForm, { initialProblem: "Connect our order systems", onGenerate() { submitted = true }, onCancel() {}, consent: null }))
   assert.equal((html.match(/<textarea/g) ?? []).length, 1)
   assert(html.includes("Connect our order systems"))
-  assert(html.includes("Question 1 of 6"))
+  assert(html.includes("1 of 6"))
   assert.equal(submitted, false)
 })
 
@@ -232,11 +229,12 @@ test("generated text remains escaped React content", () => {
   assert(html.includes("&lt;script&gt;"))
 })
 
-test("newsletter begins with one invitation and a start button, without mounting later steps", () => {
+test("newsletter begins with one heading and a start button, without mounting later steps", () => {
   const html = renderToStaticMarkup(React.createElement(NewsletterSignup))
   assert.equal((html.match(/<button/g) ?? []).length, 1)
   assert(html.includes("Subscribe"))
-  assert(html.includes("Subscribe to my weekly newsletter for instant updates."))
+  assert(html.includes("Newsletter"))
+  assert(!html.includes("Subscribe to my weekly newsletter for instant updates."))
   assert(!html.includes("<form"))
   assert(!html.includes("<input"))
   assert(!html.includes("Unsubscribe anytime"))
@@ -257,7 +255,7 @@ test("newsletter begins with one invitation and a start button, without mounting
 test("newsletter endings show only the actual result and its next action", () => {
   const pending = renderToStaticMarkup(React.createElement(NewsletterConfirmation, { status: "pending", onChangeEmail() {} }))
   assert(pending.includes("Check your inbox."))
-  assert(pending.includes("Spam/Junk"))
+  assert(!pending.includes("Spam/Junk"))
   assert(!pending.includes("already subscribed"))
   assert(!pending.includes("Still no email?"))
   const subscribed = renderToStaticMarkup(React.createElement(NewsletterConfirmation, { status: "subscribed" }))
@@ -539,7 +537,7 @@ test("the desk pager reports the visible range and stops at both ends", () => {
   const { TablePager } = require("../components/portfolio/table-pager.tsx")
   const html = renderToStaticMarkup(React.createElement(TablePager, { first: 20, shown: 5, total: 25, page: 1, pages: 2, onPage() {} }))
   assert(html.includes("21 to 25 of 25"))
-  assert(html.includes("Page 2 of 2"))
+  assert(!html.includes("Page 2 of 2"))
   const button = (label) => html.match(new RegExp(`<button[^>]*aria-label="${label}"[^>]*>`))[0]
   assert.match(button("Next page"), / disabled=""/)
   assert.doesNotMatch(button("Previous page"), / disabled=""/)

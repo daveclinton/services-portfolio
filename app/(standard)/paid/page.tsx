@@ -25,12 +25,11 @@ export default async function PaidPage({ searchParams }: PageProps<"/paid">) {
         {confirmed ? (
           <>
             <p className="text-title">{formatPaystackAmount(payment)}</p>
-            <p className="text-body">Thank you, it’s a pleasure working with you. I’ll confirm by email shortly.</p>
           </>
         ) : unpaid ? (
           <p className="text-body">Paystack hasn’t marked this payment as complete. If you were charged, <a href={contactEmail.href}>email me</a> with the reference below and I’ll sort it out.</p>
         ) : (
-          <p className="text-body">Your payment went through Paystack. I’ll confirm by email once it lands.</p>
+          <p className="text-body">I’ll confirm your payment by email.</p>
         )}
 
         {reference ? (
@@ -42,7 +41,7 @@ export default async function PaidPage({ searchParams }: PageProps<"/paid">) {
           </dl>
         ) : null}
 
-        <p className="text-body"><a href={contactEmail.href}>Email me</a> about the next piece, or <Link href="/">see my other work</Link>.</p>
+        <p className="text-body"><a href={contactEmail.href}>Email</a> · <Link href="/">Home</Link></p>
       </div>
     </article>
   )

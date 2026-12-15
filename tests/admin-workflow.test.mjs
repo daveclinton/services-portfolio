@@ -461,7 +461,7 @@ test("save and publication failures retain the draft in the editor and can be re
 test("a signed-out desk sends the owner to the sign-in page and remembers where they were", async () => {
   const ui = desk({ section: "posts", signedOut: true, search: "doc=a5cd8282-68f1-4b4a-9c19-000000000001" }); await ui.flush()
   assert.deepEqual(ui.calls, [["navigate-replace", "/admin/signin?next=%2Fadmin%2Fposts%3Fdoc%3Da5cd8282-68f1-4b4a-9c19-000000000001"]])
-  assert.doesNotMatch(ui.text(), /Continue with GitHub/)
+  assert.doesNotMatch(ui.text(), /Sign in with GitHub/)
 })
 
 test("signing out saves first, still signs out when the session already ended, and keeps work on other failures", async () => {

@@ -428,7 +428,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
     <div>
       {activeContext && !editingQuestion ? (
         <div className="mb-2 flex items-center justify-between gap-2 px-2 text-caption text-muted-foreground">
-          <span>{activeContext.view?.kind === "scope" ? "Your next question includes this brief." : "Your next question includes the item you picked."}</span>
+          <span>{activeContext.view?.kind === "scope" ? "Project brief" : activeContext.view?.items.find((item) => item.id === activeContext.viewState?.selectedId)?.title}</span>
           <Button type="button" variant="ghost" size="sm" className="rounded-full" disabled={isStreaming} onClick={() => setTurns((previous) => previous.map((turn) => ({ ...turn, contextActive: false })))}>Remove</Button>
         </div>
       ) : null}
@@ -559,7 +559,6 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
           <MessageContent className="min-w-0 max-w-full rounded-[1.375rem] bg-(--chat-surface) px-4 py-2.5 whitespace-pre-wrap">
             {turn.content}
           </MessageContent>
-          {turn.interactionContext ? <p className="px-2 text-caption text-muted-foreground">Sent with the item you picked.</p> : null}
           <MessageActions className="-mr-1.5 transition-opacity duration-150 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
             <CopyAction text={turn.content} label="Copy question" />
             <MessageAction tooltip="Edit question">
@@ -674,17 +673,14 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
   // ---------- Blog-post version: the page scrolls, no persistence ----------
   if (embedded) {
     return (
-      <div ref={embeddedRef} className="ask-ai-embedded my-6 flex min-w-0 flex-col rounded-lg border border-border bg-card p-3 sm:p-6">
+      <div ref={embeddedRef} className="ask-ai-embedded my-6 flex min-w-0 flex-col gap-4 rounded-lg border border-border bg-card p-3 sm:p-6">
         <h2 className="sr-only">{askAi.label}</h2>
-        <p className="text-caption text-muted-foreground">
-          Ask about my work and experience. A suggested question appears when this section comes into view.
-        </p>
         {hasConversation ? (
-          <div aria-live="polite" className="flex min-w-0 flex-col gap-6 pt-6">
+          <div aria-live="polite" className="flex min-w-0 flex-col gap-6">
             {messages}
           </div>
         ) : null}
-        <div className="mt-4">{composer}</div>
+        {composer}
         {sourcesSheet}
       </div>
     )
@@ -718,10 +714,10 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
                 <ChevronLeft aria-hidden="true" />
               </Button>
             ) : null}
-            <DrawerTitle className={cn("text-lg font-semibold", !sheetTaskGroup && "px-2")}>{sheetTaskGroup?.label ?? "Start with"}</DrawerTitle>
+            <DrawerTitle className={cn("text-lg font-semibold", !sheetTaskGroup && "px-2")}>{sheetTaskGroup?.label ?? "Tasks"}</DrawerTitle>
           </DrawerHeader>
           <div className="min-h-0 overflow-y-auto px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-base">
-            <AiTaskSuggestions detailed groupId={sheetGroup} onGroupChange={setSheetGroup} onChoose={chooseTask} />
+            <AiTaskSuggestions groupId={sheetGroup} onGroupChange={setSheetGroup} onChoose={chooseTask} />
           </div>
         </DrawerContent>
       </Drawer>

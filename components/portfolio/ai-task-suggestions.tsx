@@ -6,20 +6,17 @@ import { PromptSuggestion } from "@/components/prompt-kit/prompt-suggestion"
 import { aiTaskGroups } from "@/lib/portfolio-data"
 import type { ChatWorkflow } from "@/lib/ai-client"
 import { focusElement } from "@/lib/scroll"
-import { cn } from "@/lib/utils"
 
 const icons = [FolderGit2, Briefcase, Waypoints]
 
 // ChatGPT's tool picker: categories first, then only the chosen category's
 // prompts. The way back lives with the parent, as in ChatGPT: the mode chip's
-// close button in the composer, or the sheet's back arrow. With `detailed`
-// (the "+" sheet) each row adds a one line description under its label.
+// close button in the composer, or the sheet's back arrow.
 // NN/g: https://www.nngroup.com/articles/progressive-disclosure/
-export function AiTaskSuggestions({ groupId, onGroupChange, onChoose, detailed = false }: {
+export function AiTaskSuggestions({ groupId, onGroupChange, onChoose }: {
   groupId: string | null
   onGroupChange: (groupId: string | null) => void
   onChoose: (workflow: ChatWorkflow, prompt: string) => void
-  detailed?: boolean
 }) {
   const sectionRef = useRef<HTMLElement>(null)
   const focusGroup = useRef(false)
@@ -33,20 +30,14 @@ export function AiTaskSuggestions({ groupId, onGroupChange, onChoose, detailed =
     focusGroup.current = true
     onGroupChange(next)
   }
-  const row = (label: string, description: string) => (
-    <span className="flex min-w-0 flex-1 flex-col">
-      <span className="text-foreground/90">{label}</span>
-      {detailed ? <span className="text-caption text-muted-foreground">{description}</span> : null}
-    </span>
-  )
   return (
     <section ref={sectionRef} tabIndex={-1} aria-label={group ? `${group.label} prompts` : "Choose a starting point"} className="outline-none">
-      <ul key={group?.id ?? "categories"} className={cn("flex min-w-0 flex-col animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none", detailed ? "gap-0.5" : "gap-0")}>
+      <ul key={group?.id ?? "categories"} className="flex min-w-0 flex-col gap-0 animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none">
         {group ? group.tasks.map((task) => (
           <li key={task.label}>
             <PromptSuggestion onClick={() => onChoose(task.workflow, task.prompt)}>
               <Icon aria-hidden="true" />
-              {row(task.label, task.description)}
+              <span className="min-w-0 flex-1 text-foreground/90">{task.label}</span>
             </PromptSuggestion>
           </li>
         )) : aiTaskGroups.map((item, index) => {
@@ -55,8 +46,8 @@ export function AiTaskSuggestions({ groupId, onGroupChange, onChoose, detailed =
             <li key={item.id}>
               <PromptSuggestion onClick={() => changeGroup(item.id)}>
                 <CategoryIcon aria-hidden="true" />
-                {row(item.label, item.description)}
-                {detailed ? <ChevronRight className="ml-auto" aria-hidden="true" /> : null}
+                <span className="min-w-0 flex-1 text-foreground/90">{item.label}</span>
+                <ChevronRight className="ml-auto" aria-hidden="true" />
               </PromptSuggestion>
             </li>
           )

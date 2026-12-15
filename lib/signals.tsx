@@ -13,7 +13,7 @@ export const signals: Signal[] = [
   {
     slug: "start-here",
     title: "Start here",
-    body: <>I’m David Clinton, a Full Stack Software Engineer building production AI agents, internal operations platforms, and reliable back end systems for distributed teams worldwide. I spend my days eliminating manual busywork, taking ownership of messy problems nobody else wants to touch, and designing software that quietly scales. Pick a number or click the dot in the bottom right to flip through my facts list, or <Link href="/subscribe">subscribe by email</Link> to follow along.</>,
+    body: <>I’m David Clinton, a Full Stack Software Engineer building production AI agents, internal operations platforms, and reliable back end systems for distributed teams worldwide. I spend my days eliminating manual busywork, taking ownership of messy problems nobody else wants to touch, and designing software that quietly scales. <Link href="/subscribe">Subscribe by email</Link>.</>,
   },
   {
     slug: "problems",

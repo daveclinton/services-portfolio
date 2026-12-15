@@ -68,7 +68,6 @@ export function SiteMenu({ open, onOpenChange, onNewChat, onChooseGroup }: {
               ))}
             </ul>
             <hr className="mx-3 my-4 border-border" />
-            <p className="px-3 pb-1 text-caption text-muted-foreground">Ask AI about</p>
             <ul className="flex flex-col">
               {aiTaskGroups.map((group, index) => {
                 const Icon = groupIcons[index]
