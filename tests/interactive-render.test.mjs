@@ -468,6 +468,32 @@ test("linked numbered rows open their destination without a disclosure or next-s
   assert(!html.includes("signals-dot"))
 })
 
+test("article footers link to the next older post and stop at the oldest", async () => {
+  const source = ts.transpileModule(readFileSync(new URL("../app/blog/[slug]/page.tsx", import.meta.url), "utf8"), { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
+  let posts = ["newest", "middle", "oldest"].map((slug) => ({ slug, title: `Article ${slug}`, date: "2026-12-15", description: "Description", readingMinutes: 2 }))
+  const exports = {}
+  const modules = {
+    "react/jsx-runtime": require("react/jsx-runtime"),
+    "next/navigation": require("next/navigation"),
+    "next/link": { default: "a" },
+    "@/lib/blog": { getPosts: async () => posts, getPostContent: async () => ({ default: () => React.createElement("p", null, "Article body") }), formatPostDate: (date) => date },
+    "@/components/portfolio/site-nav": { SiteNav: () => null },
+    "@/components/portfolio/newsletter-signup": { NewsletterSignup: () => null },
+    "@/lib/portfolio-data": { site: { url: "https://example.com", name: "Owner" } },
+  }
+  vm.runInNewContext(source, { exports, require: (name) => { assert(name in modules, name); return modules[name] } })
+  for (const [slug, next] of [["newest", "middle"], ["middle", "oldest"], ["oldest", null]]) {
+    const html = renderToStaticMarkup(await exports.default({ params: Promise.resolve({ slug }) }))
+    if (next) assert.match(html, new RegExp(`<nav aria-label="Read next"[^>]*>.*href="/blog/${next}"[^>]*>Article ${next}</a></nav>`))
+    else assert(!html.includes('aria-label="Read next"'))
+    assert(!html.includes(`href="/blog/${slug}"`))
+  }
+  posts = posts.slice(0, 1)
+  const html = renderToStaticMarkup(await exports.default({ params: Promise.resolve({ slug: "newest" }) }))
+  assert(!html.includes('aria-label="Read next"'))
+  await assert.rejects(() => exports.default({ params: Promise.resolve({ slug: "missing" }) }), (error) => error.digest?.includes(";/blog;"))
+})
+
 test("older writing links go straight to their current destination", async () => {
   const source = ts.transpileModule(readFileSync(new URL("../app/writing/[slug]/page.tsx", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText
   const exports = {}

@@ -39,8 +39,11 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 
 export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params
-  const post = (await getPosts()).find((candidate) => candidate.slug === slug)
+  const posts = await getPosts()
+  const index = posts.findIndex((candidate) => candidate.slug === slug)
+  const post = posts[index]
   if (!post) redirect("/blog")
+  const nextPost = posts[index + 1]
   const { default: Content } = await getPostContent(slug)
   const jsonLd = {
     "@context": "https://schema.org",
@@ -78,6 +81,12 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
           <Content />
 
           <footer className="blog-post-footer flex flex-col gap-6">
+            {nextPost ? (
+              <nav aria-label="Read next" className="flex flex-col gap-2">
+                <p className="text-caption">Read next</p>
+                <Link href={`/blog/${nextPost.slug}`} className="text-title">{nextPost.title}</Link>
+              </nav>
+            ) : null}
             <NewsletterSignup />
             <Link href="/blog">Back to blog</Link>
           </footer>

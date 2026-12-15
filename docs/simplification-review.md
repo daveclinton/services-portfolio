@@ -10,6 +10,10 @@ Article sections no longer require opening, auto-fold while scrolling, or show p
 
 The editor's live view and private draft preview use the same continuous reader. Home, bookmarks and experience retain their numbered lists. The blog index still opens articles directly.
 
+Published articles now end with one “Read next” title link to the next older article, following [Ghost's end-of-article post navigation](https://ghost.org/changelog/previous-next-post-links/). This reuses the existing sorted catalogue, title/caption styles and spacing. The oldest article shows no next link; there is no wraparound or self-link. No dependencies, components or design tokens were added.
+
+Read-next validation: all 153 frontend tests, changed-file lint and the production build passed. Parsed all 14 generated article pages and verified 13 valid next-article links, with no self-links and none on the oldest article. No browser was used.
+
 Validation uses the frontend tests, changed-file lint, an offline production-mode build, and checks of all 14 bundled article pages. The browser access host was unavailable, so no screenshot or visual/mobile interaction check is claimed. The page-by-page record below describes the earlier general simplification pass.
 
 The review covers every page component, all generated public routes, and the private desk components and states. The public numbered layout, existing typography, colors, spacing, icons, and components remain the source of truth. No dependencies or design tokens were added.
