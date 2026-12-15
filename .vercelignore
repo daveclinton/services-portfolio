@@ -1,5 +1,10 @@
 .github/
-backend/
+backend/*
+!backend/internal/
+backend/internal/*
+!backend/internal/askai/
+backend/internal/askai/*
+!backend/internal/askai/portfolio_facts.json
 resume/
 professional-knowledge/
 knowledge-backend/
