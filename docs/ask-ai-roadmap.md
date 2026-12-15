@@ -1,5 +1,36 @@
 # Ask AI roadmap
 
+## December 2026: simpler request paths
+
+- Ordinary chat requests prose; explicit view requests, selected workflows, and
+  selected-result follow-ups keep the existing structured views.
+- Complete common first questions bypass model planning. Contextual or complex
+  requests keep the existing classifier, four-second bound, and policy checks.
+- Project discovery is one problem question followed by review. Optional details
+  are added individually, and generation is instructed to reuse details already
+  in the description rather than repeat questions.
+- The website and AI now read published identity, contacts and career entries
+  from `backend/internal/askai/portfolio_facts.json`. No generated copies or new
+  build hooks are required. Rates still use the canonical evidence record.
+- The existing evaluation harness accepts `--mode` for comparable lexical and
+  hybrid runs. Hybrid retrieval remains enabled pending a live comparison; the
+  local database and Docker daemon were unavailable during this revision.
+
+Validation: 151 frontend tests, backend `make test` (Go vet/tests and Python
+harness/deployment tests), changed-file lint, and a production-mode Webpack build
+with bundled content passed. Final live-content/Turbopack rechecks were blocked
+by environment DNS/port restrictions. Model answer quality and live latency
+remain unmeasured for this revision. See
+[evaluation instructions](../backend/evals/README.md).
+
+The discovery flow extends [Typeform's branching and review approach](https://help.typeform.com/hc/en-us/articles/360029116392-What-is-branching-logic)
+in the site's existing components and theme. The backend follows the principle
+of adding model steps only when they prove useful, described in
+[Anthropic's workflow guidance](https://www.anthropic.com/research/building-effective-agents).
+
+The sections below record earlier revisions; their completed UI descriptions
+may describe previous interfaces.
+
 ## Revised: follow-up clarity and result discovery
 
 - [x] Clear discovery categories after sending; keep actual workflow labels and

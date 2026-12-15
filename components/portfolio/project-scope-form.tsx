@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button"
 import { focusElement } from "@/lib/scroll"
 import { buildProjectScopeRequest, PROJECT_SCOPE_ANSWER_LIMIT, projectScopeQuestions } from "@/lib/project-scope"
 
-// Typeform's one-question flow, keyboard advance, progress, and review pattern,
-// adapted to the existing chat controls and theme. No answers leave this form
-// until the visitor reviews them and generates the brief.
+// Typeform's branching and review pattern: describe the problem, then review.
+// Optional details open one question at a time, without a six-question queue.
+// No answers leave this form until the visitor generates the reviewed brief.
 export function ProjectScopeForm({ onGenerate, onCancel, consent, initialProblem = "" }: {
   onGenerate: (request: string) => void
   onCancel: () => void
@@ -22,6 +22,7 @@ export function ProjectScopeForm({ onGenerate, onCancel, consent, initialProblem
   const reviewRef = useRef<HTMLHeadingElement>(null)
   const reviewing = step === projectScopeQuestions.length
   const question = projectScopeQuestions[step]
+  const missing = projectScopeQuestions.map((item, index) => ({ ...item, index })).filter((item) => !answers[item.index].trim())
 
   useEffect(() => {
     if (reviewing) focusElement(reviewRef.current)
@@ -36,7 +37,7 @@ export function ProjectScopeForm({ onGenerate, onCancel, consent, initialProblem
   function advance() {
     if (!reviewing) {
       if (question.required && !answers[step].trim()) return
-      goTo(step + 1)
+      goTo(projectScopeQuestions.length)
       return
     }
     try {
@@ -52,24 +53,30 @@ export function ProjectScopeForm({ onGenerate, onCancel, consent, initialProblem
       advance()
     }}>
       <div className="flex items-center justify-between gap-2 text-caption text-muted-foreground">
-        <p aria-live="polite">{reviewing ? projectScopeQuestions.length : step + 1} of {projectScopeQuestions.length}</p>
+        <p aria-live="polite">{!reviewing && step > 0 ? "Optional detail" : reviewing ? "2 of 2" : "1 of 2"}</p>
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
       </div>
-      <progress className="scope-progress" max={projectScopeQuestions.length} value={step} aria-label="Project discovery progress" />
+      <progress className="scope-progress" max={2} value={reviewing ? 2 : 1} aria-label="Project discovery progress" />
       {reviewing ? (
         <>
           <h2 ref={reviewRef} tabIndex={-1} className="text-body font-medium">Review project</h2>
           <dl className="flex min-w-0 flex-col gap-6">
-            {projectScopeQuestions.map((item, index) => (
+            {projectScopeQuestions.map((item, index) => answers[index].trim() ? (
               <div key={item.label} className="min-w-0">
                 <dt className="flex items-start justify-between gap-2 text-body font-medium">
                   {item.label}
                   <Button type="button" variant="ghost" size="sm" aria-label={`Edit: ${item.label}`} onClick={() => goTo(index)}>Edit</Button>
                 </dt>
-                <dd className="text-body whitespace-pre-wrap break-words text-muted-foreground">{answers[index].trim() || "Not provided"}</dd>
+                <dd className="text-body whitespace-pre-wrap break-words text-muted-foreground">{answers[index].trim()}</dd>
               </div>
-            ))}
+            ) : null)}
           </dl>
+          {missing.length ? <details>
+            <summary className="cursor-pointer text-body font-medium">Add details (optional)</summary>
+            <ul className="flex flex-col gap-2">
+              {missing.map((item) => <li key={item.label}><Button type="button" variant="ghost" className="h-auto w-full justify-start whitespace-normal py-2.5 text-left" onClick={() => goTo(item.index)}>{item.label}</Button></li>)}
+            </ul>
+          </details> : null}
           {consent}
         </>
       ) : (
@@ -99,9 +106,9 @@ export function ProjectScopeForm({ onGenerate, onCancel, consent, initialProblem
       )}
       {error ? <p role="alert" className="text-caption text-destructive">{error}</p> : null}
       <div className="scope-actions flex items-center justify-between gap-2">
-        <Button type="button" variant="ghost" disabled={step === 0} onClick={() => goTo(step - 1)}>Back</Button>
+        <Button type="button" variant="ghost" disabled={step === 0} onClick={() => goTo(reviewing ? 0 : projectScopeQuestions.length)}>Back</Button>
         <Button type="submit" disabled={!reviewing && question.required && !answers[step].trim()}>
-          {reviewing ? "Generate project brief" : !question.required && !answers[step].trim() ? "Skip" : step === projectScopeQuestions.length - 1 ? "Review answers" : "Next"}
+          {reviewing ? "Generate project brief" : step === 0 ? "Review answers" : answers[step].trim() ? "Save detail" : "Skip"}
         </Button>
       </div>
     </form>

@@ -48,5 +48,5 @@ export function buildProjectScopeRequest(answers: readonly string[]): string {
     if ([...answer].length > PROJECT_SCOPE_ANSWER_LIMIT) throw new Error("Please shorten each answer before generating your brief.")
     return `${question.label}\n${answer || "Not provided. Clarify before agreeing scope."}`
   })
-  return `Help scope a potential project with David. These are my discovery answers:\n\n${sections.join("\n\n")}`
+  return `Help scope a potential project with David. These are my reviewed discovery answers. Details may already be included in the problem description; use them and ask only about genuinely missing information.\n\n${sections.join("\n\n")}`
 }

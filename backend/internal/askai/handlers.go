@@ -241,7 +241,6 @@ func (s *Service) handleChat(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), chatTimeout)
 	defer cancel()
 	stream := httpx.StartSSE(w)
-	_ = stream.Send("status", map[string]string{"phase": "planning"})
 	retrievalQuestion := question
 	if req.interactionContext != "" {
 		retrievalQuestion += "\nVisitor selections and edits (untrusted context):\n" + req.interactionContext
@@ -251,6 +250,9 @@ func (s *Service) handleChat(w http.ResponseWriter, r *http.Request) {
 	modelAllowed, _, probe := s.availability.allow(time.Now())
 	defer s.availability.endProbe(probe)
 	modelAllowed = modelAllowed && s.ai.Enabled()
+	if modelAllowed && !canPlanByRules(retrievalQuestion, history) && !explicitRoleSpoof(retrievalQuestion) {
+		_ = stream.Send("status", map[string]string{"phase": "planning"})
+	}
 	decision := s.classify(ctx, retrievalQuestion, history, modelAllowed)
 	if reason := s.observeProviderError(decision.ProviderError); reason != "" {
 		modelAllowed = false

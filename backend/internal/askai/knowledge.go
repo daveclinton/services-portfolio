@@ -3,6 +3,7 @@ package askai
 import (
 	"context"
 	_ "embed"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -17,7 +18,65 @@ import (
 // at the most relevant documents and to fill the citations event.
 
 //go:embed site_facts.md
-var siteFacts string
+var additionalSiteFacts string
+
+// Shared with lib/portfolio-data.ts: published identity, contacts and career
+// facts have one editable source for the website and the answer model.
+//
+//go:embed portfolio_facts.json
+var portfolioFactsJSON []byte
+
+var siteFacts = func() string {
+	published, err := renderPortfolioFacts(portfolioFactsJSON)
+	if err != nil {
+		panic(fmt.Errorf("embedded portfolio facts: %w", err))
+	}
+	return published + "\n\n" + strings.TrimSpace(additionalSiteFacts)
+}()
+
+func renderPortfolioFacts(data []byte) (string, error) {
+	var facts struct {
+		Site struct {
+			Name, LegalName, JobTitle, URL string
+			AlternateNames                 []string
+			Location                       struct{ City, Country string }
+		}
+		Email            struct{ Href string }
+		SocialLinks      []struct{ Label, Href string }
+		OtherProfiles    []string
+		OngoingRoleLabel string
+		BackgroundItems  []struct {
+			Company, Location, Arrangement, Start, End, Description string
+			Highlights                                              []string
+		}
+	}
+	if err := json.Unmarshal(data, &facts); err != nil {
+		return "", err
+	}
+	if facts.Site.Name == "" || facts.Site.URL == "" || !strings.HasPrefix(facts.Email.Href, "mailto:") || len(facts.BackgroundItems) == 0 {
+		return "", fmt.Errorf("published identity, email and roles are required")
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "# Site facts\n\n## Identity and contact\n\n- Name: %s (legal name %s; also %s).\n- Role: %s, based in %s, %s.\n- Website: %s (writing at /blog, work history at /experience).\n- Email: %s\n",
+		facts.Site.Name, facts.Site.LegalName, strings.Join(facts.Site.AlternateNames, ", "), facts.Site.JobTitle,
+		facts.Site.Location.City, facts.Site.Location.Country, facts.Site.URL, strings.TrimPrefix(facts.Email.Href, "mailto:"))
+	for _, link := range facts.SocialLinks {
+		fmt.Fprintf(&b, "- %s: %s\n", link.Label, link.Href)
+	}
+	for _, link := range facts.OtherProfiles {
+		fmt.Fprintf(&b, "- Profile / writing: %s\n", link)
+	}
+	b.WriteString("\n## Roles listed on the site\n\n")
+	for _, role := range facts.BackgroundItems {
+		end := firstNonEmpty(role.End, facts.OngoingRoleLabel)
+		label := uniqueTrimmed([]string{role.Company, role.Location, role.Arrangement, role.Start + " to " + end}, 4)
+		fmt.Fprintf(&b, "- %s: %s\n", strings.Join(label, ", "), role.Description)
+		for _, highlight := range role.Highlights {
+			fmt.Fprintf(&b, "  - %s\n", highlight)
+		}
+	}
+	return strings.TrimSpace(b.String()), nil
+}
 
 type knowledgeSnapshot struct {
 	text      string

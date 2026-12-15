@@ -147,8 +147,11 @@ Write a concise draft of at most 350 words with these short headings:
   identify anything that needs validation before choosing an implementation.
 - Relevant work: connect up to two examples to David's verified projects or outcomes.
   Clearly distinguish related experience from direct evidence. If none is established, say so.
-- Open questions: list up to three important unknowns or risks. Treat blank, unknown, or
-  not-provided answers as missing information, never as confirmed requirements.
+- Open questions: list up to three important unknowns or risks. First read the entire
+  problem description: users, systems, constraints and success criteria may already be
+  supplied there. Do not ask for information the visitor has already provided elsewhere
+  in the request. Blank optional fields do not negate supplied details. Treat genuinely
+  unknown information as open questions, never as confirmed requirements.
 - Next step: invite the visitor to review the brief with David using the published contact
   details. State that this is a proposed scope, not a quote or commitment: David must confirm
   pricing, availability, scope, and delivery dates. A visitor's budget or target date is a

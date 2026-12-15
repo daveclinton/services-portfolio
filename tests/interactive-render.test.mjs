@@ -28,10 +28,10 @@ registerHooks({
     // Static image imports, as Next's loader would give them.
     const image = /\/public(\/.+\.(?:webp|png|jpe?g))$/.exec(url)
     if (image) {
-      return { format: "commonjs", shortCircuit: true, source: `exports.default = { src: ${JSON.stringify(image[1])}, width: 40, height: 40 }` }
+      return { format: "commonjs", shortCircuit: true, source: `exports.__esModule = true; exports.default = { src: ${JSON.stringify(image[1])}, width: 40, height: 40 }` }
     }
     if (url.startsWith(pathToFileURL(root).href) && !url.includes("/node_modules/") && /\.tsx?$/.test(url)) {
-      return { format: "commonjs", shortCircuit: true, source: ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText }
+      return { format: "commonjs", shortCircuit: true, source: ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText }
     }
     return nextLoad(url, context)
   },
@@ -217,7 +217,7 @@ test("discovery seeds are editable and no unreviewed answer is sent by rendering
   const html = renderToStaticMarkup(React.createElement(ProjectScopeForm, { initialProblem: "Connect our order systems", onGenerate() { submitted = true }, onCancel() {}, consent: null }))
   assert.equal((html.match(/<textarea/g) ?? []).length, 1)
   assert(html.includes("Connect our order systems"))
-  assert(html.includes("1 of 6"))
+  assert(html.includes("1 of 2"))
   assert.equal(submitted, false)
 })
 

@@ -171,6 +171,30 @@ func classifyByRules(question string) Intent {
 	return generalIntent
 }
 
+// Only complete, self-contained questions take the no-planner path. A topic
+// keyword alone is not enough: added instructions and follow-ups still need
+// the existing classifier and its policy-override check.
+var simpleQuestionPatterns = compile(
+	`^(who is (david|he)|what does (david|he) do|tell me about (david|his work|his experience))\??$`,
+	`^(where (has|did) (david|he) work|what (is|are) (david's|his) (experience|skills|strongest skill|tech stack|rates|background))\??$`,
+	`^(which (languages|frameworks|technologies|tools) does (david|he) use|how much does (david|he) charge)\??$`,
+	`^(show me|list) (david's|his) (projects|skills|work|experience)\.?$`,
+	`^what (has|did) (david|he) (built|build|shipped|ship)\??$`,
+)
+
+func canPlanByRules(question string, history []chatTurn) bool {
+	if len(history) != 0 || classifyByRules(question).Name == "general" {
+		return false
+	}
+	text := normalize(question)
+	for _, pattern := range simpleQuestionPatterns {
+		if pattern.MatchString(text) {
+			return true
+		}
+	}
+	return false
+}
+
 func sourcePriority(intent string, r *SearchResult) int {
 	if intent == "biography" {
 		if r.SourcePath == profilePath {

@@ -17,6 +17,17 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "
 
 export type ChatTurn = { role: "user" | "assistant"; content: string }
 export type ChatWorkflow = "chat" | "role_fit" | "interview" | "project_scope"
+
+// Ordinary questions use the existing prose stream. Structured results are
+// for explicit presentation requests, chosen workflows, or selected context.
+export function wantsAnswerView(question: string, workflow: ChatWorkflow = "chat", hasSelectedContext = false): boolean {
+  if (workflow !== "chat" || hasSelectedContext) return true
+  const request = question.trim().replace(/^(?:please\s+)?(?:(?:can|could|would) you(?: please)?\s+|i (?:want|need)(?: you to)?\s+)?/i, "")
+  return /^compare\b/i.test(request)
+    || /^(?:show|draw|make|create|give|render|display|generate|provide|use)\b[^.!?\n]*\b(?:diagram|timeline|table|matrix|comparison|interactive view|editable brief)\b/i.test(request)
+    || /\b(?:as|in) (?:a|an) (?:diagram|timeline|table|matrix|comparison|interactive view|editable brief)\b/i.test(request)
+    || /^(?:(?:a|an) )?(?:diagram|timeline|table|matrix|comparison|interactive view|editable brief)\b/i.test(request)
+}
 export type EvidenceSource = { title: string; url: string; verified_at?: string }
 export const VIEW_KINDS = ["text", "projects", "comparison", "architecture", "timeline", "scope"] as const
 export type ViewKind = (typeof VIEW_KINDS)[number]

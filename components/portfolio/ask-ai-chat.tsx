@@ -37,6 +37,7 @@ import {
   viewTranscript,
   answerConversationText,
   historyThroughQuestion,
+  wantsAnswerView,
   type AnswerView,
   type ChatPhase,
   type ChatIntent,
@@ -274,7 +275,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
         conversationId: conversationIdRef.current ?? undefined,
         turnId: crypto.randomUUID(),
         workflow: selectedWorkflow,
-        interactive: true,
+        interactive: wantsAnswerView(history.at(-1)?.content ?? "", selectedWorkflow, Boolean(history.at(-1)?.interactionContext)),
         interactionContext: history.at(-1)?.interactionContext ?? "",
       })) {
         if (abortRef.current !== controller || controller.signal.aborted) break

@@ -27,8 +27,10 @@ ASKAI_TEST_DATABASE_URL='postgresql://...test-db...' go test ./internal/askai -r
 ```
 
 The production request harness keeps application policy separate from JSON
-reference data and model-derived retrieval hints, bounds planning to four
-seconds, and distinguishes successful, truncated, refused and broken streams.
+reference data and model-derived retrieval hints. Complete common first questions
+use deterministic rules and do not call the planner. Follow-ups, role requirements,
+selected context and additional instructions still use model planning, bounded
+to four seconds. The stream distinguishes successful, truncated, refused and broken replies.
 Cleanup locks expired parent rows and removes their turns before deleting them.
 Provider logs include the turn ID and first-token latency for diagnosis.
 The existing structured classifier also identifies policy-override attempts;
@@ -72,6 +74,43 @@ The server replaces detected repeated item choices and visitor-directed data
 requests with the same editable refinement questions used by the chat fallback.
 This catches the observed regression without another model call; it does not
 classify the meaning of every possible suggestion.
+
+## Simpler answer and discovery paths (December 2026)
+
+The site requests the existing prose stream for ordinary questions. Explicit
+format requests, selected workflows and follow-ups with selected result context
+retain structured answers and their evidence validation. The interactive cases
+below still opt in explicitly; the frontend routing tests cover the prose default.
+
+Project discovery now goes from one problem description to review. Visitors may
+add optional details one question at a time, then return to review. Supplied
+details in the description remain part of the request even if optional fields
+are blank. Fixed workflow guidance tells the model not to ask for them again;
+the form does not try to infer facts from free text. This extends the existing
+[Typeform branching approach](https://help.typeform.com/hc/en-us/articles/360029116392-What-is-branching-logic).
+
+Published identity, contacts and career entries are loaded from
+`internal/askai/portfolio_facts.json` by both Go and `lib/portfolio-data.ts`.
+`site_facts.md` now holds only supplementary context and implementation details.
+The canonical rates evidence record remains authoritative for rates.
+
+Before reducing hybrid retrieval, run the same local cases with both modes:
+
+```bash
+python3 evals/ask.py http://127.0.0.1:8080 evals/questions.txt --mode hybrid --json
+python3 evals/ask.py http://127.0.0.1:8080 evals/questions.txt --mode structured --json
+python3 evals/ask.py http://127.0.0.1:8080 evals/guardrails.json --mode structured --json
+python3 evals/ask.py http://127.0.0.1:8080 evals/interactive.json --mode structured --json
+```
+
+Compare first-token latency, factual support, source relevance and all case
+assertions. Keep hybrid retrieval unless the simpler mode preserves useful
+evidence. No live comparison was run for this revision: the local PostgreSQL
+and Docker services were unavailable. Offline suites and a production-mode
+Webpack build with bundled content passed. Final Turbopack and live-content
+rechecks hit environment port/DNS restrictions; no project build configuration
+or environment file was changed. No new latency or model-quality improvement
+is claimed.
 
 The November 2026 usability revision passed all seven interactive cases locally
 with gpt-4.1-mini, lexical retrieval and email alerts disabled. Summaries ranged

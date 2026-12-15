@@ -18,6 +18,14 @@ class AnswerHarnessTests(unittest.TestCase):
         self.assertTrue(result["passed"])
         self.assertIsNotNone(result["first_token_ms"])
 
+    def test_retrieval_comparison_sends_the_selected_mode(self):
+        stream = 'event: delta\ndata: {"text":"Answer"}\n\nevent: done\ndata: {"finish_reason":"stop"}\n\n'
+        for mode in ("structured", "hybrid"):
+            with patch("urllib.request.urlopen", return_value=io.BytesIO(stream.encode())) as request:
+                result = evaluate("http://127.0.0.1:8080", {"name": "comparison", "mode": mode, "messages": [{"role": "user", "content": "Who is David?"}]})
+            self.assertTrue(result["passed"])
+            self.assertEqual(json.loads(request.call_args.args[0].data)["mode"], mode)
+
     def test_partial_stream_is_a_failure(self):
         result = self.run_case('event: delta\ndata: {"text":"Partial"}\n\n')
         self.assertFalse(result["passed"])

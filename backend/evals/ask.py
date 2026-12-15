@@ -15,6 +15,8 @@ def evaluate(base, case):
                "interactive": case.get("interactive", False),
                "interactionContext": case.get("interaction_context", ""),
                "conversationId": str(uuid.uuid4()), "turnId": str(uuid.uuid4())}
+    if "mode" in case:
+        payload["mode"] = case["mode"]
     request = urllib.request.Request(base.rstrip("/") + "/ask-ai/chat", data=json.dumps(payload).encode(),
                                      headers={"Content-Type": "application/json"})
     started = time.monotonic()
@@ -106,6 +108,7 @@ def main():
     parser.add_argument("base_url")
     parser.add_argument("cases")
     parser.add_argument("--json", action="store_true", help="print machine-readable results")
+    parser.add_argument("--mode", choices=("structured", "semantic", "hybrid"), help="compare retrieval modes using the same cases")
     args = parser.parse_args()
     if urllib.parse.urlparse(args.base_url).hostname not in ("localhost", "127.0.0.1", "::1"):
         parser.error("use a local API with alert emails disabled; production conversations must not be used for evals")
@@ -117,6 +120,8 @@ def main():
                      for line in source if (question := line.strip())]
     if not cases:
         parser.error("at least one evaluation case is required")
+    if args.mode:
+        cases = [{**case, "mode": args.mode} for case in cases]
     results = [evaluate(args.base_url, case) for case in cases]
     if args.json:
         print(json.dumps({"passed": all(result["passed"] for result in results), "results": results}, indent=2))

@@ -1,8 +1,28 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { AiApiError, CHAT_LIMITS, historyThroughQuestion, prepareChatMessages, streamChat } from "../lib/ai-client.ts"
+import { AiApiError, CHAT_LIMITS, historyThroughQuestion, prepareChatMessages, streamChat, wantsAnswerView } from "../lib/ai-client.ts"
 
 const question = [{ role: "user", content: "What has David built?" }]
+
+test("ordinary replies stay prose while requested formats and active briefs retain structured views", async (t) => {
+  for (const question of ["Who is David?", "What has he built?", "How much does he charge?", "Does he work with database tables?", "What is his experience in table design?", "Can David draw a diagram?"]) {
+    assert.equal(wantsAnswerView(question), false, question)
+  }
+  for (const question of ["Show a timeline of his career", "Draw this assistant's architecture diagram", "Compare his Go and Rust experience", "Give me a table of requirements", "Show an interactive view of the projects", "Could you please draw a diagram?", "I need a timeline of his career", "Explain his career in a table"]) {
+    assert.equal(wantsAnswerView(question), true, question)
+  }
+  assert(wantsAnswerView("Refine the release", "project_scope"))
+  assert(wantsAnswerView("Assess this role", "role_fit"))
+  assert(wantsAnswerView("Ask interview questions", "interview"))
+  assert(wantsAnswerView("Explain this selection", "chat", true))
+  let payload
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    payload = JSON.parse(options.body)
+    return new Response(wire("delta", { text: "A plain answer." }) + wire("done", { finish_reason: "stop" }))
+  })
+  await collect({ messages: question, interactive: wantsAnswerView(question[0].content) })
+  assert.equal(payload.interactive, false)
+})
 const wire = (event, payload) => `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`
 async function collect(options) {
   const events = []

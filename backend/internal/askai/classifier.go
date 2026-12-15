@@ -142,6 +142,10 @@ func (s *Service) classify(ctx context.Context, question string, history []chatT
 		fallback.Source = "rules"
 		return fallback
 	}
+	if canPlanByRules(question, history) {
+		fallback.Source, fallback.Confidence = "rules", 1
+		return fallback
+	}
 	if !s.ai.Enabled() || !allowModel {
 		return fallback
 	}
