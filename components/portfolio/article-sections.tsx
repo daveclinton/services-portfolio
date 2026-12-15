@@ -1,39 +1,26 @@
-import { Children, isValidElement, type ReactNode } from "react"
-import Link from "next/link"
-import { ArrowLeft, ArrowUp } from "lucide-react"
-import { Signals, type SignalItem } from "@/components/portfolio/signals"
+import { Children, cloneElement, isValidElement, type ReactNode } from "react"
+import { cn } from "@/lib/utils"
 
-// The MDX plugin supplies one section per h2, with the original content intact.
-// Reuse Home's native disclosures, numbering and next control on one page color.
+type SectionProps = { id: string; className?: string; "data-section-title": string; "data-section-lead"?: boolean | string; children?: ReactNode }
+
+// Ghost's continuous article: a lead, visible headings and uninterrupted text.
+// Keep the original section anchors and optional content, without reader state.
 export function ArticleSections({ id, children }: { id: string; children: ReactNode }) {
-  const items: SignalItem[] = []
-  for (const child of Children.toArray(children)) {
-    if (!isValidElement<{ id: string; "data-section-title": string; children?: ReactNode }>(child)) continue
-    items.push({
-      slug: child.props.id,
-      title: child.props["data-section-title"],
-      // Elements made here reach the client component Signals as data, and
-      // React's development build asks each of them, and the MDX nodes that
-      // arrive as a plain array, for a key.
-      body: <div key={child.props.id} className="blog-prose">{Children.toArray(child.props.children)}</div>,
-    })
-  }
+  const sections = Children.toArray(children)
+  const anchors = new Set(sections.flatMap((child) => isValidElement<SectionProps>(child) ? [child.props.id] : []))
 
-  return (
-    <Signals
-      id={id}
-      items={items}
-      listPath=""
-      basePath=""
-      addressMode="hash"
-      changeTone={false}
-      advanceOnScroll
-      // On a phone the links become arrows, leaving room for the section being
-      // read; their words stay for screen readers and come back on wider screens.
-      footer={<ul key="links">
-        <li><Link href="/blog"><ArrowLeft className="signals-bar-icon" aria-hidden="true" /><span className="signals-bar-text">All writing</span></Link></li>
-        <li><a href="#top"><ArrowUp className="signals-bar-icon" aria-hidden="true" /><span className="signals-bar-text">Back to top</span></a></li>
-      </ul>}
-    />
-  )
+  return <div id={id} className="blog-prose">
+    {sections.map((child, index) => {
+      if (!isValidElement<SectionProps>(child) || !child.props["data-section-title"]) return child
+      const legacyAnchor = String(index).padStart(2, "0")
+      return cloneElement(child, { className: cn(child.props.className, "scroll-mt-24") },
+        <h2 className={child.props["data-section-lead"] ? "sr-only" : undefined}>
+          {/* Older numeric links remain native anchors; no JS is needed to open content. */}
+          {!anchors.has(legacyAnchor) ? <span id={legacyAnchor} className="sr-only scroll-mt-24" aria-hidden="true" /> : null}
+          {child.props["data-section-title"]}
+        </h2>,
+        Children.toArray(child.props.children),
+      )
+    })}
+  </div>
 }

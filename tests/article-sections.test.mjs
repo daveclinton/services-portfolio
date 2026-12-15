@@ -28,6 +28,8 @@ test("article grouping preserves imports, exports, intro, nested headings, and r
   assert.equal(sectionSlug(wrapper), "article-example")
   assert.deepEqual(wrapper.children.map(sectionSlug), ["introduction", "build-something", "build-something-2"])
   assert.deepEqual(wrapper.children[0].children, [intro])
+  assert(wrapper.children[0].attributes.some((attribute) => attribute.name === "data-section-lead"))
+  assert(!wrapper.children[1].attributes.some((attribute) => attribute.name === "data-section-lead"))
   assert.deepEqual(wrapper.children[1].children, [code, nested, visual])
 })
 
@@ -43,7 +45,7 @@ test("articles without h2 headings remain a single intact section and other MDX 
   assert.deepEqual(other, original)
 })
 
-test("every existing article compiles into numbered sections without dropping original nodes", async () => {
+test("every existing article compiles into anchored sections without dropping original nodes", async () => {
   const directory = new URL("../content/blog/", import.meta.url)
   for (const name of (await readdir(directory)).filter((name) => name.endsWith(".mdx"))) {
     const source = await readFile(new URL(name, directory), "utf8")

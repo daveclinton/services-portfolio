@@ -28,7 +28,7 @@ function widget(source: string) {
   return null
 }
 
-// One section per h2, as the public reader numbers them.
+// One anchored section per h2, shared by the public reader and live preview.
 export function splitSections(markdown:string) {
   const sections:{title:string;id:string;markdown:string;lead?:boolean}[]=[]
   const used=new Set<string>()
@@ -59,7 +59,7 @@ export const PostMarkdown=memo(function PostMarkdown({markdown}:{markdown:string
 })
 
 export function PublishedPostContent({slug,markdown}:{slug:string;markdown:string}) {
-  return <ArticleSections id={`article-${slug}`}>{splitSections(markdown).map((section)=><section key={section.id} id={section.id} data-section-title={section.title}>
+  return <ArticleSections id={`article-${slug}`}>{splitSections(markdown).map((section)=><section key={section.id} id={section.id} data-section-title={section.title} data-section-lead={section.lead || undefined}>
     <PostMarkdown markdown={section.markdown}/>
   </section>)}</ArticleSections>
 }

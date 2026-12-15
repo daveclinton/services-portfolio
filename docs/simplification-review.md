@@ -2,6 +2,16 @@
 
 Reviewed on 15 December 2026.
 
+## Follow-up: blog reading
+
+The blog reader now follows [Ghost's continuous article approach](https://ghost.org/changelog/6/): a return link, title, description and reading metadata, followed by visible article text and headings. The existing page column, serif font, article header, prose styles and theme are reused. No new colors, sizing values, design tokens or dependencies were introduced.
+
+Article sections no longer require opening, auto-fold while scrolling, or show portraits, numbers and a fixed reading bar. Named section links and older numeric anchors still work as native links, using the existing header-clearance spacing. An automatically generated Introduction heading is hidden visually; an authored Introduction heading remains visible. Nested optional study material, code, tables, images and interactive widgets are preserved.
+
+The editor's live view and private draft preview use the same continuous reader. Home, bookmarks and experience retain their numbered lists. The blog index still opens articles directly.
+
+Validation uses the frontend tests, changed-file lint, an offline production-mode build, and checks of all 14 bundled article pages. The browser access host was unavailable, so no screenshot or visual/mobile interaction check is claimed. The page-by-page record below describes the earlier general simplification pass.
+
 The review covers every page component, all generated public routes, and the private desk components and states. The public numbered layout, existing typography, colors, spacing, icons, and components remain the source of truth. No dependencies or design tokens were added.
 
 ## What changed

@@ -494,15 +494,25 @@ test("an article's reader bar names the section being read, and other lists do n
   assert(!render({ initial: 1 }).includes("signals-current"), "Home, Writing and Experience keep their bar as it is")
 })
 
-test("articles reuse the closed numbered list and preserve rich section content", () => {
+test("articles render visible text and headings with native anchors and preserve optional content", () => {
   const html = renderToStaticMarkup(React.createElement(ArticleSections, { id: "article-example" }, [
-    React.createElement("section", { key: "intro", id: "introduction", "data-section-title": "Introduction" }, React.createElement("p", null, "Original introduction")),
+    React.createElement("section", { key: "intro", id: "introduction", "data-section-title": "Introduction", "data-section-lead": true }, React.createElement("p", null, "Original introduction")),
     React.createElement("section", { key: "content", id: "example", "data-section-title": "An example" }, React.createElement("pre", null, React.createElement("code", null, "const amount = 42")), React.createElement("details", null, React.createElement("summary", null, "Study units"), "Supporting material")),
   ]))
-  assert.equal((html.match(/name="article-example"/g) ?? []).length, 2)
-  assert(!/<details\b[^>]*\bopen(?:=|\s|>)/.test(html))
-  for (const value of ["00.", "01.", "Original introduction", "const amount = 42", "Study units", "Supporting material", "All writing", "Next: Introduction"]) assert(html.includes(value))
-  assert(html.includes('id="example"'))
+  assert.equal((html.match(/<details\b/g) ?? []).length, 1, "only the authored optional study disclosure remains")
+  for (const value of ["Original introduction", "const amount = 42", "Study units", "Supporting material", 'id="example"', 'id="introduction"', 'id="00"', 'id="01"']) assert(html.includes(value))
+  assert(html.includes('<h2 class="sr-only">'), "the generated lead heading does not interrupt the introduction")
+  assert(html.includes("An example</h2>"))
+  assert.match(html, /<section id="example"[^>]*class="scroll-mt-24"/, "native section links clear the site header")
+  assert(!html.includes("signals-"), "no numbered controls, portrait or sticky reader bar")
+  assert(!html.includes("<script"), "article text needs no script to become visible")
+})
+
+test("authored introduction headings stay visible and numeric section IDs are not duplicated", () => {
+  const html = renderToStaticMarkup(React.createElement(PublishedPostContent, { slug: "introduction-heading", markdown: "## Introduction\n\nThe actual introduction.\n\n## 00\n\nA numeric heading." }))
+  assert.match(html, /<h2>.*Introduction<\/h2>/)
+  assert.equal((html.match(/id="00"/g) ?? []).length, 1)
+  assert(!html.includes('<h2 class="sr-only">'))
 })
 
 test("database articles retain sections, tables and trusted imported widgets without evaluating arbitrary MDX",()=>{
@@ -517,13 +527,13 @@ test("database articles retain sections, tables and trusted imported widgets wit
  assert(modelHtml.includes("Artificial Intelligence Applications"))
 })
 
-test("article section links and selections preserve the page color while other lists still change it", () => {
-  const article = ArticleSections({ id: "article-example", children: [
-    React.createElement("section", { key: "intro", id: "introduction", "data-section-title": "Introduction" }, "Intro"),
-    React.createElement("section", { key: "example", id: "example", "data-section-title": "Example" }, "Body"),
-  ] })
+test("hash-linked disclosures preserve or change the page color as configured", () => {
+  const list = { id: "example", items: [
+    { slug: "introduction", title: "Introduction", body: "Intro" },
+    { slug: "example", title: "Example", body: "Body" },
+  ], listPath: "", basePath: "", footer: null, addressMode: "hash", changeTone: false }
   const source = ts.transpileModule(readFileSync(new URL("../components/portfolio/signals.tsx", import.meta.url), "utf8"), { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
-  for (const props of [article.props, { ...article.props, changeTone: undefined }]) {
+  for (const props of [list, { ...list, changeTone: undefined }]) {
     const effects = [], colors = [], saved = [], addresses = []
     const exports = {}
     const location = { hash: "#introduction", href: "https://example.com/blog/example#introduction" }
@@ -694,29 +704,31 @@ test("the draft preview page uses the public article layout and says it is a pre
   assert(html.includes('class="preview-banner"'))
   assert(html.includes('role="status" class="preview-banner">Preview</p>'))
   assert(!html.includes("Unpublished draft"), "loading does not guess the publication status")
-  assert(html.includes('class="page numbered"'))
+  assert(html.includes('class="page"'))
   assert(html.includes('aria-label="Loading preview"'))
 })
 
-test("the live view is the blog's article in the desk's colours, with sections closed until opened", () => {
+test("the live view reuses the continuous public article in the desk's colours", () => {
   const { LiveArticle } = require("../components/portfolio/live-article.tsx")
   const { PathnameContext } = require("next/dist/shared/lib/hooks-client-context.shared-runtime.js")
   const html = renderToStaticMarkup(React.createElement(PathnameContext.Provider, { value: "/admin/posts" }, React.createElement(LiveArticle, { subject: "A title", description: "What a bubble is.", date: "2026-11-26", markdown: "Opening line.\n\n## First part\n\nBody with **bold**.\n\n```portfolio-widget\n{\"name\":\"YouTubePreview\",\"props\":{\"videoId\":\"dQw4w9WgXcQ\",\"title\":\"A talk\"}}\n```" })))
   assert(html.includes('aria-label="Live view"'))
   assert(html.includes('class="page live-page"'), "the article layout without the blog's page tone")
   assert(!html.includes("numbered"), "no blog colour class")
-  assert.match(html, /<h1 class="font-bold">A title<\/h1>/)
+  assert.match(html, /<h1>A title<\/h1>/)
+  assert(html.includes('class="blog-post-header"'))
   assert(html.includes("November 26, 2026"))
   assert(html.includes("What a bubble is."), "the summary shows under the title")
-  assert.match(html, /00\.<\/span> <h2>Introduction<\/h2>/, "numbered from 00, exactly like the blog")
-  assert.match(html, /01\.<\/span> <h2>First part<\/h2>/)
-  assert(!html.includes("<details open"), "sections start closed, as on the blog")
-  assert.equal((html.match(/<details name="live-article"/g) ?? []).length, 2, "one open at a time, as on the blog")
+  assert(html.includes("First part</h2>"))
+  assert(html.includes("Opening line."))
+  assert(html.includes("<strong>bold</strong>"))
+  assert(html.includes('id="first-part"'))
+  assert(!html.includes("<details"), "reading does not require opening sections")
   assert(!html.includes("signals-dot"), "the embedded preview omits the next-section control")
   assert(!html.includes("signals-bar"), "the preview has no empty navigation footer")
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8")
   assert(!css.includes("live-tone"), "no blog tone in the desk")
-  assert.match(css, /\.admin-live-preview \.live-page \.signals \{\s*font-size: clamp\(1\.125rem, 4\.2cqi, 2\.05rem\);/)
+  assert.match(css, /\.admin-live-preview \.live-page \{[^}]*@apply font-serif;/)
   assert.match(css, /@container write \(min-width: 56rem\)/)
 })
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
+import Link from "next/link"
 import { formatPostDate, getPostContent, getPosts } from "@/lib/blog"
 import { SiteNav } from "@/components/portfolio/site-nav"
 import { site } from "@/lib/portfolio-data"
@@ -55,7 +56,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
   }
 
   return (
-    <div className="page numbered" id="top">
+    <div className="page" id="top">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
@@ -64,19 +65,21 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
 
       <main id="content">
         <article className="blog-post">
-          <header className="signals">
-            <h1 className="font-bold">{post.title}</h1>
-            <p className="signal-meta mt-4">
+          <header className="blog-post-header">
+            <Link href="/blog" className="post-meta">Back to blog</Link>
+            <h1>{post.title}</h1>
+            {post.description ? <p className="post-description">{post.description}</p> : null}
+            <p className="post-meta mt-4">
               <time dateTime={post.date}>{formatPostDate(post.date)}</time> ·{" "}
               {post.readingMinutes} min read
             </p>
-            {post.description ? <p className="signal-meta mt-4">{post.description}</p> : null}
           </header>
 
           <Content />
 
-          <footer className="blog-post-footer">
+          <footer className="blog-post-footer flex flex-col gap-6">
             <NewsletterSignup />
+            <Link href="/blog">Back to blog</Link>
           </footer>
         </article>
       </main>

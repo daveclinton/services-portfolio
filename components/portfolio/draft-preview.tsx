@@ -38,7 +38,7 @@ export function DraftPreview({ id }: { id: string }) {
 
   return <>
     <p role="status" className="preview-banner">Preview{draft ? ` · ${draft.published_revision ? draft.published_revision === draft.revision ? "Published version" : "Unpublished changes" : "Unpublished draft"}. Updates when saved.` : ""}</p>
-    <div className="page numbered" id="top">
+    <div className="page" id="top">
     <SiteNav />
     <main id="content">
       {state.status === "loading" ? <div role="status" aria-label="Loading preview" className="flex flex-col gap-4"><Skeleton className="h-10 w-3/4" /><Skeleton className="h-4 w-40" /><Skeleton className="h-64 w-full" /></div> : null}
@@ -47,10 +47,11 @@ export function DraftPreview({ id }: { id: string }) {
         {state.signIn ? <Link href={studioSignInHref(previewPath(id))}>Sign in</Link> : <button type="button" className="w-fit underline" onClick={() => { setState({ status: "loading" }); setAttempt((value) => value + 1) }}>Try again</button>}
       </div> : null}
       {draft ? <article className="blog-post">
-        <header className="signals">
-          <h1 className="font-bold">{draft.subject || "Untitled post"}</h1>
-          <p className="signal-meta mt-4"><time dateTime={date}>{formatPostDate(date)}</time> · {minutes} min read</p>
-          {draft.description ? <p className="signal-meta mt-4">{draft.description}</p> : null}
+        <header className="blog-post-header">
+          <Link href="/blog" className="post-meta">Back to blog</Link>
+          <h1>{draft.subject || "Untitled post"}</h1>
+          {draft.description ? <p className="post-description">{draft.description}</p> : null}
+          <p className="post-meta mt-4"><time dateTime={date}>{formatPostDate(date)}</time> · {minutes} min read</p>
         </header>
         {draft.markdown.trim() ? <PublishedPostContent slug={draft.slug || "preview"} markdown={draft.markdown} /> : <p>Nothing written yet.</p>}
         <footer className="blog-post-footer"><NewsletterSignup /></footer>
