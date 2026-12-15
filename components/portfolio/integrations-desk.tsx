@@ -52,7 +52,7 @@ export function IntegrationsDesk() {
     try {
       const saved = await studioConnectPaystack(session.csrf, key.trim())
       setPaystack(saved)
-      toastManager.add({ title: "Paystack connected", description: `Your /paid page now confirms payments with your ${saved.mode} key.`, type: "success" })
+      toastManager.add({ title: "Paystack connected", description: `Payments are now verified with your ${saved.mode} key.`, type: "success" })
       close()
     } catch (failure) {
       setProblem(failure instanceof Error ? failure.message : "Couldn’t connect Paystack.")
@@ -63,7 +63,7 @@ export function IntegrationsDesk() {
     setBusy(true)
     try {
       setPaystack(await studioDisconnectPaystack(session.csrf))
-      toastManager.add({ title: "Paystack disconnected", description: "Your /paid page shows a plain thank you until you connect again.", type: "success" })
+      toastManager.add({ title: "Paystack disconnected", description: "Payment verification is paused until you connect again.", type: "success" })
     } catch (failure) {
       toastManager.add({ title: "Couldn’t disconnect Paystack", description: failure instanceof Error ? failure.message : "Please try again.", type: "error" })
     } finally { setBusy(false); setConfirming(false) }

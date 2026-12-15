@@ -7,7 +7,7 @@ import test from "node:test"
 import vm from "node:vm"
 import ts from "typescript"
 
-function signup() {
+function signup(props = {}) {
   const slots = [], effects = [], host = new Map(), events = []
   let cursor = 0, tree, nodes = [], pending = []
   const requests = []
@@ -20,7 +20,11 @@ function signup() {
       return [slots[index], (value) => { slots[index] = typeof value === "function" ? value(slots[index]) : value }]
     },
     useRef(initial) { const index = cursor++; return slots[index] ??= { current: initial } },
-    useCallback(callback) { cursor++; return callback },
+    useCallback(callback, dependencies) {
+      const index = cursor++, previous = slots[index]
+      if (!previous || dependencies.some((value, i) => value !== previous.dependencies[i])) slots[index] = { callback, dependencies }
+      return slots[index].callback
+    },
     useEffect(callback, dependencies) {
       const index = cursor++, previous = effects[index]
       if (!previous || dependencies.some((value, i) => value !== previous[i])) pending.push(callback)
@@ -46,7 +50,7 @@ function signup() {
   vm.runInNewContext(source, { exports, require(name) { assert(name in modules, name); return modules[name] }, FormData })
   function render() {
     cursor = 0; pending = []; nodes = []
-    tree = exports.NewsletterSignup({})
+    tree = exports.NewsletterSignup(props)
     const seen = new Set()
     const visit = (node) => {
       if (!node || typeof node !== "object") return
@@ -81,6 +85,36 @@ function signup() {
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve))
+
+test("the dedicated signup starts at the email question and still requires review", async () => {
+  const ui = signup({ startOpen: true })
+  assert(ui.input(), "email is available without a Subscribe tap")
+  assert.deepEqual(ui.events, ["availability"], "opening the page does not force keyboard focus")
+  assert.equal(ui.button("Back to blog").props.render.props.href, "/blog")
+  ui.type("reader@example.com")
+  assert.equal(ui.requests.length, 1, "typing does not repeat the availability request")
+  assert.equal(ui.button("Next").props.disabled, true)
+  ui.requests[0](true)
+  await settle(); ui.render()
+  assert.equal(ui.button("Next").props.disabled, false)
+  await ui.submit()
+  assert(ui.button("Subscribe"), "Next reviews the email without sending it")
+  ui.click("Back")
+  assert.equal(ui.input().props.value, "reader@example.com")
+  assert.equal(ui.input().props.disabled, false)
+  assert.equal(ui.events.at(-1), "focus:input")
+})
+
+test("the dedicated signup keeps retry and a way back when unavailable", async () => {
+  const ui = signup({ startOpen: true })
+  ui.requests[0](false)
+  await settle(); ui.render()
+  assert.equal(ui.input(), undefined)
+  assert.equal(ui.button("Back to blog").props.render.props.href, "/blog")
+  ui.click("Try again")
+  assert(ui.input())
+  assert.deepEqual(ui.events.slice(-2), ["focus:input", "availability"])
+})
 
 test("Subscribe reveals and focuses an enabled email field before availability resolves", async () => {
   const ui = signup()

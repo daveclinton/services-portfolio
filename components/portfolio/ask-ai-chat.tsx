@@ -701,7 +701,7 @@ export function AskAiChat({ embedded = false, suggestedQuestion }: { embedded?: 
 
   const overlays = (
     <>
-      <SiteMenu open={menuOpen} onOpenChange={setMenuOpen} onNewChat={newChat} onChooseGroup={(groupId) => openTasks(groupId)} />
+      <SiteMenu open={menuOpen} onOpenChange={setMenuOpen} onNewChat={newChat} />
       {sourcesSheet}
       {/* ChatGPT's "+" opens a bottom sheet of tools; here it holds the tasks. */}
       <Drawer open={tasksOpen} onOpenChange={setTasksOpen} swipeDirection="down" showSwipeHandle>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { email } from "@/lib/portfolio-data"
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -13,71 +14,67 @@ export default function PrivacyPage() {
       <header className="page-header">
         <h1>Your privacy</h1>
         <p>
-          How email notes and <Link href="/ask-ai">Ask AI</Link> handle what you choose to share.
+          How the newsletter and <Link href="/ask-ai">Ask AI</Link> use your information.
         </p>
       </header>
 
       <div className="blog-prose">
         <section>
-          <h2>Email notes</h2>
-          <p>When you choose Keep me posted, the portfolio checks your subscription status in its own database and, when needed, sends a confirmation email through Sendy. Existing newsletter members do not receive another confirmation, and signup preserves opt-out and blocked-email preferences. You join the newsletter list after confirming. This consent is separate from Ask AI conversation storage.</p>
-          <p>The portfolio stores the subscriber list, confirmation records, and unsubscribe status in its own PostgreSQL database. Sendy receives your address and email content to deliver messages and manage delivery-related suppression. Your address is used for occasional notes from David. Each newsletter includes an unsubscribe link. Unsubscribing stops future newsletters; an opt-out record remains in the portfolio database to respect that choice.</p>
-          <p>The signup endpoint uses temporary, hashed network and email identifiers to limit repeated requests. Email addresses are not added to conversation records or application request logs. For an access or deletion request, use the contact link on the homepage.</p>
+          <h2>Newsletter</h2>
+          <p>Subscribe to receive occasional emails from David. If you’re new to the list, Sendy sends a confirmation email. You join after confirming. Existing subscribers do not receive another confirmation. Signup respects previous opt-outs and blocked addresses.</p>
+          <p>This site stores subscription, confirmation, and unsubscribe records. Sendy receives your address and email content to deliver messages and handle delivery blocks. Every newsletter has an unsubscribe link. An opt-out record is kept so you do not receive future newsletters.</p>
+          <p>Temporary, hashed network and email identifiers help limit repeated signup requests. Your email address is not added to chat records or application request logs. Newsletter consent is separate from Ask AI.</p>
         </section>
         <section>
-          <h2>Conversation storage and consent</h2>
+          <h2>Ask AI</h2>
           <p>
-            To use Ask AI, you must select the consent checkbox before sending a question. Your
-            questions and the assistant&apos;s responses are then stored for 30 days so I can review
-            answer quality and improve the feature. You can choose not to use Ask AI if you do not
-            want the conversation stored.
+            Sending a message means you agree to have your questions and the assistant&apos;s
+            answers stored for 30 days to review and improve answer quality. If you do not
+            want your conversation stored, do not send a message.
           </p>
           <p>
-            Interactive answer views, selected projects, and saved brief edits are kept in this
-            browser tab. When you send a follow-up, the selected context or reviewed brief is
-            included with your question, processed by the assistant, and stored under the same
-            30-day policy. Unsaved edits are not included. Clear context stops including that
-            selection in future questions; it does not delete questions already stored.
+            Selected projects and saved brief edits stay in this browser tab. When you send a
+            follow-up, the selected context or reviewed brief is sent with it and stored for
+            the same 30 days. Unsaved edits are not sent. Choose Remove above the message box
+            to leave a selection out of future questions. This does not delete earlier questions.
           </p>
         </section>
 
         <section>
           <h2>Technical information</h2>
           <p>
-            Stored records include a random conversation identifier, timestamps, response
-            status, broad device type, browser family, and operating-system family. The raw IP
-            address and complete browser user-agent string are not stored. A one-way network hash
-            that changes each day is retained for short-term abuse and quality analysis.
+            Chat records include a random conversation ID, timestamps, response status, and
+            broad device, browser, and operating system types. Raw IP addresses and complete
+            browser identification strings are not stored. A network hash that changes daily
+            is kept briefly to help detect abuse and review quality.
           </p>
         </section>
 
         <section>
           <h2>Service providers</h2>
           <p>
-            Conversation text is processed by OpenAI to generate the assistant&apos;s response. A short question and answer preview
-            may be sent through Sendy in a private notification when a successful conversation
-            indicates hiring, pricing, or contact interest. Greetings, ordinary browsing, and
-            unsuccessful responses do not trigger these notifications under the default policy. These
-            services process the conversation only as part of operating and improving Ask AI.
+            OpenAI processes your messages to generate answers. If a successful conversation
+            suggests hiring, pricing, or contact interest, a short question and answer preview
+            may be sent through Sendy as a private notification. Greetings, ordinary browsing,
+            and failed answers do not trigger this under the default policy. These services
+            process the conversation to operate and improve Ask AI.
           </p>
         </section>
 
         <section>
-          <h2>Please avoid private information</h2>
+          <h2>Keep private information out of chats</h2>
           <p>
-            Conversation text may contain personal information if you type it. Do not submit
-            passwords, contact details, health information, financial information, or anything
-            else you consider private.
+            Do not send passwords, contact details, health or financial information, or
+            anything else you consider private.
           </p>
         </section>
 
         <section>
-          <h2>Retention and control</h2>
+          <h2>Access and deletion</h2>
           <p>
-            Conversations expire after 30 days. You can clear the consent checkbox to prevent
-            another question from being sent and stored. For an access or deletion request, use
-            the contact link on the homepage and include the approximate date and content of the
-            conversation so it can be located.
+            Conversations expire after 30 days. To request access to or deletion of your
+            subscription or chat data, <a href={email.href}>email David</a>. For a chat, include
+            its approximate date and what you asked so it can be found.
           </p>
         </section>
       </div>

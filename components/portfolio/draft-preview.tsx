@@ -37,7 +37,7 @@ export function DraftPreview({ id }: { id: string }) {
   const date = new Date().toISOString().slice(0, 10)
 
   return <>
-    <p role="status" className="preview-banner">Preview · {draft?.published_revision && draft.published_revision === draft.revision ? "Matches the published version" : "Not published yet"}. It updates when the editor saves.</p>
+    <p role="status" className="preview-banner">Preview{draft ? ` · ${draft.published_revision ? draft.published_revision === draft.revision ? "Published version" : "Unpublished changes" : "Unpublished draft"}. Updates when saved.` : ""}</p>
     <div className="page numbered" id="top">
     <SiteNav />
     <main id="content">

@@ -454,6 +454,34 @@ test("shared lists start completely closed and the next control starts at item z
   }
 })
 
+test("linked numbered rows open their destination without a disclosure or next-section control", () => {
+  const html = renderToStaticMarkup(React.createElement(Signals, {
+    id: "writing", listPath: "/blog", basePath: "/writing", showNext: false, footer: "Contact",
+    items: [
+      { slug: "article", title: "An article", href: "/blog/article", body: null },
+      { slug: "follow-along", title: "Subscribe by email", href: "/subscribe", body: null },
+    ],
+  }))
+  assert.match(html, /href="\/blog\/article"[^>]*>.*00\..*<h2>An article<\/h2>/)
+  assert.match(html, /href="\/subscribe"/)
+  assert(!html.includes("<details"))
+  assert(!html.includes("signals-dot"))
+})
+
+test("older writing links go straight to their current destination", async () => {
+  const source = ts.transpileModule(readFileSync(new URL("../app/writing/[slug]/page.tsx", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText
+  const exports = {}
+  const modules = {
+    "next/navigation": require("next/navigation"),
+    "@/lib/blog": { getPosts: async () => [{ slug: "an-article", title: "An article" }] },
+    "@/lib/section": { sectionMetadata: (value) => value },
+  }
+  vm.runInNewContext(source, { exports, require: (name) => { assert(name in modules, name); return modules[name] } })
+  for (const [slug, target] of [["bookmarks", "/bookmarks"], ["follow-along", "/subscribe"], ["an-article", "/blog/an-article"], ["missing", "/blog"]]) {
+    await assert.rejects(() => exports.default({ params: Promise.resolve({ slug }) }), (error) => error.digest?.includes(`;${target};`))
+  }
+})
+
 test("an article's reader bar names the section being read, and other lists do not", () => {
   const items = [
     { slug: "first", title: "First item", body: "First body" },
@@ -502,7 +530,7 @@ test("article section links and selections preserve the page color while other l
     const modules = {
       react: { useState: (initial) => [initial, () => {}], useRef: (current) => ({ current }), useEffect: (effect) => effects.push(effect) },
       "react/jsx-runtime": { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) },
-      "next/image": { default: "img" }, "next/navigation": { usePathname: () => "/blog/example" },
+      "next/image": { default: "img" }, "next/link": { default: "a" }, "next/navigation": { usePathname: () => "/blog/example" },
       "@/lib/tone": { TONE_STORAGE_KEY: "site-tone", toneOf: (index) => String(index % 6) },
       "@/lib/scroll": { revealAfterLayout: () => () => {}, updateViewportMetrics: () => null, readingLine: () => 0, readingMode: () => ({ travelled: 0, reading: null }), readerReachedNext: () => false, roomToAdvance: () => 0, keepPlaceWhileCollapsing: () => () => {} }, "@/public/david.webp": { default: {} },
     }
@@ -664,7 +692,8 @@ test("the draft preview page uses the public article layout and says it is a pre
   const { PathnameContext } = require("next/dist/shared/lib/hooks-client-context.shared-runtime.js")
   const html = renderToStaticMarkup(React.createElement(AppRouterContext.Provider, { value: { push() {}, prefetch() {} } }, React.createElement(PathnameContext.Provider, { value: "/p/a5cd8282-68f1-4b4a-9c19-000000000001" }, React.createElement(DraftPreview, { id: "a5cd8282-68f1-4b4a-9c19-000000000001" }))))
   assert(html.includes('class="preview-banner"'))
-  assert(html.includes("Not published yet"))
+  assert(html.includes('role="status" class="preview-banner">Preview</p>'))
+  assert(!html.includes("Unpublished draft"), "loading does not guess the publication status")
   assert(html.includes('class="page numbered"'))
   assert(html.includes('aria-label="Loading preview"'))
 })

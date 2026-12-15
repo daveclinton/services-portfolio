@@ -11,10 +11,10 @@ import { focusElement } from "@/lib/scroll"
 
 // Typeform's welcome screen -> question -> review -> ending sequence, using
 // the portfolio's existing invitation, form controls and confirmation view.
-export function NewsletterSignup({ showHeading = true }: { showHeading?: boolean }) {
+export function NewsletterSignup({ showHeading = true, startOpen = false }: { showHeading?: boolean; startOpen?: boolean }) {
   const id = useId()
   const [email, setEmail] = useState("")
-  const [state, setState] = useState<"intro" | "checking" | "ready" | "review" | "unavailable" | "sending" | NewsletterStatus>("intro")
+  const [state, setState] = useState<"intro" | "checking" | "ready" | "review" | "unavailable" | "sending" | NewsletterStatus>(startOpen ? "checking" : "intro")
   const [error, setError] = useState("")
   const inputRef = useRef<HTMLInputElement>(null)
   const startRef = useRef<HTMLButtonElement>(null)
@@ -48,6 +48,10 @@ export function NewsletterSignup({ showHeading = true }: { showHeading?: boolean
   }, [])
 
   useEffect(() => {
+    if (startOpen) void checkAvailability()
+  }, [startOpen, checkAvailability])
+
+  useEffect(() => {
     if (state === "pending" || state === "subscribed" || state === "suppressed") focusElement(pendingRef.current)
     else if (state === "review") focusElement(reviewRef.current)
     else if (state === "intro" && focusStart.current) { focusElement(startRef.current); focusStart.current = false }
@@ -60,6 +64,7 @@ export function NewsletterSignup({ showHeading = true }: { showHeading?: boolean
   if (state === "intro") return (
     <section className="flex min-w-0 flex-col gap-4" aria-label="Follow along by email">
       {showHeading ? <h2 className="text-title">Newsletter</h2> : null}
+      <p className="text-body">{newsletter.description}</p>
       <Button ref={startRef} type="button" className="self-start" onClick={() => openEmail(true)}>Subscribe</Button>
     </section>
   )
@@ -69,7 +74,7 @@ export function NewsletterSignup({ showHeading = true }: { showHeading?: boolean
       <p role="status" className="text-body">Email signup is unavailable right now.</p>
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={() => openEmail(true)}>Try again</Button>
-        <Button type="button" variant="ghost" onClick={() => { availabilityRequest.current++; focusStart.current = true; setState("intro") }}>Back</Button>
+        {startOpen ? <Button variant="ghost" nativeButton={false} render={<Link href="/blog" />}>Back to blog</Button> : <Button type="button" variant="ghost" onClick={() => { availabilityRequest.current++; focusStart.current = true; setState("intro") }}>Back</Button>}
       </div>
       <a href="/feed.xml" className="text-caption">Follow via RSS</a>
     </section>
@@ -109,7 +114,7 @@ export function NewsletterSignup({ showHeading = true }: { showHeading?: boolean
         {error ? <p id={`${id}-error`} role="alert" className="text-caption text-destructive">{error}</p> : null}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={state === "sending" || state === "checking" || !email.trim()} loading={state === "sending" || state === "checking"} className="self-start">{reviewing ? "Subscribe" : "Next"}</Button>
-          <Button type="button" variant="ghost" disabled={state === "sending"} onClick={() => { setError(""); if (reviewing) openEmail(); else { availabilityRequest.current++; focusStart.current = true; setState("intro") } }}>Back</Button>
+          {startOpen && !reviewing ? <Button variant="ghost" nativeButton={false} render={<Link href="/blog" />}>Back to blog</Button> : <Button type="button" variant="ghost" disabled={state === "sending"} onClick={() => { setError(""); if (reviewing) openEmail(); else { availabilityRequest.current++; focusStart.current = true; setState("intro") } }}>Back</Button>}
         </div>
       </form>
     </section>

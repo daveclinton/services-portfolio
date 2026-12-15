@@ -3,19 +3,19 @@
 import Link from "next/link"
 import type { MouseEvent } from "react"
 import { usePathname } from "next/navigation"
-import { Briefcase, FolderGit2, House, MessageCircle, PenLine, SquarePen, Waypoints } from "lucide-react"
+import { Bookmark, Briefcase, House, Mail, MessageCircle, PenLine, SquarePen } from "lucide-react"
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
-import { aiTaskGroups, askAi, site } from "@/lib/portfolio-data"
+import { askAi, newsletter, site } from "@/lib/portfolio-data"
 import { useOverlayLink } from "@/lib/use-back-to-close"
 
 const links = [
   { href: "/", label: "Home", icon: House },
   { href: "/blog", section: "/writing", label: "Blog", icon: PenLine },
+  { href: "/bookmarks", label: "Bookmarks", icon: Bookmark },
   { href: "/experience", label: "Experience", icon: Briefcase },
+  { href: newsletter.href, label: "Newsletter", icon: Mail },
   { href: askAi.href, label: "Ask AI", icon: MessageCircle },
 ]
-
-const groupIcons = [FolderGit2, Briefcase, Waypoints]
 
 /** Ask AI opens with this task group's sheet, e.g. /ask-ai?start=hiring. */
 export const ASK_AI_START_PARAM = "start"
@@ -27,15 +27,13 @@ const pillClass =
   "inline-flex h-12 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground no-underline outline-none transition-opacity hover:opacity-90 focus-visible:ring-3 focus-visible:ring-ring/40"
 
 // The ChatGPT Android app's side drawer: the product name at the top, a list
-// of destinations with icons, a divider, shortcuts, and a filled pill pinned
-// to the bottom. Here the destinations are the site's pages and the shortcuts
-// are the Ask AI task groups. Inside Ask AI the pill starts a new chat and the
-// shortcuts open the task sheet; elsewhere they link into Ask AI.
-export function SiteMenu({ open, onOpenChange, onNewChat, onChooseGroup }: {
+// of destinations with icons. Each page has one entry; task shortcuts stay on
+// Ask AI, where the existing task picker handles them.
+// Inside Ask AI the pill starts a new chat.
+export function SiteMenu({ open, onOpenChange, onNewChat }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onNewChat?: () => void
-  onChooseGroup?: (groupId: string) => void
 }) {
   const pathname = usePathname()
   const close = () => onOpenChange(false)
@@ -67,22 +65,6 @@ export function SiteMenu({ open, onOpenChange, onNewChat, onChooseGroup }: {
                 </li>
               ))}
             </ul>
-            <hr className="mx-3 my-4 border-border" />
-            <ul className="flex flex-col">
-              {aiTaskGroups.map((group, index) => {
-                const Icon = groupIcons[index]
-                const content = <><Icon aria-hidden="true" />{group.label}</>
-                return (
-                  <li key={group.id}>
-                    {onChooseGroup ? (
-                      <button type="button" className={rowClass} onClick={() => onChooseGroup(group.id)}>{content}</button>
-                    ) : (
-                      <Link href={`${askAi.href}?${ASK_AI_START_PARAM}=${group.id}`} className={rowClass} onClick={follow(`${askAi.href}?${ASK_AI_START_PARAM}=${group.id}`)}>{content}</Link>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
           </nav>
           <div className="flex items-center justify-between gap-3 px-6 pt-4">
             {onNewChat ? (
@@ -90,12 +72,7 @@ export function SiteMenu({ open, onOpenChange, onNewChat, onChooseGroup }: {
                 <SquarePen className="size-5" aria-hidden="true" />
                 New chat
               </button>
-            ) : (
-              <Link href={askAi.href} onClick={follow(askAi.href)} className={pillClass}>
-                <MessageCircle className="size-5" aria-hidden="true" />
-                Ask AI
-              </Link>
-            )}
+            ) : null}
             <Link href="/privacy" className="text-caption text-muted-foreground underline underline-offset-2 hover:text-foreground" onClick={follow("/privacy")}>
               Privacy
             </Link>

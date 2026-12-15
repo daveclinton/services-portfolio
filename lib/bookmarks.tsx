@@ -63,8 +63,7 @@ export const bookmarks: Signal[] = [
     title: "Start here",
     body: (
       <>
-        <p>From 2021 to December 2026 I bookmarked {bookmarksTotal.toLocaleString("en")} posts on Twitter and told myself I would read them later. I cleared them all. Before they went, I sorted every one by topic, so this is the whole pile at a glance. Each topic lists the few still worth opening, and every single bookmark with a link back to the original post.</p>
-        <p>2022 was the busiest year with 531 saves, followed by 2024 and 2026 with about 410 each. Pick a number, or click the dot in the bottom right to go through them in order.</p>
+        <p>{bookmarksTotal.toLocaleString("en")} Twitter bookmarks from 2021 to December 2026, sorted by topic. Each topic starts with my picks. Open “Show all” for the full list and original links.</p>
       </>
     ),
   },

@@ -72,15 +72,15 @@ export const backgroundItems: TimelineEntry[] = [
     arrangement: "Full time",
     start: "Oct 2025",
     description:
-      "I architect, build, and maintain the core operations platform powering retail, logistics, and service teams across Kenya, Uganda, and Rwanda.",
+      "I build and maintain the systems used by retail, delivery, and service teams across Kenya, Uganda, and Rwanda.",
     highlights: [
-      "Engineered an audited automation pipeline for intercompany order entry and trip logging, eliminating roughly 20 minutes of manual work per order while routing edge cases for human review.",
-      "Built and deployed a production AI assistant grounded in live company data, enforcing role based access controls and requiring explicit human approval before executing any state changing action.",
-      "Audited ~30,000 historical repair and warranty records against stock and accounting ledgers, uncovering 17 systemic discrepancies and delivering documented evidence to finance.",
-      "Architected end to end web and native Android applications tracking inventory, sales, deliveries, and returns, enforcing barcode verification gates and duplicate prevention prior to SAP posting.",
-      "Maintain production integrations handling ~480,000 new business documents annually across five group companies, backed by transactional outbox patterns, idempotency keys, and replay tooling.",
-      "Inherited two legacy shop sales and repair systems, migrating code into version control, stripping hardcoded credentials, and stabilizing daily operations.",
-      "Authored comprehensive operational runbooks and deployment handbooks so engineers can reliably operate, debug, and support production systems.",
+      "Automated order entry and trip logging, saving about 20 minutes per order, with an audit trail and human review for exceptions.",
+      "Built an AI assistant using live company data, with user access controls and human approval before changing data.",
+      "Checked about 30,000 repair and warranty records against stock and accounts. Documented 17 recurring discrepancies for finance.",
+      "Built web and Android apps for inventory, sales, deliveries, and returns, with barcode checks and duplicate prevention before posting to SAP.",
+      "Maintain integrations handling about 480,000 new documents a year across five companies, with safe retries and recovery tools.",
+      "Stabilized two older sales and repair systems, moved their code into version control, and removed hardcoded credentials.",
+      "Wrote operations and deployment guides so other engineers can support the systems.",
     ],
   },
   {
@@ -91,7 +91,7 @@ export const backgroundItems: TimelineEntry[] = [
     arrangement: "Remote, part time contract",
     start: "May 2024",
     description:
-      "I evaluate emerging AI and developer infrastructure tools hands on, shipping full stack reference applications and practical technical guides that help engineers adopt them in production.",
+      "I test AI and infrastructure tools, build example apps, and write practical guides for engineers.",
   },
   {
     id: "2024-01",
@@ -101,7 +101,7 @@ export const backgroundItems: TimelineEntry[] = [
     start: "Jan 2024",
     end: "Sep 2026",
     description:
-      "I integrated configurable, multiprovider AI chat across Flutter, Next.js, and Django applications, deployed the back end infrastructure on AWS, and supported production releases across three schools.",
+      "I added AI chat to Flutter, Next.js, and Django apps, deployed the back end on AWS, and supported releases across three schools.",
   },
   {
     id: "2024-09",
@@ -111,7 +111,7 @@ export const backgroundItems: TimelineEntry[] = [
     start: "Sep 2024",
     end: "Jun 2025",
     description:
-      "I rearchitected a legacy fundraising platform into a modern full stack web app at GiveSuite, executing a zero data loss financial migration from SAP HANA to PostgreSQL and accelerating 10,000+ record payment batches, while building core invoicing, cash out, and developer console interfaces for Element Pay’s stablecoin payments platform.",
+      "At GiveSuite, I rebuilt the fundraising app, moved financial records from SAP HANA to PostgreSQL without data loss, and improved payment batches of over 10,000 records. At Element Pay, I built invoicing, cash withdrawal, and developer console screens.",
   },
   {
     id: "2022-05",
@@ -123,15 +123,15 @@ export const backgroundItems: TimelineEntry[] = [
     start: "May 2022",
     end: "May 2024",
     description:
-      "I built and maintained both the investor facing platform processing capital deployments and the internal operations suite used daily to manage portfolio performance.",
+      "I built the investor platform and internal tools for managing investments and portfolio performance.",
     highlights: [
-      "Built an interactive product onboarding tour from scratch to guide new investors through the platform.",
-      "Engineered real time portfolio dashboards and charting views so investors could track capital allocation and returns at a glance.",
-      "Replaced manual identity reviews with automated KYC flows backed by third party AML and fraud screening integrations.",
-      "Integrated Plaid to enable seamless bank linking and direct in app investment funding.",
-      "Owned key workflows on the internal management platform powering daily investment and operations decisions.",
-      "Wired up external financial data pipelines with resilient error handling and real time data ingestion.",
-      "Participated in peer code reviews across an org of 12 engineers while bridging product design and back end teams on API contracts and UI execution.",
+      "Built an onboarding tour for new investors.",
+      "Built live portfolio charts showing investments and returns.",
+      "Automated identity checks with money laundering and fraud screening services.",
+      "Connected Plaid for bank linking and investment funding.",
+      "Maintained the internal tools used for daily investment decisions.",
+      "Connected external financial data sources with error handling for failed updates.",
+      "Reviewed code with 12 engineers and worked with design and back end teams on APIs and interfaces.",
     ],
   },
   {
@@ -143,10 +143,10 @@ export const backgroundItems: TimelineEntry[] = [
     start: "Jan 2021",
     end: "Feb 2022",
     description:
-      "My first role in tech, working hands on with cloud GPU infrastructure and machine learning workflows years before generative AI became mainstream.",
+      "My first tech role, working with cloud GPUs and machine learning workloads.",
     highlights: [
-      "Ran reproducible benchmarks on cloud GPU instances to help ML engineers optimize compute utilization and training throughput.",
-      "Published six technical deep dives with runnable Python code covering computer vision, mixed precision training, and model performance tuning.",
+      "Benchmarked cloud GPUs to help engineers improve training speed and resource use.",
+      "Published six guides with runnable Python code on computer vision, mixed precision training, and model performance.",
     ],
   },
 ]

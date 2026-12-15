@@ -1013,7 +1013,8 @@ html:has(.numbered) body {
   scroll-margin-block: 5rem 8rem;
 }
 
-.signals > ol > li > details > summary {
+.signals > ol > li > details > summary,
+.signals > ol > li > a {
   display: flex;
   padding-block: 0.03em;
   width: fit-content;
@@ -1026,7 +1027,8 @@ html:has(.numbered) body {
 }
 
 @media (max-width: 48rem) {
-  .signals > ol > li > details > summary {
+  .signals > ol > li > details > summary,
+  .signals > ol > li > a {
     padding-block: 0.5625rem;
   }
 }
@@ -1035,17 +1037,24 @@ html:has(.numbered) body {
   display: none;
 }
 
-.signals > ol > li > details > summary:hover > h2 {
+.signals > ol > li > details > summary:hover > h2,
+.signals > ol > li > a:hover > h2 {
   text-decoration: underline;
   text-decoration-thickness: 0.09em;
   text-underline-offset: 0.14em;
 }
 
-.signals > ol > li > details:not([open]) > summary {
+.signals > ol > li > a {
+  text-decoration: none;
+}
+
+.signals > ol > li > details:not([open]) > summary,
+.signals > ol > li > a {
   opacity: 0.85;
 }
 
-.signals > ol > li > details:not([open]) > summary:is(:hover, :focus-visible) {
+.signals > ol > li > details:not([open]) > summary:is(:hover, :focus-visible),
+.signals > ol > li > a:is(:hover, :focus-visible) {
   opacity: 1;
 }
 
@@ -1054,7 +1063,8 @@ html:has(.numbered) body {
   font-variant-numeric: tabular-nums;
 }
 
-.signals > ol > li > details > summary > h2 {
+.signals > ol > li > details > summary > h2,
+.signals > ol > li > a > h2 {
   text-wrap: pretty;
 }
 

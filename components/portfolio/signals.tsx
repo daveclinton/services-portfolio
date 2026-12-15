@@ -1,6 +1,7 @@
 "use client"
 
 import Image, { type StaticImageData } from "next/image"
+import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
@@ -13,6 +14,8 @@ export type SignalItem = {
   slug: string
   title: string
   body: ReactNode
+  /** A destination can open directly instead of adding a disclosure step. */
+  href?: string
   /** Shown beside the open text. Defaults to the portrait. */
   image?: string | StaticImageData
 }
@@ -291,7 +294,9 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
       <ol ref={list}>
         {items.map((item, index) => (
           <li key={item.slug} id={item.slug}>
-            <details
+            {item.href ? <Link href={item.href}>
+              <span className="signal-number">{number(index)}.</span> <h2>{item.title}</h2>
+            </Link> : <details
               name={id}
               // Only the first render sets this. After that the page owns
               // which sections are open, so a section waiting to close out of
@@ -326,7 +331,7 @@ export function Signals({ id, items, listPath, basePath, initial, addressMode = 
                 <Image src={item.image ?? portrait} alt="" width={40} height={40} className="signal-avatar" />
                 {item.body}
               </div>
-            </details>
+            </details>}
           </li>
         ))}
       </ol>

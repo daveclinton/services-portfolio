@@ -461,7 +461,7 @@ export function NewsletterStudio({ section = "posts", initialPost, query = EMPTY
         <div className="flex flex-wrap gap-2">
           {!["draft", "error"].includes(current.state) ? <Button disabled={busy} onClick={() => void work(() => action("refresh"))}>Check status</Button> : <Button disabled={busy} onClick={() => setStage("write")}>Return to draft</Button>}
           {current.state === "scheduled" ? <Button variant="secondary" disabled={busy} onClick={() => void work(() => action("cancel"))}>Cancel schedule</Button> : null}
-          <Button variant="ghost" disabled={busy} onClick={() => void work(backToList)}>Back to posts</Button>
+          <Button variant="ghost" disabled={busy} onClick={() => void work(backToList)}>{section === "posts" ? "Back to posts" : "Back to newsletters"}</Button>
         </div>
       </> : null}
       </article>
