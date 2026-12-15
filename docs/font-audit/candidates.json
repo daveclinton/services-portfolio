@@ -1,0 +1,3087 @@
+{
+  "actual_production_bytes_saved": 0,
+  "baseline_commit": "606046d4c23e820b4d6d24a2998309e57e6ce3a1",
+  "browser_font_requests": null,
+  "candidate_files_sha256": {
+    "tools/fonts/candidates/requested/display-core.woff2": "a67c3a917dd69a34e2fbd915e4327fab04b37bf3857db1e90ee8751a40740c70",
+    "tools/fonts/candidates/requested/display-extended.woff2": "b4d4e54fd11fac8433674228fa35dea6336a9e76aeaea735cab96664bcb0b001",
+    "tools/fonts/candidates/requested/fonts.css": "c8ea0d57d0d4d2425aafc0c2f3ce0895137aa52f74f9e218488abd56d7bb7966",
+    "tools/fonts/candidates/requested/preloads.html": "6200a2698d010e8c2f9b9be62e2881372a02fc2cf2545e09d45089a297615293",
+    "tools/fonts/candidates/requested/reading-core.woff2": "00d56756637e0d41be2931195a9a2adc39065920ca456b9345c9b2a1ffdd5c42",
+    "tools/fonts/candidates/requested/reading-extended.woff2": "f1b3cc2dbfafa59051229c94ca0eceb1d91d65111c916f6a372645983262a94f",
+    "tools/fonts/candidates/retained-hints/display-core.woff2": "44254815ee9323cc6fc5985f9263b03e3b490c9b23219d4a00af21f0922fd32e",
+    "tools/fonts/candidates/retained-hints/display-extended.woff2": "0a3ea821c0e6cc1b6cd5096226bdcea18798e8fc905eefcd8d3c7b068aa4eae0",
+    "tools/fonts/candidates/retained-hints/fonts.css": "5a8b5df80b776b41cef6dee9ae287a7afd2b46300a034e95e341a2b33544a7d7",
+    "tools/fonts/candidates/retained-hints/preloads.html": "6200a2698d010e8c2f9b9be62e2881372a02fc2cf2545e09d45089a297615293",
+    "tools/fonts/candidates/retained-hints/reading-core.woff2": "854c41f64b067362996d7e8cb50a00499e9523d8ca58136fd8a1f8012e40d69e",
+    "tools/fonts/candidates/retained-hints/reading-extended.woff2": "39999dacc4fae65a615c69bbae310eafe176474047a5bcb0b816f93f7b163856"
+  },
+  "pixel_diff_results": {
+    "changed_pixels": null,
+    "status": "not run: user prohibits browser engines"
+  },
+  "status": "inactive candidates; NOT pixel-verified",
+  "variants": {
+    "requested": {
+      "fonts": {
+        "display": {
+          "no_hint_total_bytes_at_same_axis_range": 28204,
+          "parts": {
+            "core": {
+              "axes": {
+                "wght": [
+                  400.0,
+                  400.0,
+                  700.0
+                ]
+              },
+              "bytes": 14276,
+              "copyright": [
+                "Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)"
+              ],
+              "encoded_characters": 108,
+              "family": "Portfolio Display",
+              "features": {
+                "GPOS": [
+                  "kern",
+                  "mark",
+                  "mkmk"
+                ],
+                "GSUB": [
+                  "ccmp",
+                  "liga",
+                  "locl"
+                ]
+              },
+              "gasp": null,
+              "geometry_against_active_subsets": [
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 400
+                },
+                {
+                  "changed_glyphs": 106,
+                  "examples": [
+                    "U+0021",
+                    "U+0022",
+                    "U+0023",
+                    "U+0024",
+                    "U+0025",
+                    "U+0026",
+                    "U+0027",
+                    "U+0028",
+                    "U+0029",
+                    "U+002A",
+                    "U+002B",
+                    "U+002C"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.13333333333335418,
+                  "max_coordinate_delta_design_units": 0.26666666666670835,
+                  "weight": 500
+                },
+                {
+                  "changed_glyphs": 106,
+                  "examples": [
+                    "U+0021",
+                    "U+0022",
+                    "U+0023",
+                    "U+0024",
+                    "U+0025",
+                    "U+0026",
+                    "U+0027",
+                    "U+0028",
+                    "U+0029",
+                    "U+002A",
+                    "U+002B",
+                    "U+002C"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.26666666666670835,
+                  "max_coordinate_delta_design_units": 0.533333333333303,
+                  "weight": 600
+                },
+                {
+                  "changed_glyphs": 106,
+                  "examples": [
+                    "U+0021",
+                    "U+0022",
+                    "U+0023",
+                    "U+0024",
+                    "U+0025",
+                    "U+0026",
+                    "U+0027",
+                    "U+0028",
+                    "U+0029",
+                    "U+002A",
+                    "U+002B",
+                    "U+002C"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.33333333333337123,
+                  "max_coordinate_delta_design_units": 0.6666666666666856,
+                  "weight": 650
+                },
+                {
+                  "changed_glyphs": 106,
+                  "examples": [
+                    "U+0021",
+                    "U+0022",
+                    "U+0023",
+                    "U+0024",
+                    "U+0025",
+                    "U+0026",
+                    "U+0027",
+                    "U+0028",
+                    "U+0029",
+                    "U+002A",
+                    "U+002B",
+                    "U+002C"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.4000000000000057,
+                  "max_coordinate_delta_design_units": 0.8000000000000114,
+                  "weight": 700
+                },
+                {
+                  "changed_glyphs": 106,
+                  "examples": [
+                    "U+0021",
+                    "U+0022",
+                    "U+0023",
+                    "U+0024",
+                    "U+0025",
+                    "U+0026",
+                    "U+0027",
+                    "U+0028",
+                    "U+0029",
+                    "U+002A",
+                    "U+002B",
+                    "U+002C"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 58.0,
+                  "max_coordinate_delta_design_units": 50,
+                  "weight": 900
+                }
+              ],
+              "glyph_instruction_bytes": 0,
+              "glyphs": 124,
+              "hint_tables": {},
+              "sha256": "a67c3a917dd69a34e2fbd915e4327fab04b37bf3857db1e90ee8751a40740c70",
+              "tables": {
+                "GDEF": 329,
+                "GPOS": 13286,
+                "GSUB": 844,
+                "HVAR": 227,
+                "OS/2": 96,
+                "STAT": 114,
+                "cmap": 268,
+                "fvar": 68,
+                "glyf": 6563,
+                "gvar": 7010,
+                "head": 54,
+                "hhea": 36,
+                "hmtx": 496,
+                "loca": 0,
+                "maxp": 32,
+                "name": 1080,
+                "post": 32
+              },
+              "unicode_range": "U+0020-007E,U+00A0,U+00B7,U+0300-0301,U+0303-0304,U+0308,U+2018-2019,U+201C-201D,U+2022,U+2026",
+              "units_per_em": 1000,
+              "version": "Version 3.013"
+            },
+            "extended": {
+              "axes": {
+                "wght": [
+                  400.0,
+                  400.0,
+                  700.0
+                ]
+              },
+              "bytes": 13928,
+              "copyright": [
+                "Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)"
+              ],
+              "encoded_characters": 224,
+              "family": "Portfolio Display",
+              "features": {
+                "GPOS": [
+                  "kern"
+                ],
+                "GSUB": [
+                  "locl"
+                ]
+              },
+              "gasp": null,
+              "geometry_against_active_subsets": [
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 224,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 400
+                },
+                {
+                  "changed_glyphs": 224,
+                  "examples": [
+                    "U+00A1",
+                    "U+00A2",
+                    "U+00A3",
+                    "U+00A4",
+                    "U+00A5",
+                    "U+00A6",
+                    "U+00A7",
+                    "U+00A8",
+                    "U+00A9",
+                    "U+00AA",
+                    "U+00AB",
+                    "U+00AC"
+                  ],
+                  "glyphs_compared": 224,
+                  "max_advance_delta_design_units": 0.13333333333335418,
+                  "max_coordinate_delta_design_units": 0.2936386768448074,
+                  "weight": 500
+                },
+                {
+                  "changed_glyphs": 224,
+                  "examples": [
+                    "U+00A1",
+                    "U+00A2",
+                    "U+00A3",
+                    "U+00A4",
+                    "U+00A5",
+                    "U+00A6",
+                    "U+00A7",
+                    "U+00A8",
+                    "U+00A9",
+                    "U+00AA",
+                    "U+00AB",
+                    "U+00AC"
+                  ],
+                  "glyphs_compared": 224,
+                  "max_advance_delta_design_units": 0.26666666666670835,
+                  "max_coordinate_delta_design_units": 0.5872773536895579,
+                  "weight": 600
+                },
+                {
+                  "changed_glyphs": 224,
+                  "examples": [
+                    "U+00A1",
+                    "U+00A2",
+                    "U+00A3",
+                    "U+00A4",
+                    "U+00A5",
+                    "U+00A6",
+                    "U+00A7",
+                    "U+00A8",
+                    "U+00A9",
+                    "U+00AA",
+                    "U+00AB",
+                    "U+00AC"
+                  ],
+                  "glyphs_compared": 224,
+                  "max_advance_delta_design_units": 0.33333333333337123,
+                  "max_coordinate_delta_design_units": 0.7340966921119616,
+                  "weight": 650
+                },
+                {
+                  "changed_glyphs": 224,
+                  "examples": [
+                    "U+00A1",
+                    "U+00A2",
+                    "U+00A3",
+                    "U+00A4",
+                    "U+00A5",
+                    "U+00A6",
+                    "U+00A7",
+                    "U+00A8",
+                    "U+00A9",
+                    "U+00AA",
+                    "U+00AB",
+                    "U+00AC"
+                  ],
+                  "glyphs_compared": 224,
+                  "max_advance_delta_design_units": 0.39999999999997726,
+                  "max_coordinate_delta_design_units": 0.8809160305343653,
+                  "weight": 700
+                },
+                {
+                  "changed_glyphs": 224,
+                  "examples": [
+                    "U+00A1",
+                    "U+00A2",
+                    "U+00A3",
+                    "U+00A4",
+                    "U+00A5",
+                    "U+00A6",
+                    "U+00A7",
+                    "U+00A8",
+                    "U+00A9",
+                    "U+00AA",
+                    "U+00AB",
+                    "U+00AC"
+                  ],
+                  "glyphs_compared": 224,
+                  "max_advance_delta_design_units": 83.0,
+                  "max_coordinate_delta_design_units": 59,
+                  "weight": 900
+                }
+              ],
+              "glyph_instruction_bytes": 0,
+              "glyphs": 304,
+              "hint_tables": {},
+              "sha256": "b4d4e54fd11fac8433674228fa35dea6336a9e76aeaea735cab96664bcb0b001",
+              "tables": {
+                "GDEF": 308,
+                "GPOS": 4680,
+                "GSUB": 194,
+                "HVAR": 414,
+                "OS/2": 96,
+                "STAT": 114,
+                "cmap": 526,
+                "fvar": 68,
+                "glyf": 10666,
+                "gvar": 10170,
+                "head": 54,
+                "hhea": 36,
+                "hmtx": 1216,
+                "loca": 0,
+                "maxp": 32,
+                "name": 1080,
+                "post": 32
+              },
+              "unicode_range": "U+00A1-00B6,U+00B8-017E,U+20AC,U+2122,U+2212",
+              "units_per_em": 1000,
+              "version": "Version 3.013"
+            }
+          },
+          "shaped_geometry_mismatches_against_prepared_source": [
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 500
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 500
+            },
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 600
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 600
+            },
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 650
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 650
+            },
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 700
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 700
+            }
+          ],
+          "total_bytes": 28204,
+          "unsupported_requested_codepoints": "U+0000-001F,U+007F-009F,U+017F,U+01A6,U+0262,U+0280,U+028F,U+0294-0295,U+0299,U+02BC,U+02CB,U+02CE-02CF,U+02D7,U+0302,U+0306-0307,U+030A-030C,U+0327-0328,U+038C,U+0391,U+0393,U+0395,U+0399,U+039B-039D,U+03A0,U+03A3,U+03B1,U+03B3,U+03B5,U+03B9,U+03BB,U+03BD,U+03BF-03C0,U+03C2-03C3,U+03CC,U+0406,U+0415,U+0418,U+041C,U+0422,U+0424,U+0435,U+0438,U+043C,U+0442,U+0444,U+0456,U+062A,U+062D,U+0631,U+0639,U+0640,U+0643,U+0645-0646,U+0648,U+064B,U+09CE,U+0A9C,U+0AAC,U+0AB0,U+0ABF,U+0C68,U+0DF4,U+1100,U+1105-1107,U+110B-110C,U+1161,U+1169,U+116E,U+1175,U+196B,U+1B61,U+1D00,U+1D04,U+1D0B,U+1D25,U+200E,U+2010,U+203C,U+2043,U+205B,U+2060,U+2075-2076,U+2090,U+2092,U+2095,U+2098-209A,U+209C,U+2192-2194,U+21A3,U+21B3,U+21E9,U+2207,U+2248,U+22C6,U+2500,U+2514,U+251C,U+25AA,U+25B2,U+25C6,U+25E1,U+3044,U+306E,U+308A,U+3099-309A,U+30B9-30BA,U+30D5,U+30D7,U+30E0,U+30EA,U+3116,U+516B,U+5263,U+5BDF,U+795E,U+8005,U+89B3,U+96F7,U+AE30,U+B85C,U+BB34,U+BCF4,U+C544,U+C870,U+EA00,U+F8FF,U+FF23-FF24,U+FF2F,U+FF32,U+FF34-FF35,U+FF3F,U+FF43-FF44,U+FF4F,U+FF52,U+FF54-FF55,U+FFFC,U+13153,U+1D401,U+1D40B-1D40D,U+1D41A-1D41E,U+1D420-1D422,U+1D425-1D428,U+1D42B,U+1D42D,U+1D432,U+1D4D4,U+1D4D6,U+1D4DB,U+1D4E2,U+1D4EA,U+1D4ED-1D4EE,U+1D4F5-1D4F6,U+1D4F8-1D4F9,U+1D4FB,U+1D4FF,U+1D507,U+1D50F,U+1D522,U+1D526,U+1D529,U+1D52C,U+1D531,U+1D533,U+1D53B,U+1D54F,U+1D552,U+1D55F,U+1D5D4,U+1D5D7-1D5D9,U+1D5DB-1D5DD,U+1D5E1,U+1D5E5-1D5E9,U+1D5EE-1D5F4,U+1D5F6,U+1D5F9-1D5FD,U+1D5FF-1D603,U+1D605,U+1D63F,U+1D646,U+1D656,U+1D659,U+1D661,U+1D663-1D664,U+1D674,U+1D692,U+1D696,U+1D69B,U+1D760,U+1D7F2,U+1D7F6-1D7F7"
+        },
+        "reading": {
+          "no_hint_total_bytes_at_same_axis_range": 50404,
+          "parts": {
+            "core": {
+              "axes": {
+                "wght": [
+                  400.0,
+                  400.0,
+                  700.0
+                ]
+              },
+              "bytes": 21672,
+              "copyright": [
+                "© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’."
+              ],
+              "encoded_characters": 108,
+              "family": "Portfolio Reading",
+              "features": {
+                "GPOS": [
+                  "kern",
+                  "mark",
+                  "mkmk"
+                ],
+                "GSUB": [
+                  "ccmp",
+                  "liga",
+                  "locl"
+                ]
+              },
+              "gasp": null,
+              "geometry_against_active_subsets": [
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 400
+                },
+                {
+                  "changed_glyphs": 108,
+                  "examples": [
+                    "U+0020",
+                    "U+0021",
+                    "U+0022",
+                    "U+0023",
+                    "U+0024",
+                    "U+0025",
+                    "U+0026",
+                    "U+0027",
+                    "U+0028",
+                    "U+0029",
+                    "U+002A",
+                    "U+002B"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.19386427400809225,
+                  "max_coordinate_delta_design_units": 0.350666423673232,
+                  "weight": 500
+                },
+                {
+                  "changed_glyphs": 108,
+                  "examples": [
+                    "U+0020",
+                    "U+0021",
+                    "U+0022",
+                    "U+0023",
+                    "U+0024",
+                    "U+0025",
+                    "U+0026",
+                    "U+0027",
+                    "U+0028",
+                    "U+0029",
+                    "U+002A",
+                    "U+002B"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.3877285480161845,
+                  "max_coordinate_delta_design_units": 0.7013328473464355,
+                  "weight": 600
+                },
+                {
+                  "changed_glyphs": 108,
+                  "examples": [
+                    "U+0020",
+                    "U+0021",
+                    "U+0022",
+                    "U+0023",
+                    "U+0024",
+                    "U+0025",
+                    "U+0026",
+                    "U+0027",
+                    "U+0028",
+                    "U+0029",
+                    "U+002A",
+                    "U+002B"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.6098715683187947,
+                  "max_coordinate_delta_design_units": 1.1024976271558273,
+                  "weight": 650
+                },
+                {
+                  "changed_glyphs": 108,
+                  "examples": [
+                    "U+0020",
+                    "U+0021",
+                    "U+0022",
+                    "U+0023",
+                    "U+0024",
+                    "U+0025",
+                    "U+0026",
+                    "U+0027",
+                    "U+0028",
+                    "U+0029",
+                    "U+002A",
+                    "U+002B"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.8318584070796078,
+                  "max_coordinate_delta_design_units": 1.504424778761063,
+                  "weight": 700
+                },
+                {
+                  "changed_glyphs": 108,
+                  "examples": [
+                    "U+0020",
+                    "U+0021",
+                    "U+0022",
+                    "U+0023",
+                    "U+0024",
+                    "U+0025",
+                    "U+0026",
+                    "U+0027",
+                    "U+0028",
+                    "U+0029",
+                    "U+002A",
+                    "U+002B"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 37.0,
+                  "max_coordinate_delta_design_units": 38,
+                  "weight": 900
+                }
+              ],
+              "glyph_instruction_bytes": 0,
+              "glyphs": 149,
+              "hint_tables": {},
+              "sha256": "00d56756637e0d41be2931195a9a2adc39065920ca456b9345c9b2a1ffdd5c42",
+              "tables": {
+                "BASE": 70,
+                "GDEF": 151,
+                "GPOS": 18302,
+                "GSUB": 772,
+                "HVAR": 236,
+                "OS/2": 96,
+                "STAT": 136,
+                "avar": 26,
+                "cmap": 246,
+                "fvar": 36,
+                "glyf": 12639,
+                "gvar": 12426,
+                "head": 54,
+                "hhea": 36,
+                "hmtx": 562,
+                "loca": 0,
+                "maxp": 32,
+                "name": 1734,
+                "post": 32
+              },
+              "unicode_range": "U+0020-007E,U+00A0,U+00B7,U+0300-0301,U+0303-0304,U+0308,U+2018-2019,U+201C-201D,U+2022,U+2026",
+              "units_per_em": 1000,
+              "version": "Version 4.004;hotconv 1.0.116;makeotfexe 2.5.65601"
+            },
+            "extended": {
+              "axes": {
+                "wght": [
+                  400.0,
+                  400.0,
+                  700.0
+                ]
+              },
+              "bytes": 28732,
+              "copyright": [
+                "© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’."
+              ],
+              "encoded_characters": 255,
+              "family": "Portfolio Reading",
+              "features": {
+                "GPOS": [
+                  "kern"
+                ],
+                "GSUB": [
+                  "ccmp",
+                  "locl"
+                ]
+              },
+              "gasp": null,
+              "geometry_against_active_subsets": [
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 255,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 400
+                },
+                {
+                  "changed_glyphs": 255,
+                  "examples": [
+                    "U+00A1",
+                    "U+00A2",
+                    "U+00A3",
+                    "U+00A4",
+                    "U+00A5",
+                    "U+00A6",
+                    "U+00A7",
+                    "U+00A8",
+                    "U+00A9",
+                    "U+00AA",
+                    "U+00AB",
+                    "U+00AC"
+                  ],
+                  "glyphs_compared": 255,
+                  "max_advance_delta_design_units": 0.19386427400809225,
+                  "max_coordinate_delta_design_units": 0.36100116129563276,
+                  "weight": 500
+                },
+                {
+                  "changed_glyphs": 255,
+                  "examples": [
+                    "U+00A1",
+                    "U+00A2",
+                    "U+00A3",
+                    "U+00A4",
+                    "U+00A5",
+                    "U+00A6",
+                    "U+00A7",
+                    "U+00A8",
+                    "U+00A9",
+                    "U+00AA",
+                    "U+00AB",
+                    "U+00AC"
+                  ],
+                  "glyphs_compared": 255,
+                  "max_advance_delta_design_units": 0.3877285480161845,
+                  "max_coordinate_delta_design_units": 0.7220023225912087,
+                  "weight": 600
+                },
+                {
+                  "changed_glyphs": 255,
+                  "examples": [
+                    "U+00A1",
+                    "U+00A2",
+                    "U+00A3",
+                    "U+00A4",
+                    "U+00A5",
+                    "U+00A6",
+                    "U+00A7",
+                    "U+00A8",
+                    "U+00A9",
+                    "U+00AA",
+                    "U+00AB",
+                    "U+00AC"
+                  ],
+                  "glyphs_compared": 255,
+                  "max_advance_delta_design_units": 0.6098715683187947,
+                  "max_coordinate_delta_design_units": 1.1347645071400052,
+                  "weight": 650
+                },
+                {
+                  "changed_glyphs": 255,
+                  "examples": [
+                    "U+00A1",
+                    "U+00A2",
+                    "U+00A3",
+                    "U+00A4",
+                    "U+00A5",
+                    "U+00A6",
+                    "U+00A7",
+                    "U+00A8",
+                    "U+00A9",
+                    "U+00AA",
+                    "U+00AB",
+                    "U+00AC"
+                  ],
+                  "glyphs_compared": 255,
+                  "max_advance_delta_design_units": 0.8318584070796078,
+                  "max_coordinate_delta_design_units": 1.5486725663716925,
+                  "weight": 700
+                },
+                {
+                  "changed_glyphs": 255,
+                  "examples": [
+                    "U+00A1",
+                    "U+00A2",
+                    "U+00A3",
+                    "U+00A4",
+                    "U+00A5",
+                    "U+00A6",
+                    "U+00A7",
+                    "U+00A8",
+                    "U+00A9",
+                    "U+00AA",
+                    "U+00AB",
+                    "U+00AC"
+                  ],
+                  "glyphs_compared": 255,
+                  "max_advance_delta_design_units": 33.0,
+                  "max_coordinate_delta_design_units": 38,
+                  "weight": 900
+                }
+              ],
+              "glyph_instruction_bytes": 0,
+              "glyphs": 343,
+              "hint_tables": {},
+              "sha256": "f1b3cc2dbfafa59051229c94ca0eceb1d91d65111c916f6a372645983262a94f",
+              "tables": {
+                "BASE": 70,
+                "GDEF": 234,
+                "GPOS": 26718,
+                "GSUB": 214,
+                "HVAR": 455,
+                "OS/2": 96,
+                "STAT": 136,
+                "avar": 26,
+                "cmap": 800,
+                "fvar": 36,
+                "glyf": 20134,
+                "gvar": 18982,
+                "head": 54,
+                "hhea": 36,
+                "hmtx": 1372,
+                "loca": 0,
+                "maxp": 32,
+                "name": 1734,
+                "post": 32
+              },
+              "unicode_range": "U+00A1-00B6,U+00B8-012B,U+012E-0131,U+0134-0165,U+0168-017F,U+02BC,U+02CB,U+038C,U+0391,U+0393,U+0395,U+0399,U+039B-039D,U+03A0,U+03A3,U+03B1,U+03B3,U+03B5,U+03B9,U+03BB,U+03BD,U+03BF-03C0,U+03C2-03C3,U+03CC,U+0406,U+0415,U+0418,U+041C,U+0422,U+0424,U+0435,U+0438,U+043C,U+0442,U+0444,U+0456,U+20AC,U+2122,U+2193,U+2212",
+              "units_per_em": 1000,
+              "version": "Version 4.004;hotconv 1.0.116;makeotfexe 2.5.65601"
+            }
+          },
+          "shaped_geometry_mismatches_against_prepared_source": [
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 500
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 500
+            },
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 600
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 600
+            },
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 650
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 650
+            }
+          ],
+          "total_bytes": 50404,
+          "unsupported_requested_codepoints": "U+0000-001F,U+007F-009F,U+012C-012D,U+0132-0133,U+0166-0167,U+01A6,U+0262,U+0280,U+028F,U+0294-0295,U+0299,U+02CE-02CF,U+02D7,U+0302,U+0306-0307,U+030A-030C,U+0327-0328,U+062A,U+062D,U+0631,U+0639,U+0640,U+0643,U+0645-0646,U+0648,U+064B,U+09CE,U+0A9C,U+0AAC,U+0AB0,U+0ABF,U+0C68,U+0DF4,U+1100,U+1105-1107,U+110B-110C,U+1161,U+1169,U+116E,U+1175,U+196B,U+1B61,U+1D00,U+1D04,U+1D0B,U+1D25,U+200E,U+2010,U+203C,U+2043,U+205B,U+2060,U+2075-2076,U+2090,U+2092,U+2095,U+2098-209A,U+209C,U+2192,U+2194,U+21A3,U+21B3,U+21E9,U+2207,U+2248,U+22C6,U+2500,U+2514,U+251C,U+25AA,U+25B2,U+25C6,U+25E1,U+3044,U+306E,U+308A,U+3099-309A,U+30B9-30BA,U+30D5,U+30D7,U+30E0,U+30EA,U+3116,U+516B,U+5263,U+5BDF,U+795E,U+8005,U+89B3,U+96F7,U+AE30,U+B85C,U+BB34,U+BCF4,U+C544,U+C870,U+EA00,U+F8FF,U+FF23-FF24,U+FF2F,U+FF32,U+FF34-FF35,U+FF3F,U+FF43-FF44,U+FF4F,U+FF52,U+FF54-FF55,U+FFFC,U+13153,U+1D401,U+1D40B-1D40D,U+1D41A-1D41E,U+1D420-1D422,U+1D425-1D428,U+1D42B,U+1D42D,U+1D432,U+1D4D4,U+1D4D6,U+1D4DB,U+1D4E2,U+1D4EA,U+1D4ED-1D4EE,U+1D4F5-1D4F6,U+1D4F8-1D4F9,U+1D4FB,U+1D4FF,U+1D507,U+1D50F,U+1D522,U+1D526,U+1D529,U+1D52C,U+1D531,U+1D533,U+1D53B,U+1D54F,U+1D552,U+1D55F,U+1D5D4,U+1D5D7-1D5D9,U+1D5DB-1D5DD,U+1D5E1,U+1D5E5-1D5E9,U+1D5EE-1D5F4,U+1D5F6,U+1D5F9-1D5FD,U+1D5FF-1D603,U+1D605,U+1D63F,U+1D646,U+1D656,U+1D659,U+1D661,U+1D663-1D664,U+1D674,U+1D692,U+1D696,U+1D69B,U+1D760,U+1D7F2,U+1D7F6-1D7F7"
+        }
+      },
+      "pages": [
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/admin/contacts"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/admin/integrations"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/admin/newsletters"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/admin/posts"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/admin/signin"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/ask-ai"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/if-i-were-a-software-intern-today"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/marge-vs-the-monorail"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/moving-my-portfolio-backend-to-go"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/blog/understanding-ai-models"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/voice-ai-is-learning-when-to-speak"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/what-does-an-ai-engineer-actually-build"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/what-makes-a-product-demo-work"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/what-people-mean-by-the-ai-bubble"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/blog/whats-for-dinner"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/when-a-customer-becomes-a-score"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/when-ai-can-build-the-app"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/blog/when-is-paperwork-worth-a-startup"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/who-will-run-all-these-tiny-apps"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/why-i-keep-watching-game-of-thrones"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/ai"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/back-end"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/business"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/design"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/everything-else"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/front-end"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/fundamentals"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/jobs"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/security"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/start-here"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/technical-writing"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 78608,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/element-pay"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience/givesuite"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience/mika"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience/paperspace"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience/studio1hq"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience/tai-ora"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience/untapped-global"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/givesuite"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/icad"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/mika-ai"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/mika-records"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/mika"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/mobile-apps"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/my-ai"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/paperspace-developers"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/paperspace"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/privacy"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/problems"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/products"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/rates"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/recovery"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/releases"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/start-here"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/studio1hq"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/subscribe/confirmed"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/subscribe"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/tai-ora"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/untapped-data"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/untapped-global"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/untapped-kyc"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/work-with-me"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/bookmarks"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/follow-along"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/if-i-were-a-software-intern-today"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/marge-vs-the-monorail"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/moving-my-portfolio-backend-to-go"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/understanding-ai-models"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/voice-ai-is-learning-when-to-speak"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/what-does-an-ai-engineer-actually-build"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/what-makes-a-product-demo-work"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/what-people-mean-by-the-ai-bubble"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/whats-for-dinner"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/when-a-customer-becomes-a-score"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/when-ai-can-build-the-app"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/when-is-paperwork-worth-a-startup"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/who-will-run-all-these-tiny-apps"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/why-i-keep-watching-game-of-thrones"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 0,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/paid"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/admin/writing"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 0,
+          "candidate_eligible_bytes_upper_bound": 35948,
+          "candidate_preload_bytes": 35948,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/p/00000000-0000-0000-0000-000000000001"
+        }
+      ],
+      "preload_bytes": 35948
+    },
+    "retained-hints": {
+      "fonts": {
+        "display": {
+          "no_hint_total_bytes_at_same_axis_range": 34512,
+          "parts": {
+            "core": {
+              "axes": {
+                "wght": [
+                  400.0,
+                  400.0,
+                  900.0
+                ]
+              },
+              "bytes": 18304,
+              "copyright": [
+                "Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)"
+              ],
+              "encoded_characters": 108,
+              "family": "Portfolio Display",
+              "features": {
+                "GPOS": [
+                  "kern",
+                  "mark",
+                  "mkmk"
+                ],
+                "GSUB": [
+                  "ccmp",
+                  "liga",
+                  "locl"
+                ]
+              },
+              "gasp": {
+                "65535": 15
+              },
+              "geometry_against_active_subsets": [
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 400
+                },
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 500
+                },
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 600
+                },
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 650
+                },
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 700
+                },
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 900
+                }
+              ],
+              "glyph_instruction_bytes": 0,
+              "glyphs": 124,
+              "hint_tables": {
+                "gasp": 8
+              },
+              "sha256": "44254815ee9323cc6fc5985f9263b03e3b490c9b23219d4a00af21f0922fd32e",
+              "tables": {
+                "GDEF": 1556,
+                "GPOS": 16992,
+                "GSUB": 844,
+                "HVAR": 508,
+                "OS/2": 96,
+                "STAT": 184,
+                "cmap": 268,
+                "fvar": 84,
+                "gasp": 8,
+                "glyf": 6563,
+                "gvar": 6904,
+                "head": 54,
+                "hhea": 36,
+                "hmtx": 496,
+                "loca": 0,
+                "maxp": 32,
+                "name": 1206,
+                "post": 32
+              },
+              "unicode_range": "U+0020-007E,U+00A0,U+00B7,U+0300-0301,U+0303-0304,U+0308,U+2018-2019,U+201C-201D,U+2022,U+2026",
+              "units_per_em": 1000,
+              "version": "Version 3.013"
+            },
+            "extended": {
+              "axes": {
+                "wght": [
+                  400.0,
+                  400.0,
+                  900.0
+                ]
+              },
+              "bytes": 16112,
+              "copyright": [
+                "Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)"
+              ],
+              "encoded_characters": 224,
+              "family": "Portfolio Display",
+              "features": {
+                "GPOS": [
+                  "kern"
+                ],
+                "GSUB": [
+                  "locl"
+                ]
+              },
+              "gasp": {
+                "65535": 15
+              },
+              "geometry_against_active_subsets": [
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 224,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 400
+                },
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 224,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 500
+                },
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 224,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 600
+                },
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 224,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 650
+                },
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 224,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 700
+                },
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 224,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 900
+                }
+              ],
+              "glyph_instruction_bytes": 0,
+              "glyphs": 304,
+              "hint_tables": {
+                "gasp": 8
+              },
+              "sha256": "0a3ea821c0e6cc1b6cd5096226bdcea18798e8fc905eefcd8d3c7b068aa4eae0",
+              "tables": {
+                "GDEF": 721,
+                "GPOS": 5976,
+                "GSUB": 194,
+                "HVAR": 885,
+                "OS/2": 96,
+                "STAT": 184,
+                "cmap": 526,
+                "fvar": 84,
+                "gasp": 8,
+                "glyf": 10666,
+                "gvar": 10028,
+                "head": 54,
+                "hhea": 36,
+                "hmtx": 1216,
+                "loca": 0,
+                "maxp": 32,
+                "name": 1206,
+                "post": 32
+              },
+              "unicode_range": "U+00A1-00B6,U+00B8-017E,U+20AC,U+2122,U+2212",
+              "units_per_em": 1000,
+              "version": "Version 3.013"
+            }
+          },
+          "shaped_geometry_mismatches_against_prepared_source": [
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 500
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 500
+            },
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 600
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 600
+            },
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 650
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 650
+            },
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 700
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 700
+            }
+          ],
+          "total_bytes": 34416,
+          "unsupported_requested_codepoints": "U+0000-001F,U+007F-009F,U+017F,U+01A6,U+0262,U+0280,U+028F,U+0294-0295,U+0299,U+02BC,U+02CB,U+02CE-02CF,U+02D7,U+0302,U+0306-0307,U+030A-030C,U+0327-0328,U+038C,U+0391,U+0393,U+0395,U+0399,U+039B-039D,U+03A0,U+03A3,U+03B1,U+03B3,U+03B5,U+03B9,U+03BB,U+03BD,U+03BF-03C0,U+03C2-03C3,U+03CC,U+0406,U+0415,U+0418,U+041C,U+0422,U+0424,U+0435,U+0438,U+043C,U+0442,U+0444,U+0456,U+062A,U+062D,U+0631,U+0639,U+0640,U+0643,U+0645-0646,U+0648,U+064B,U+09CE,U+0A9C,U+0AAC,U+0AB0,U+0ABF,U+0C68,U+0DF4,U+1100,U+1105-1107,U+110B-110C,U+1161,U+1169,U+116E,U+1175,U+196B,U+1B61,U+1D00,U+1D04,U+1D0B,U+1D25,U+200E,U+2010,U+203C,U+2043,U+205B,U+2060,U+2075-2076,U+2090,U+2092,U+2095,U+2098-209A,U+209C,U+2192-2194,U+21A3,U+21B3,U+21E9,U+2207,U+2248,U+22C6,U+2500,U+2514,U+251C,U+25AA,U+25B2,U+25C6,U+25E1,U+3044,U+306E,U+308A,U+3099-309A,U+30B9-30BA,U+30D5,U+30D7,U+30E0,U+30EA,U+3116,U+516B,U+5263,U+5BDF,U+795E,U+8005,U+89B3,U+96F7,U+AE30,U+B85C,U+BB34,U+BCF4,U+C544,U+C870,U+EA00,U+F8FF,U+FF23-FF24,U+FF2F,U+FF32,U+FF34-FF35,U+FF3F,U+FF43-FF44,U+FF4F,U+FF52,U+FF54-FF55,U+FFFC,U+13153,U+1D401,U+1D40B-1D40D,U+1D41A-1D41E,U+1D420-1D422,U+1D425-1D428,U+1D42B,U+1D42D,U+1D432,U+1D4D4,U+1D4D6,U+1D4DB,U+1D4E2,U+1D4EA,U+1D4ED-1D4EE,U+1D4F5-1D4F6,U+1D4F8-1D4F9,U+1D4FB,U+1D4FF,U+1D507,U+1D50F,U+1D522,U+1D526,U+1D529,U+1D52C,U+1D531,U+1D533,U+1D53B,U+1D54F,U+1D552,U+1D55F,U+1D5D4,U+1D5D7-1D5D9,U+1D5DB-1D5DD,U+1D5E1,U+1D5E5-1D5E9,U+1D5EE-1D5F4,U+1D5F6,U+1D5F9-1D5FD,U+1D5FF-1D603,U+1D605,U+1D63F,U+1D646,U+1D656,U+1D659,U+1D661,U+1D663-1D664,U+1D674,U+1D692,U+1D696,U+1D69B,U+1D760,U+1D7F2,U+1D7F6-1D7F7"
+        },
+        "reading": {
+          "no_hint_total_bytes_at_same_axis_range": 55412,
+          "parts": {
+            "core": {
+              "axes": {
+                "wght": [
+                  400.0,
+                  400.0,
+                  900.0
+                ]
+              },
+              "bytes": 24252,
+              "copyright": [
+                "© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’."
+              ],
+              "encoded_characters": 108,
+              "family": "Portfolio Reading",
+              "features": {
+                "GPOS": [
+                  "kern",
+                  "mark",
+                  "mkmk"
+                ],
+                "GSUB": [
+                  "ccmp",
+                  "liga",
+                  "locl"
+                ]
+              },
+              "gasp": {
+                "65535": 15
+              },
+              "geometry_against_active_subsets": [
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 400
+                },
+                {
+                  "changed_glyphs": 7,
+                  "examples": [
+                    "U+0045",
+                    "U+0046",
+                    "U+0048",
+                    "U+0049",
+                    "U+004C",
+                    "U+0069",
+                    "U+0308"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.11323424700975693,
+                  "weight": 500
+                },
+                {
+                  "changed_glyphs": 7,
+                  "examples": [
+                    "U+0045",
+                    "U+0046",
+                    "U+0048",
+                    "U+0049",
+                    "U+004C",
+                    "U+0069",
+                    "U+0308"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.22646849401952807,
+                  "weight": 600
+                },
+                {
+                  "changed_glyphs": 7,
+                  "examples": [
+                    "U+0045",
+                    "U+0046",
+                    "U+0048",
+                    "U+0049",
+                    "U+004C",
+                    "U+0069",
+                    "U+0308"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.3561640720741366,
+                  "weight": 650
+                },
+                {
+                  "changed_glyphs": 7,
+                  "examples": [
+                    "U+0045",
+                    "U+0046",
+                    "U+0048",
+                    "U+0049",
+                    "U+004C",
+                    "U+0069",
+                    "U+0308"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.48585806003816856,
+                  "weight": 700
+                },
+                {
+                  "changed_glyphs": 7,
+                  "examples": [
+                    "U+0045",
+                    "U+0046",
+                    "U+0048",
+                    "U+0049",
+                    "U+004C",
+                    "U+0069",
+                    "U+0308"
+                  ],
+                  "glyphs_compared": 108,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.6862745098039227,
+                  "weight": 900
+                }
+              ],
+              "glyph_instruction_bytes": 0,
+              "glyphs": 149,
+              "hint_tables": {
+                "gasp": 8
+              },
+              "sha256": "854c41f64b067362996d7e8cb50a00499e9523d8ca58136fd8a1f8012e40d69e",
+              "tables": {
+                "BASE": 70,
+                "GDEF": 843,
+                "GPOS": 20200,
+                "GSUB": 772,
+                "HVAR": 385,
+                "OS/2": 96,
+                "STAT": 192,
+                "avar": 34,
+                "cmap": 246,
+                "fvar": 36,
+                "gasp": 8,
+                "glyf": 12639,
+                "gvar": 12442,
+                "head": 54,
+                "hhea": 36,
+                "hmtx": 562,
+                "loca": 0,
+                "maxp": 32,
+                "name": 1840,
+                "post": 32
+              },
+              "unicode_range": "U+0020-007E,U+00A0,U+00B7,U+0300-0301,U+0303-0304,U+0308,U+2018-2019,U+201C-201D,U+2022,U+2026",
+              "units_per_em": 1000,
+              "version": "Version 4.004;hotconv 1.0.116;makeotfexe 2.5.65601"
+            },
+            "extended": {
+              "axes": {
+                "wght": [
+                  400.0,
+                  400.0,
+                  900.0
+                ]
+              },
+              "bytes": 31164,
+              "copyright": [
+                "© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’."
+              ],
+              "encoded_characters": 255,
+              "family": "Portfolio Reading",
+              "features": {
+                "GPOS": [
+                  "kern"
+                ],
+                "GSUB": [
+                  "ccmp",
+                  "locl"
+                ]
+              },
+              "gasp": {
+                "65535": 15
+              },
+              "geometry_against_active_subsets": [
+                {
+                  "changed_glyphs": 0,
+                  "examples": [],
+                  "glyphs_compared": 255,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.0,
+                  "weight": 400
+                },
+                {
+                  "changed_glyphs": 55,
+                  "examples": [
+                    "U+00A8",
+                    "U+00B6",
+                    "U+00C4",
+                    "U+00C8",
+                    "U+00C9",
+                    "U+00CA",
+                    "U+00CB",
+                    "U+00CC",
+                    "U+00CD",
+                    "U+00CE",
+                    "U+00CF",
+                    "U+00D6"
+                  ],
+                  "glyphs_compared": 255,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.11323424700975693,
+                  "weight": 500
+                },
+                {
+                  "changed_glyphs": 55,
+                  "examples": [
+                    "U+00A8",
+                    "U+00B6",
+                    "U+00C4",
+                    "U+00C8",
+                    "U+00C9",
+                    "U+00CA",
+                    "U+00CB",
+                    "U+00CC",
+                    "U+00CD",
+                    "U+00CE",
+                    "U+00CF",
+                    "U+00D6"
+                  ],
+                  "glyphs_compared": 255,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.22646849401952807,
+                  "weight": 600
+                },
+                {
+                  "changed_glyphs": 55,
+                  "examples": [
+                    "U+00A8",
+                    "U+00B6",
+                    "U+00C4",
+                    "U+00C8",
+                    "U+00C9",
+                    "U+00CA",
+                    "U+00CB",
+                    "U+00CC",
+                    "U+00CD",
+                    "U+00CE",
+                    "U+00CF",
+                    "U+00D6"
+                  ],
+                  "glyphs_compared": 255,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.3561640720741366,
+                  "weight": 650
+                },
+                {
+                  "changed_glyphs": 55,
+                  "examples": [
+                    "U+00A8",
+                    "U+00B6",
+                    "U+00C4",
+                    "U+00C8",
+                    "U+00C9",
+                    "U+00CA",
+                    "U+00CB",
+                    "U+00CC",
+                    "U+00CD",
+                    "U+00CE",
+                    "U+00CF",
+                    "U+00D6"
+                  ],
+                  "glyphs_compared": 255,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.48585806003816856,
+                  "weight": 700
+                },
+                {
+                  "changed_glyphs": 55,
+                  "examples": [
+                    "U+00A8",
+                    "U+00B6",
+                    "U+00C4",
+                    "U+00C8",
+                    "U+00C9",
+                    "U+00CA",
+                    "U+00CB",
+                    "U+00CC",
+                    "U+00CD",
+                    "U+00CE",
+                    "U+00CF",
+                    "U+00D6"
+                  ],
+                  "glyphs_compared": 255,
+                  "max_advance_delta_design_units": 0.0,
+                  "max_coordinate_delta_design_units": 0.6862745098039227,
+                  "weight": 900
+                }
+              ],
+              "glyph_instruction_bytes": 0,
+              "glyphs": 343,
+              "hint_tables": {
+                "gasp": 8
+              },
+              "sha256": "39999dacc4fae65a615c69bbae310eafe176474047a5bcb0b816f93f7b163856",
+              "tables": {
+                "BASE": 70,
+                "GDEF": 754,
+                "GPOS": 28146,
+                "GSUB": 214,
+                "HVAR": 605,
+                "OS/2": 96,
+                "STAT": 192,
+                "avar": 34,
+                "cmap": 800,
+                "fvar": 36,
+                "gasp": 8,
+                "glyf": 20134,
+                "gvar": 19004,
+                "head": 54,
+                "hhea": 36,
+                "hmtx": 1372,
+                "loca": 0,
+                "maxp": 32,
+                "name": 1840,
+                "post": 32
+              },
+              "unicode_range": "U+00A1-00B6,U+00B8-012B,U+012E-0131,U+0134-0165,U+0168-017F,U+02BC,U+02CB,U+038C,U+0391,U+0393,U+0395,U+0399,U+039B-039D,U+03A0,U+03A3,U+03B1,U+03B3,U+03B5,U+03B9,U+03BB,U+03BD,U+03BF-03C0,U+03C2-03C3,U+03CC,U+0406,U+0415,U+0418,U+041C,U+0422,U+0424,U+0435,U+0438,U+043C,U+0442,U+0444,U+0456,U+20AC,U+2122,U+2193,U+2212",
+              "units_per_em": 1000,
+              "version": "Version 4.004;hotconv 1.0.116;makeotfexe 2.5.65601"
+            }
+          },
+          "shaped_geometry_mismatches_against_prepared_source": [
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 500
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 500
+            },
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 600
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 600
+            },
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 650
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 650
+            },
+            {
+              "part": "core",
+              "tabular": false,
+              "text": "Café Angström",
+              "weight": 700
+            },
+            {
+              "part": "core",
+              "tabular": true,
+              "text": "Café Angström",
+              "weight": 700
+            }
+          ],
+          "total_bytes": 55416,
+          "unsupported_requested_codepoints": "U+0000-001F,U+007F-009F,U+012C-012D,U+0132-0133,U+0166-0167,U+01A6,U+0262,U+0280,U+028F,U+0294-0295,U+0299,U+02CE-02CF,U+02D7,U+0302,U+0306-0307,U+030A-030C,U+0327-0328,U+062A,U+062D,U+0631,U+0639,U+0640,U+0643,U+0645-0646,U+0648,U+064B,U+09CE,U+0A9C,U+0AAC,U+0AB0,U+0ABF,U+0C68,U+0DF4,U+1100,U+1105-1107,U+110B-110C,U+1161,U+1169,U+116E,U+1175,U+196B,U+1B61,U+1D00,U+1D04,U+1D0B,U+1D25,U+200E,U+2010,U+203C,U+2043,U+205B,U+2060,U+2075-2076,U+2090,U+2092,U+2095,U+2098-209A,U+209C,U+2192,U+2194,U+21A3,U+21B3,U+21E9,U+2207,U+2248,U+22C6,U+2500,U+2514,U+251C,U+25AA,U+25B2,U+25C6,U+25E1,U+3044,U+306E,U+308A,U+3099-309A,U+30B9-30BA,U+30D5,U+30D7,U+30E0,U+30EA,U+3116,U+516B,U+5263,U+5BDF,U+795E,U+8005,U+89B3,U+96F7,U+AE30,U+B85C,U+BB34,U+BCF4,U+C544,U+C870,U+EA00,U+F8FF,U+FF23-FF24,U+FF2F,U+FF32,U+FF34-FF35,U+FF3F,U+FF43-FF44,U+FF4F,U+FF52,U+FF54-FF55,U+FFFC,U+13153,U+1D401,U+1D40B-1D40D,U+1D41A-1D41E,U+1D420-1D422,U+1D425-1D428,U+1D42B,U+1D42D,U+1D432,U+1D4D4,U+1D4D6,U+1D4DB,U+1D4E2,U+1D4EA,U+1D4ED-1D4EE,U+1D4F5-1D4F6,U+1D4F8-1D4F9,U+1D4FB,U+1D4FF,U+1D507,U+1D50F,U+1D522,U+1D526,U+1D529,U+1D52C,U+1D531,U+1D533,U+1D53B,U+1D54F,U+1D552,U+1D55F,U+1D5D4,U+1D5D7-1D5D9,U+1D5DB-1D5DD,U+1D5E1,U+1D5E5-1D5E9,U+1D5EE-1D5F4,U+1D5F6,U+1D5F9-1D5FD,U+1D5FF-1D603,U+1D605,U+1D63F,U+1D646,U+1D656,U+1D659,U+1D661,U+1D663-1D664,U+1D674,U+1D692,U+1D696,U+1D69B,U+1D760,U+1D7F2,U+1D7F6-1D7F7"
+        }
+      },
+      "pages": [
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/admin/contacts"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/admin/integrations"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/admin/newsletters"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/admin/posts"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/admin/signin"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/ask-ai"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/if-i-were-a-software-intern-today"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/marge-vs-the-monorail"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/moving-my-portfolio-backend-to-go"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/blog/understanding-ai-models"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/voice-ai-is-learning-when-to-speak"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/what-does-an-ai-engineer-actually-build"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/what-makes-a-product-demo-work"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/what-people-mean-by-the-ai-bubble"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/blog/whats-for-dinner"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/when-a-customer-becomes-a-score"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/when-ai-can-build-the-app"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/blog/when-is-paperwork-worth-a-startup"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/who-will-run-all-these-tiny-apps"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog/why-i-keep-watching-game-of-thrones"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/blog"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/ai"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/back-end"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/business"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/design"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/everything-else"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/front-end"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/fundamentals"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/jobs"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/security"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/start-here"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks/technical-writing"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 226784,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 89832,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [
+            "display",
+            "reading"
+          ],
+          "route": "/bookmarks"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/element-pay"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience/givesuite"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience/mika"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience/paperspace"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience/studio1hq"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience/tai-ora"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience/untapped-global"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/experience"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/givesuite"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/icad"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/mika-ai"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/mika-records"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/mika"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/mobile-apps"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/my-ai"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/paperspace-developers"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/paperspace"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/privacy"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/problems"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/products"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/rates"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/recovery"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/releases"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/start-here"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/studio1hq"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/subscribe/confirmed"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/subscribe"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/tai-ora"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/untapped-data"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/untapped-global"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/untapped-kyc"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/work-with-me"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/bookmarks"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/follow-along"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/if-i-were-a-software-intern-today"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/marge-vs-the-monorail"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/moving-my-portfolio-backend-to-go"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/understanding-ai-models"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/voice-ai-is-learning-when-to-speak"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/what-does-an-ai-engineer-actually-build"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/what-makes-a-product-demo-work"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/what-people-mean-by-the-ai-bubble"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/whats-for-dinner"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/when-a-customer-becomes-a-score"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/when-ai-can-build-the-app"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/when-is-paperwork-worth-a-startup"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/who-will-run-all-these-tiny-apps"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/writing/why-i-keep-watching-game-of-thrones"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 0,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/paid"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 85616,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/admin/writing"
+        },
+        {
+          "actual_font_requests": null,
+          "baseline_eligible_bytes_upper_bound": 85616,
+          "baseline_preload_bytes": 0,
+          "candidate_eligible_bytes_upper_bound": 42556,
+          "candidate_preload_bytes": 42556,
+          "extended_families_eligible_from_server_text_only": [],
+          "route": "/p/00000000-0000-0000-0000-000000000001"
+        }
+      ],
+      "preload_bytes": 42556
+    }
+  }
+}

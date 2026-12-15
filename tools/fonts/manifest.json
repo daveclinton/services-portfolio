@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "status": "candidates-only; not imported by the application",
+  "fonts": {
+    "display": {
+      "original_family": "Hanken Grotesk",
+      "candidate_family": "Portfolio Display",
+      "css_variable": "--font-display",
+      "source": "upstream/hanken-grotesk.ttf",
+      "source_sha256": "813b3f8fa0965405669a89b38e51bbefd95eef6b8e20d1cb2d8c10cce062662f",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/f7994199ffbeca6b96a96d252c381ff08938dc1b/ofl/hankengrotesk/HankenGrotesk%5Bwght%5D.ttf",
+      "license": "upstream/HankenGrotesk-OFL.txt",
+      "fixed_axes": {},
+      "features": ["ccmp", "liga", "locl", "kern", "mark", "mkmk"]
+    },
+    "reading": {
+      "original_family": "Source Serif 4",
+      "candidate_family": "Portfolio Reading",
+      "css_variable": "--font-reading",
+      "source": "upstream/source-serif-4.ttf",
+      "source_sha256": "97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/b1748ccf964b7a3507317005b54e34c421cd2337/ofl/sourceserif4/SourceSerif4%5Bopsz%2Cwght%5D.ttf",
+      "license": "upstream/SourceSerif4-OFL.txt",
+      "fixed_axes": {"opsz": 14},
+      "features": ["ccmp", "liga", "locl", "tnum", "kern", "mark", "mkmk"]
+    }
+  },
+  "variants": {
+    "retained-hints": {"weight_range": [400, 900], "hinting": true},
+    "requested": {"weight_range": [400, 700], "hinting": false}
+  },
+  "core": {
+    "ranges": [[32, 126], [8208, 8213], [8216, 8223]],
+    "characters": "\u00a0\u00b7\u2022\u2026",
+    "note": "ASCII; common quotes, hyphens/dashes, ellipsis, nonbreaking space, middle dot, and the list marker. Core and extended cmap sets are disjoint."
+  },
+  "retain_ranges": [[0, 383]],
+  "verification_weights": [400, 500, 600, 650, 700, 900],
+  "note": "The requested variant's 700 ceiling excludes valid bolder=900 states in dynamic Markdown. Both variants need browser pixel and request tests before activation. No italic face is added: the active site synthesizes italics."
+}
