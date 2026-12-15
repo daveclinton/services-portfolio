@@ -1,28 +1,13 @@
 import type { Metadata } from "next";
 import type { Viewport } from "next";
-import { Hanken_Grotesk, Source_Serif_4 } from "next/font/google";
+import { preload } from "react-dom";
+import "./fonts.css";
 import "./globals.css";
 import { site } from "@/lib/portfolio-data";
 import { toneScript } from "@/lib/tone";
 import { consentScript } from "@/lib/ask-ai-consent";
-import { cn } from "@/lib/utils";
 import { ViewportFocus } from "@/components/portfolio/visible-viewport";
 import { Toaster } from "@/components/ui/toast";
-
-// A serif designed for reading on screens; the site is mostly long-form text.
-const reading = Source_Serif_4({
-  subsets: ["latin"],
-  variable: "--font-reading",
-  // Keep the first rendered font on slow connections instead of reflowing text.
-  display: "optional",
-});
-
-// Plain grotesque for the navigation and the home page.
-const display = Hanken_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "optional",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -58,6 +43,9 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  preload("/fonts/display-core.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  preload("/fonts/reading-core.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+
   return (
     <html
       lang="en"
@@ -65,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // The head script may change data-tone before React hydrates.
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={cn("min-h-full scroll-smooth antialiased", reading.variable, display.variable)}
+      className="min-h-full scroll-smooth antialiased"
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: `${toneScript};${consentScript}` }} />

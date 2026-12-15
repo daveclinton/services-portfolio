@@ -6,4 +6,4 @@
 
 Source Serif's embedded copyright is: © 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’.
 
-`candidates/` contains modified subsets under the same OFL, internally renamed Portfolio Display and Portfolio Reading. Original copyright/license records are preserved. These fonts are experimental, not imported by the application, not present in public/, and not pixel-verified.
+`candidates/` contains modified subsets under the same OFL, internally renamed Portfolio Display and Portfolio Reading. Original copyright/license records are preserved. The retained-hints variant is activated through byte-identical copies in `public/fonts/` and the derived `app/fonts.css`. The requested variant remains inactive. Neither variant is pixel-verified. See [activation and audit details](../../docs/font-optimization.md).

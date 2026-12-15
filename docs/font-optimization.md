@@ -1,6 +1,10 @@
-# Web font audit and inactive candidates
+# Web font optimization
 
-Status: **measurements and candidates only**, following the instruction to keep browser engines prohibited. No application font configuration, `font-display`, fallback stack, content, or build scripts were changed. The candidates are outside `public/` and outside the application's import graph. **Actual production saving: 0 bytes.**
+Status: **retained-hints variant activated at the user's request**. The root layout now imports `app/fonts.css` and preloads `/fonts/display-core.woff2` and `/fonts/reading-core.woff2`. The four files in `public/fonts/` are byte-identical deployment copies of `tools/fonts/candidates/retained-hints/`; `uv run scripts/optimize-fonts.py check` verifies those copies, the stylesheet, and preload references. The existing typography variables, fallback metrics, `font-display: optional`, synthesized italics, and 400–900 weight support are retained. Extended subsets are selected by the audited `unicode-range` rules and are not preloaded.
+
+The two core preloads total **42,556 bytes**, down from the baseline's **85,616 bytes** (50.29% smaller). This is a declared asset budget, not a browser-measured transfer saving. Browser engines remain prohibited, so visual parity and actual conditional requests are unverified. The known Source Serif outline and decomposed-accent shaping differences below still apply. The 400–700 requested variant remains inactive.
+
+The audit data and the remaining sections below are a **frozen pre-activation record**, including statements about inactive candidates, original font files, activation blockers and zero production savings at the time of that audit. `check` validates both archived artifacts and the active deployment copies; it reports the historical corpus separately. `generate` still rejects changed runtime sources. To regenerate that historical comparison, use the original baseline source/build in a separate checkout; do not capture the newly activated fonts over the archived Google-font baseline.
 
 The baseline was built from commit `606046d4c23e820b4d6d24a2998309e57e6ce3a1`. The audit records hashes of every runtime content/style source and every captured HTML document. Generation fails if those runtime sources have changed. This prevents comparing candidates against different content.
 

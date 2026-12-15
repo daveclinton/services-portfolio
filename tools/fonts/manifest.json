@@ -1,6 +1,7 @@
 {
   "schema": 1,
-  "status": "candidates-only; not imported by the application",
+  "status": "retained-hints activated; browser rendering and requests unverified",
+  "active_variant": "retained-hints",
   "fonts": {
     "display": {
       "original_family": "Hanken Grotesk",
@@ -36,5 +37,5 @@
   },
   "retain_ranges": [[0, 383]],
   "verification_weights": [400, 500, 600, 650, 700, 900],
-  "note": "The requested variant's 700 ceiling excludes valid bolder=900 states in dynamic Markdown. Both variants need browser pixel and request tests before activation. No italic face is added: the active site synthesizes italics."
+  "note": "The retained-hints variant is activated at the user's request, with the audit's known geometry/shaping differences and without browser verification. The requested variant stays inactive because its 700 ceiling excludes valid bolder=900 states in dynamic Markdown. No italic face is added: the site continues to synthesize italics."
 }

@@ -2,7 +2,9 @@
 
 Generated manually by `uv run scripts/optimize-fonts.py generate`.
 
-**Inactive candidates. Browser pixel diffs and actual font requests were not measured. Production savings: 0 bytes.**
+**Historical pre-activation audit.** The retained-hints variant is now selected; see [activation details](../font-optimization.md). The tables and zero-savings statement below describe the original audit, not the current application. Browser pixel diffs and actual font requests remain unmeasured.
+
+**At capture time: inactive candidates; production savings: 0 bytes.**
 
 ## Active font files
 
