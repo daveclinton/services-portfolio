@@ -2,6 +2,31 @@
 
 Reviewed on 15 December 2026.
 
+## Follow-up: article component responsiveness
+
+Reviewed each article component in source and server-rendered output. Kept [Ghost Casper's approach](https://github.com/TryGhost/Casper/blob/main/assets/css/screen.css): one reading column, wrapping article text and independently scrolling wide content. Labelled diagrams use their own scroll region, consistent with [W3C's reflow guidance for two-dimensional content](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html). Existing Tailwind spacing/container tokens, typography, colors and components are reused; no dependencies or design tokens were added.
+
+| Component | Decision / change |
+| --- | --- |
+| Page column | Retained the existing maximum measure and fluid width; no fixed article width. |
+| Site header and menu | Retained shrinking name, fixed touch buttons, viewport-bounded drawer and scrolling menu. |
+| Article title, description and metadata | Added long-word wrapping to the header itself; kept the existing small-screen title size. Back link has the existing 44px touch height. |
+| Body sections, headings, links and lists | Added wrapping to the prose itself, including long URLs and inline code. Kept visible headings and native section anchors. |
+| Code and code titles | Kept code formatting and local horizontal scrolling; explicitly bounded code blocks to the component width. Titles can wrap. |
+| Tables | Kept full-width local horizontal scrolling and semantic table markup. |
+| Images and captions | Retained responsive image sources, constrained frame widths, automatic height and wrapping captions. |
+| Video | Retained the full-width video aspect ratio, lazy loading and descriptive frame title. |
+| Model diagrams | Caption and playback controls can wrap. Labelled diagrams retain a readable container-token minimum width inside a named keyboard-scrollable region, without widening the page. |
+| Automation flows | Retained fluid SVGs and wrapping test-case controls; every animated flow now offers Pause, including orders and fleet. |
+| Optional study units | Disclosure title can shrink and wrap independently of the icons; kept the native disclosure. |
+| Embedded assistant | Retained fluid composer, wrapping responses, scrolling code/tables, existing touch targets and sources drawer. No conversation was submitted. |
+| Newsletter | Long text wraps in every state, including confirmation. Retained one-question flow, wrapping actions, full-width input and review. No subscription was submitted. |
+| Read next | Label and title now form one clickable link; footer text wraps and the return link has the existing touch height. |
+| Touch controls | Article body and footer buttons use the existing 44px minimum height/width on coarse pointers. |
+| Print | Retained hidden site navigation/footer and the uninterrupted article body. |
+
+All 153 frontend tests, changed-file lint and the production build passed. Parsed all 14 generated article pages: unique anchors, 13 valid next links, eight named keyboard-scrollable diagrams and responsive video classes. Confirmed the new wrapping, diagram minimum-width token and coarse-pointer rules in the compiled CSS. No browser engine was opened; viewport rendering, zoom and touch gestures were not visually tested, so this is not a claim of complete device coverage.
+
 ## Follow-up: blog reading
 
 The blog reader now follows [Ghost's continuous article approach](https://ghost.org/changelog/6/): a return link, title, description and reading metadata, followed by visible article text and headings. The existing page column, serif font, article header, prose styles and theme are reused. No new colors, sizing values, design tokens or dependencies were introduced.

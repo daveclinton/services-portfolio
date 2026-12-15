@@ -198,7 +198,7 @@ export function AutomationFlowVisual({ flow }: { flow: Flow }) {
   const libraryFlow = flow !== "orders" && flow !== "fleet" ? libraryFlows[flow] : null
 
   return (
-    <figure ref={figureRef} className="rounded-lg border border-border bg-card p-4 sm:p-6" aria-label={isOrders ? "Purchase orders become sales orders" : libraryFlow ? libraryFlow.description : "Fleet trips sync into SAP"}>
+    <figure ref={figureRef} className="min-w-0 rounded-lg border border-border bg-card p-4 [overflow-wrap:anywhere] sm:p-6" aria-label={isOrders ? "Purchase orders become sales orders" : libraryFlow ? libraryFlow.description : "Fleet trips sync into SAP"}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-label font-semibold uppercase text-subtle-foreground">{isOrders ? "Order automation" : flow === "model-training" ? "AI model" : libraryFlow ? "AI assistant" : "Fleet automation"}</span>
         <strong className="text-title text-primary">{isOrders ? "Hundreds of orders a day" : libraryFlow ? libraryFlow.title : "Trips kept current across the fleet"}</strong>
@@ -211,7 +211,7 @@ export function AutomationFlowVisual({ flow }: { flow: Flow }) {
         <CircleAlert className="size-4 shrink-0 text-primary" aria-hidden="true" />
         {isOrders ? "Uncertain matches go to a person for review." : libraryFlow ? libraryFlow.caption : "Duplicates are skipped; changed trips are reconciled."}
       </figcaption>
-      {(flow === "policy" || flow === "model-training") && !reducedMotion && <Button type="button" variant="ghost" size="xs" className="mt-2" onClick={() => setPaused(!paused)}>{paused ? "Play animation" : "Pause animation"}</Button>}
+      {flow !== "library-eval" && !reducedMotion && <Button type="button" variant="ghost" className="mt-2" onClick={() => setPaused(!paused)}>{paused ? "Play animation" : "Pause animation"}</Button>}
     </figure>
   )
 }

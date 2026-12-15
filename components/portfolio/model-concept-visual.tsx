@@ -84,10 +84,10 @@ export function ModelConceptVisual({ concept }: { concept: Concept }) {
   const Scene = scenes[concept]
 
   return (
-    <figure ref={figureRef} className="rounded-lg border border-border bg-card p-4 sm:p-6">
-      <figcaption className="flex items-center justify-between gap-2">
-        <strong className="text-title text-primary">{title}</strong>
-        <span className="flex items-center gap-1">
+    <figure ref={figureRef} className="min-w-0 rounded-lg border border-border bg-card p-4 [overflow-wrap:anywhere] sm:p-6">
+      <figcaption className="flex flex-wrap items-center justify-between gap-2">
+        <strong className="min-w-0 text-title text-primary">{title}</strong>
+        <span className="flex shrink-0 items-center gap-1">
           <span className="text-label font-semibold uppercase text-subtle-foreground" title="Values are illustrative">Illustrative</span>
           {!still && (
             <IconButton label={paused ? "Play animation" : "Pause animation"} variant="ghost" onClick={() => setPaused(!paused)}>
@@ -144,11 +144,13 @@ function Controls({ children }: { children: ReactNode }) {
 function Diagram({ viewBox, title, description, children }: { viewBox: string; title: string; description: string; children: ReactNode }) {
   const id = useId()
   return (
-    <svg viewBox={viewBox} className="block h-auto w-full" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
-      <title id={`${id}-title`}>{title}</title>
-      <desc id={`${id}-desc`}>{description}</desc>
-      {children}
-    </svg>
+    <div role="region" aria-label={`${title} diagram`} tabIndex={0} className="max-w-full overflow-x-auto overscroll-x-contain rounded-lg focus-visible:ring-2 focus-visible:ring-ring">
+      <svg viewBox={viewBox} className="block h-auto w-full min-w-lg" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+        <title id={`${id}-title`}>{title}</title>
+        <desc id={`${id}-desc`}>{description}</desc>
+        {children}
+      </svg>
+    </div>
   )
 }
 

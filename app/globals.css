@@ -1447,6 +1447,13 @@ html[data-reading] .numbered .site-nav:not(:focus-within) {
 
 /* ---------- Blog post ---------- */
 
+.blog-post,
+.blog-post-header,
+.blog-prose,
+.blog-post-footer {
+  @apply min-w-0 break-words [overflow-wrap:anywhere];
+}
+
 .blog-post-header {
   padding-bottom: 2rem;
   border-bottom: 1px solid var(--border);
@@ -1588,6 +1595,7 @@ html[data-reading] .numbered .site-nav:not(:focus-within) {
 }
 
 .blog-prose pre {
+  max-width: 100%;
   overflow-x: auto;
   padding: 1.125rem 1.25rem;
   border: 1px solid var(--border);
@@ -1652,6 +1660,13 @@ html[data-reading] .numbered .site-nav:not(:focus-within) {
   border-top: 1px solid var(--border);
   color: var(--muted-foreground);
   font-size: 1rem;
+}
+
+@media (pointer: coarse) {
+  .blog-prose [data-slot="button"],
+  .blog-post-footer [data-slot="button"] {
+    @apply min-h-11 min-w-11;
+  }
 }
 
 @media (max-width: 30rem) {

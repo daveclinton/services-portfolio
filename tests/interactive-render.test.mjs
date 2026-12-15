@@ -484,7 +484,7 @@ test("article footers link to the next older post and stop at the oldest", async
   vm.runInNewContext(source, { exports, require: (name) => { assert(name in modules, name); return modules[name] } })
   for (const [slug, next] of [["newest", "middle"], ["middle", "oldest"], ["oldest", null]]) {
     const html = renderToStaticMarkup(await exports.default({ params: Promise.resolve({ slug }) }))
-    if (next) assert.match(html, new RegExp(`<nav aria-label="Read next"[^>]*>.*href="/blog/${next}"[^>]*>Article ${next}</a></nav>`))
+    if (next) assert.match(html, new RegExp(`<nav aria-label="Read next"[^>]*><a href="/blog/${next}"[^>]*><span[^>]*>Read next</span><span[^>]*>Article ${next}</span></a></nav>`))
     else assert(!html.includes('aria-label="Read next"'))
     assert(!html.includes(`href="/blog/${slug}"`))
   }
@@ -551,6 +551,12 @@ test("database articles retain sections, tables and trusted imported widgets wit
  const modelHtml=renderToStaticMarkup(React.createElement(PublishedPostContent,{slug:models.slug,markdown:models.markdown}))
  assert(modelHtml.includes("Study this at university"))
  assert(modelHtml.includes("Artificial Intelligence Applications"))
+ assert.equal((modelHtml.match(/role="region" aria-label="[^"]+ diagram" tabindex="0"/g)??[]).length,8,"every labelled diagram is a named keyboard-scrollable region")
+ for(const flow of ["orders","fleet","policy","model-training","library-eval"]) {
+   const block='```portfolio-widget\n'+JSON.stringify({name:"AutomationFlowVisual",props:{flow}})+'\n```'
+   const flowHtml=renderToStaticMarkup(React.createElement(PublishedPostContent,{slug:"flow",markdown:block}))
+   assert.equal(flowHtml.includes("Pause animation"),flow!=="library-eval",`${flow} offers a pause control when animated`)
+ }
 })
 
 test("hash-linked disclosures preserve or change the page color as configured", () => {

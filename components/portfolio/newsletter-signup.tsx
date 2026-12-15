@@ -62,7 +62,7 @@ export function NewsletterSignup({ showHeading = true, startOpen = false }: { sh
   )
 
   if (state === "intro") return (
-    <section className="flex min-w-0 flex-col gap-4" aria-label="Follow along by email">
+    <section className="flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere]" aria-label="Follow along by email">
       {showHeading ? <h2 className="text-title">Newsletter</h2> : null}
       <p className="text-body">{newsletter.description}</p>
       <Button ref={startRef} type="button" className="self-start" onClick={() => openEmail(true)}>Subscribe</Button>
@@ -70,7 +70,7 @@ export function NewsletterSignup({ showHeading = true, startOpen = false }: { sh
   )
 
   if (state === "unavailable") return (
-    <section className="flex min-w-0 flex-col gap-4" aria-label="Follow along by email">
+    <section className="flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere]" aria-label="Follow along by email">
       <p role="status" className="text-body">Email signup is unavailable right now.</p>
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={() => openEmail(true)}>Try again</Button>
@@ -81,7 +81,7 @@ export function NewsletterSignup({ showHeading = true, startOpen = false }: { sh
   )
 
   return (
-    <section className="flex min-w-0 flex-col gap-4" aria-label="Follow along by email">
+    <section className="flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere]" aria-label="Follow along by email">
       <p className="text-caption text-muted-foreground" role="status">{reviewing ? "2 of 2" : "1 of 2"}</p>
       <form className="flex min-w-0 flex-col gap-4" aria-busy={state === "sending" || state === "checking"} onSubmit={async (event) => {
         event.preventDefault()
@@ -126,7 +126,7 @@ export function NewsletterConfirmation({ status = "confirmed", headingRef, onCha
   const Icon = status === "confirmed" || status === "subscribed" ? Check : Mail
   const title = { confirmed: "You’re in.", subscribed: "You’re already subscribed.", pending: "Check your inbox.", suppressed: "Let’s sort this out." }[status]
   return (
-    <div aria-live="polite" className="flex flex-col gap-4 animate-in fade-in duration-150 motion-reduce:animate-none">
+    <div aria-live="polite" className="flex min-w-0 flex-col gap-4 animate-in fade-in duration-150 [overflow-wrap:anywhere] motion-reduce:animate-none">
       <Icon aria-hidden="true" className="size-6 text-primary" />
       <Heading ref={headingRef} tabIndex={-1} className={status === "confirmed" ? "text-name" : "text-title"}>{title}</Heading>
       {status === "pending" ? <p className="text-body">Open David’s email to confirm.</p> : null}

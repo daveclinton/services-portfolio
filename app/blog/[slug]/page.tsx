@@ -69,7 +69,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
       <main id="content">
         <article className="blog-post">
           <header className="blog-post-header">
-            <Link href="/blog" className="post-meta">Back to blog</Link>
+            <Link href="/blog" className="post-meta inline-flex min-h-11 items-center">Back to blog</Link>
             <h1>{post.title}</h1>
             {post.description ? <p className="post-description">{post.description}</p> : null}
             <p className="post-meta mt-4">
@@ -83,12 +83,14 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
           <footer className="blog-post-footer flex flex-col gap-6">
             {nextPost ? (
               <nav aria-label="Read next" className="flex flex-col gap-2">
-                <p className="text-caption">Read next</p>
-                <Link href={`/blog/${nextPost.slug}`} className="text-title">{nextPost.title}</Link>
+                <Link href={`/blog/${nextPost.slug}`} className="flex min-w-0 flex-col gap-2">
+                  <span className="text-caption">Read next</span>
+                  <span className="text-title">{nextPost.title}</span>
+                </Link>
               </nav>
             ) : null}
             <NewsletterSignup />
-            <Link href="/blog">Back to blog</Link>
+            <Link href="/blog" className="inline-flex min-h-11 items-center self-start">Back to blog</Link>
           </footer>
         </article>
       </main>

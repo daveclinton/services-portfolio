@@ -7,10 +7,10 @@ import { ChevronRight, GraduationCap } from "lucide-react"
  */
 export function StudyUnits({ title = "Study this at university", children }: { title?: string; children: ReactNode }) {
   return (
-    <details className="group study-units rounded-lg border border-border bg-card">
+    <details className="group study-units min-w-0 rounded-lg border border-border bg-card [overflow-wrap:anywhere]">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-4 py-3 text-base font-semibold text-foreground hover:bg-muted/60 sm:px-6 [&::-webkit-details-marker]:hidden">
         <GraduationCap className="size-4 shrink-0 text-primary" aria-hidden="true" />
-        <span className="flex-1">{title}</span>
+        <span className="min-w-0 flex-1">{title}</span>
         <ChevronRight
           className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
           aria-hidden="true"
